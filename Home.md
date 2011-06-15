@@ -24,6 +24,7 @@ The interpreter is developed and tested on Minix3 -usually using the latest stab
 
 How to build
 
-Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. There are only two steps to get it up and running if Lex, Yacc, SQLite3 and gcc are available on the target system:
+Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if Lex, Yacc, SQLite3 and gcc are available on the target system:
+
 * Execute the createlib script in the project directory.
 * Execute the buildhi script as well.
