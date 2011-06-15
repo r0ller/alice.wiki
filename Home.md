@@ -1,4 +1,4 @@
-***Under Construction***
+(Under Construction)
 
 What is this project about?
 
@@ -21,3 +21,9 @@ The library itself contains only one function to which one needs to pass the com
 Development platform
 
 The interpreter is developed and tested on Minix3 -usually using the latest stable release. The development language is currently C due to the restrictions coming from Lex, but there are plans to move to C++ if time permits. Such a move will also result in changing Lex to Flex and Yacc to Bison. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+
+How to build
+
+Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. There are only two steps to get it up and running if Lex, Yacc, SQLite3 and gcc are available on the target system:
+* Execute the createlib script in the project directory.
+* Execute the buildhi script as well.
