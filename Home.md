@@ -32,20 +32,21 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 How to use
 
 Once the executable is built, you just need to invoke it and it will be waiting for your command. I'd recommend issueing only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
-list
-copy
-directory
-directories
-executable
-non-executable
-all
-file
-files
-to
-remove
-delete
-from
-change
-move
-in
-make
+
+* list
+* copy
+* directory
+* directories
+* executable
+* non-executable
+* all
+* file
+* files
+* to
+* remove
+* delete
+* from
+* change
+* move
+* in
+* make
