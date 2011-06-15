@@ -16,4 +16,6 @@ The interpreter itself is relying on the following components: a lexical analyze
 
 The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
-The library itself contains only one function to which one needs to pass the command and it returns the UNIX script equivalent of it.
+The library itself contains only one function to which one needs to pass the command and it returns the UNIX shell script equivalent of it.
+
+To execute the shell script I created main program which can take the commands from CLI and executes the returned shell script in a child process. 
