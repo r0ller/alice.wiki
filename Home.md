@@ -17,3 +17,7 @@ The interpreter itself is relying on the following components: a lexical analyze
 The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
 The library itself contains only one function to which one needs to pass the command and it returns the UNIX shell script equivalent of it. To execute the shell script I created a main program which can take the commands from CLI and executes the returned shell script in a child process. This way it really feels like talking to a machine. One simply invokes the executable by typing 'hi' and after hitting enter the command can be formulated in English.
+
+Development platform
+
+The interpreter is developed and tested on Minix3 -usually using the latest stable release. The development language is currently C due to the restrictions coming from Lex, but there are plans to move to C++ if time permits. Such a move will also result in changing Lex to Flex and Yacc to Bison. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
