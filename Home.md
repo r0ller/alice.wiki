@@ -4,7 +4,7 @@ What is this project about?
 
 Alice stands for 'A Language Interpreter as semantiC Experiment'. As it's stated in the [abstract of Yacc](http://dinosaur.compilertools.net/yacc/index.html): "Computer program input generally has some structure; in fact, every computer program that does input can be thought of as defining an input language which it accepts. An input language may be as complex as a programming language, or as simple as a sequence of numbers."
 
-Instead of learning these input languages I'm trying to build a reusable library which acts as a human interface -simply called 'hi'- to translate natural languages to a language that can be understood by computers. The translation is currently done from English to UNIX shell script but the supported syntax is limited to imperatives and the underlying dictionary contains only a handful of words.
+Instead of learning these input languages I'm trying to build a reusable library which acts as a human interface -simply called 'hi'- to translate natural languages to a language that can be understood by computers. The translation is currently done only from English to UNIX shell script and the supported syntax is also limited to imperatives while the underlying dictionary contains only a handful of words.
 
 Project history
 
@@ -14,4 +14,6 @@ How does it work?
 
 The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. Three of these are foreign or cross-components since the lexical analyzer is built with Lex, the syntactic parser is built with Yacc while the database connector is SQLite3.
 
-The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules -see below- while the interpreter checks the semantics and translates the command.
+The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
+
+The library itself contains only one function to which one needs to pass the command and it returns the UNIX script equivalent of it.
