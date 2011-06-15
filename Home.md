@@ -28,3 +28,7 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 
 * Execute the createlib script in the project directory.
 * Execute the buildhi script as well.
+
+How to use
+
+Once the executable is built, you just need to invoke it and it will be waiting for your command. I'd recommend issueing only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
