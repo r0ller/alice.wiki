@@ -33,7 +33,7 @@ How to use
 
 Once the executable is built, you just need to invoke it and it will be waiting for your command. I'd recommend issueing only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
-* list
+* list (as verb not as noun)
 * copy
 * directory
 * directories
@@ -50,3 +50,5 @@ Once the executable is built, you just need to invoke it and it will be waiting 
 * move
 * in
 * make
+
+The supported syntax in which the commands need to be formulated is the syntax of the English imperatives.
