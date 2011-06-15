@@ -12,4 +12,4 @@ The initial version of the interpreter was my thesis for my degree done in progr
 
 How does it work?
 
-The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser, a semantic parser and a database connector. Three of these are foreign or cross-components since the lexical analyzer is built with Lex, the syntactic parser is built with Yacc while the database connector is SQLite3. 
+The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser, a semantic parser and a database connector. Three of these are foreign or cross-components since the lexical analyzer is built with Lex, the syntactic parser is built with Yacc while the database connector is SQLite3. The following component diagram shows how they are connected:
