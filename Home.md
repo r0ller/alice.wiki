@@ -8,7 +8,11 @@ Instead of learning these input languages I'm trying to build a reusable library
 
 Project history
 
-The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
+The initial version of the interpreter was the thesis for my degree don
+***
+
+***
+e in programming and it is still under development.
 
 How does it work?
 
