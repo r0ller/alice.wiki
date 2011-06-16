@@ -1,12 +1,15 @@
 (Under Construction)
 
+***
 What is this project about?
-
+***
 In a nutshell, it is about natural language processing. Alice stands for 'A Language Interpreter as semantiC Experiment'. As it's stated in the [abstract of Yacc](http://dinosaur.compilertools.net/yacc/index.html): "Computer program input generally has some structure; in fact, every computer program that does input can be thought of as defining an input language which it accepts. An input language may be as complex as a programming language, or as simple as a sequence of numbers."
 
 Instead of learning these input languages I'm trying to build a reusable library which acts as a human interface -simply called 'hi'- to translate natural languages to a language that can be understood by computers. The translation is currently done only from English to UNIX shell script and the supported syntax is also limited to imperatives while the underlying dictionary contains only a handful of words.
 
+***
 Project history
+***
 
 The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
 
