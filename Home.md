@@ -115,3 +115,4 @@ Long term goals
 * Handling questions
 * Introducing interaction (Did you mean ...?)
 * Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
+* Machine learning
