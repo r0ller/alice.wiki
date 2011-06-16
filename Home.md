@@ -114,3 +114,4 @@ Long term goals
 
 * Handling questions
 * Introducing interaction (Did you mean ...?)
+* Context handling (e.g. Copy all non-executable files to directory abc. Copy these files to def as well.)
