@@ -53,9 +53,9 @@ Once the executable is built, you just need to invoke it and it will be waiting 
 
 The supported syntax in which the commands need to be formulated is the syntax of English imperatives.
 
-`S---->NP VP  
-VP--->Vt  
-VP--->Vdt  
+`S---->NP VP`  
+`VP--->Vt`  
+`VP--->Vdt`  
 VP--->Vdt PP  
 Vt--->V NP  
 Vdt-->Vt PP  
