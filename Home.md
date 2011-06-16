@@ -79,7 +79,7 @@ Symbols:
 
 S - Start symbol  
 NP - Noun Phrase  
-VP - Verb Phrase
+VP - Verb Phrase  
 Vt - Verb (transitive)  
 Vdt - Verb (ditransitive)  
 PP - Prepositional Phrase  
