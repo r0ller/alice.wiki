@@ -10,7 +10,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 Project history
 
-The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
+The initial version of the interpreter was the __thesis for my degree done in programming and it is still under development.
 
 ***
 How does it work?
@@ -114,4 +114,4 @@ Long term goals
 
 * Handling questions
 * Introducing interaction (Did you mean ...?)
-* Context handling (e.g. Copy all non-executable files to directory abc. Copy these files to def as well.)
+* Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
