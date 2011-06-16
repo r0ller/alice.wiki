@@ -74,3 +74,22 @@ The supported syntax in which the commands need to be formulated is the syntax o
 `Prep->t`  
 `Pro-->e`  
 `Con-->t`
+
+Symbols:
+
+S - Start symbol  
+NP - Noun Phrase  
+VP - Verb Phrase
+Vt - Verb (transitive)  
+Vdt - Verb (ditransitive)  
+PP - Prepositional Phrase  
+Prep - Preposition  
+CNP - Common Noun Phrase  
+QPro - Quantified Pronoun  
+Pro - Pronoun  
+Con - Constant
+V - Verb  
+A - Adjective  
+N - Noun  
+t - terminal symbol  
+e - empty word
