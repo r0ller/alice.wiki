@@ -103,7 +103,14 @@ e - empty word
 ***
 Near term goals
 
-* Introducing adverbs
+* Introducing adverbs and supporting more syntactic categories
+* Enhancing the lexicon
 * Handling compound sentences
-* Supporting noun specific adjective interpretation
+* Supporting noun specific adjective interpretation (getting rid of classification problems posed by the semantic tree)
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed
+* Resolving conflicting adjectives
+
+Long term goals
+
+* Handling questions
+* Introducing interaction (Did you mean ...?)
