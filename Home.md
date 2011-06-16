@@ -101,3 +101,8 @@ t - terminal symbol
 e - empty word
 
 ***
+Near term goals
+
+* Supporting adverbs
+* Supporting compound sentences
+* Supporting noun specific adjective interpretation
