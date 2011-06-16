@@ -93,7 +93,7 @@ Prep - Preposition
 CNP - Common Noun Phrase  
 QPro - Quantified Pronoun  
 Pro - Pronoun  
-Con - Constant
+Con - Constant  
 V - Verb  
 A - Adjective  
 N - Noun  
