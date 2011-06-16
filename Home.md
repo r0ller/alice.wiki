@@ -56,21 +56,21 @@ The supported syntax in which the commands need to be formulated is the syntax o
 `S---->NP VP`  
 `VP--->Vt`  
 `VP--->Vdt`  
-VP--->Vdt PP  
-Vt--->V NP  
-Vdt-->Vt PP  
-PP--->Prep NP  
-NP--->CNP  
-NP--->QPro CNP  
-NP--->Pro  
-CNP-->A CNP  
-CNP-->N  
-V---->t  
-QPro->t  
-N---->t  
-N---->t Con  
-N---->Con  
-A---->t  
-Prep->t  
-Pro-->e  
-Con-->t`
+`VP--->Vdt PP`  
+`Vt--->V NP`  
+`Vdt-->Vt PP`  
+`PP--->Prep NP`  
+`NP--->CNP`  
+`NP--->QPro CNP`  
+`NP--->Pro`  
+`CNP-->A CNP`  
+`CNP-->N`  
+`V---->t`  
+`QPro->t`  
+`N---->t`  
+`N---->t Con`  
+`N---->Con`  
+`A---->t`  
+`Prep->t`  
+`Pro-->e`  
+`Con-->t`
