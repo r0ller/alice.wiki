@@ -51,7 +51,7 @@ Once the executable is built, you just need to invoke it and it will be waiting 
 * in
 * make
 
-The supported syntax in which the commands need to be formulated is the syntax of English imperatives.
+The supported syntax in which the commands need to be formulated is the syntax of English imperatives which is implemented as follows:
 
 `S---->NP VP`  
 `VP--->Vt`  
