@@ -10,7 +10,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 Project history
 
-The initial version of the interpreter was the __thesis for my degree done in programming and it is still under development.
+The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
 
 ***
 How does it work?
@@ -37,7 +37,7 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 ***
 How to use
 
-Once the executable is built, you just need to invoke it and it will be waiting for your command. I'd recommend issueing only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
+Once the executable is built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
 * list (as verb not as noun)
 * copy
