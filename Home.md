@@ -103,6 +103,7 @@ e - empty word
 ***
 Near term goals
 
-* Supporting adverbs
-* Supporting compound sentences
+* Introducing adverbs
+* Handling compound sentences
 * Supporting noun specific adjective interpretation
+* Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed
