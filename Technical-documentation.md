@@ -85,3 +85,9 @@ Returns the description of the last error indicated by SQLite by calling the sql
     int (*exec_sql)(db *, const char *, char **);
 
 Executes the sql query pointed by the second argument by calling the sqlite3_exec() API function. The result set is returned in the `query_result_fields` and `query_result_values` attributes while the `result_size` attribute contains the size information. Any data previously stored in these attributes gets lost. The third argument contains the error message in case of failure. The return value is the same as that of the sqlite3_exec() API function.
+
+Private methods:
+
+    int (*store_row_data)(void *, int, char **, char **);
+
+This is the implementation of the callback function required by SQLite and called by sqlite3_exec() for each result line. This increases `result_size` by the value of the second argument (number of columns), copies the values in the third argument to the `query_result_values` and the corresponding column names in the fourth argument to the `query_result_fields`. Returns 0 in case of success.
