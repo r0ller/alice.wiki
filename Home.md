@@ -13,6 +13,11 @@ Project history
 The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
 
 ***
+Disclaimer
+
+This software is provided "as is". Use it at your own risk.
+
+***
 How does it work?
 
 The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer is built with Lex, the syntactic parser is built with Yacc while the database connector is based on SQLite3.
