@@ -78,3 +78,10 @@ The second argument should point to the file name of the database to be opened. 
 
 Closes the DB connection belonging to the instance using the sqlite3_close() API function. Its return value is the same as that of the sqlite3_close().
 
+    const char *(*get_errmsg)(db *);
+
+Returns the description of the last error indicated by SQLite by calling the sqlite3_errmsg() API function.
+
+    int (*exec_sql)(db *, const char *, char **);
+
+Executes the sql query pointed by the second argument by calling the sqlite3_exec() API function. The result set is returned in the `query_result_fields` and `query_result_values` attributes while the `result_size` attribute contains the size information. Any data previously stored in these attributes gets lost. The third argument contains the error message in case of failure. The return value is the same as that of the sqlite3_exec() API function.
