@@ -21,9 +21,11 @@ Data types:
         struct private_db{
             int (*store_row_data)(void *, int, char **, char **);
             void (*destroy_result)(db *);
-            sqlite3 *db;
+            sqlite3 *db;# 
         }private;
     };
+
+The declaration above creates the type db for the class cl_db.
 
 Data structures:
 
@@ -33,4 +35,16 @@ Data structures:
         char gcat[12];
         char lexeme[32];
     }lexicon;
+
+The type _lexicon_ reflects the structure of the DB table LEXICON including row id. Row id is used as token for words found in the lexicon.
+
+There are two functions to create and delete instances of the class:
+
+    db *new_db(void);
+
+Takes care of allocating memory for the instance, setting function pointers and initializing member variables.
+
+    void destroy_db(db **);
+
+Deallocates memory for the instance pointed by the incoming double pointer. Double pointer is used to be able to set the actual parameter to NULL, so that by checking the pointed incoming variable one can decide whether the instance still exists or not.
 
