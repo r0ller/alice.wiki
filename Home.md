@@ -116,3 +116,4 @@ Long term goals
 * Introducing interaction (Did you mean ...?)
 * Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
 * Machine learning
+* Support any language as source of translation (just by providing the possibility) and move towards the principles of Universal Grammar
