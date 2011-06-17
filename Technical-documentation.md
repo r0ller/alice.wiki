@@ -117,3 +117,27 @@ Data types:
             char *input_stream;
         }private;
     };
+
+    struct cl_interpreter;
+    typedef struct cl_interpreter sp;
+    struct cl_interpreter{
+        struct public_sp{
+            int (*set_node_info)(sp *, char *, char *, const node_info *);
+            const node_info *(*get_node_info)(sp *, unsigned int);
+            int (*combine_nodes)(sp *,char *,const node_info *,const node_info *);
+            const node_info *(*get_object_node)(sp *, const node_info *);
+            const node_info *(*get_head_node)(sp *, const node_info *);
+            const char *(*get_command)(sp *);
+        }public;
+        struct private_sp{
+            int (*validate_by_type)(sp *, const char *, const char *, char *);
+            int (*validate_combination)(sp *,const node_info *,const node_info *,char *);
+            void (*set_command)(sp *, char *, char *);
+            void (*set_options)(sp *, char *);
+            void (*destroy_node_infos)(sp *);
+            node_info **node_info;
+            unsigned int nr_of_nodes;
+            char *command;
+            char *options;
+        }private;
+    };
