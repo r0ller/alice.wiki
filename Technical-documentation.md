@@ -74,3 +74,7 @@ Public methods:
 
 The second argument should point to the file name of the database to be opened. Its return value is the same as that of the sqlite3_open() API function.
 
+    int (*close)(db *);
+
+Closes the DB connection belonging to the instance using the sqlite3_close() API function. Its return value is the same as that of the sqlite3_close().
+
