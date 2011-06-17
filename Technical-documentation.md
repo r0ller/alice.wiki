@@ -141,3 +141,13 @@ Data types:
             char *options;
         }private;
     };
+
+Data structures:
+
+    typedef struct node_info{
+        unsigned int node_id;
+        char symbol[10];
+        char expression[256];/*lexeme or constant*/
+        struct node_info *left_child;
+        struct node_info *right_child;/*argument node*/
+    }node_info;
