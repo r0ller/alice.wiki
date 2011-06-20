@@ -128,7 +128,7 @@ There are two functions to create and delete instances of the class:
 
     lexer *new_lexer(const char *);
 
-The input is expected to point to the text to be analyzed while its return value points to a lexer instance. The function also takes care of allocating memory for the instance, setting function pointers and initializing attributes.
+The input is expected to point to the text to be analyzed while the return value points to a lexer instance. The function also takes care of allocating memory for the instance, setting function pointers and initializing attributes.
 
     void destroy_lexer(lexer **);
 
@@ -140,7 +140,7 @@ Private attributes:
 
 Public methods:
 
-Private Methods:
+Private methods:
 
 ### Interpreter:
 
