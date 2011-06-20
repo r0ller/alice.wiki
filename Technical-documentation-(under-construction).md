@@ -21,7 +21,7 @@ Data types:
         struct private_db{
             int (*store_row_data)(void *, int, char **, char **);
             void (*destroy_result)(db *);
-            sqlite3 *db;# 
+            sqlite3 *db;
         }private;
     };
 
@@ -36,7 +36,7 @@ Data structures:
         char lexeme[32];
     }lexicon;
 
-The type _lexicon_ reflects the structure of the DB table LEXICON including row id. Row id is used as token for words found in the lexicon.
+The type `lexicon` reflects the structure of the DB table LEXICON including row id. Row id is used as token for words found in the lexicon.
 
 There are two functions to create and delete instances of the class:
 
@@ -98,6 +98,8 @@ Sets `result_size` to null, deallocates memory pointed by `query_result_values` 
 
 ## Application layer:
 
+### Lexical analyzer (lexer):
+
 Data types:
 
     struct cl_lexer;
@@ -117,6 +119,32 @@ Data types:
             char *input_stream;
         }private;
     };
+
+The declaration above creates the type db for the class cl_lexer.
+
+Data structures: None.
+
+There are two functions to create and delete instances of the class:
+
+    lexer *new_lexer(const char *);
+
+The input is expected to point to the text to be analyzed while its return value points to a lexer instance. The function also takes care of allocating memory for the instance, setting function pointers and initializing attributes.
+
+    void destroy_lexer(lexer **);
+
+Deallocates memory for the instance pointed by the incoming double pointer. Double pointer is used to be able to set the actual parameter to NULL, so that by checking the pointed incoming variable one can decide whether the instance still exists or not.
+
+Public attributes: None.
+
+Private attributes:
+
+Public methods:
+
+Private Methods:
+
+### Interpreter:
+
+Data types:
 
 	struct cl_interpreter{
 		struct public_sp{
