@@ -156,6 +156,14 @@ Public methods:
 
 Looks for any entry in the LEXICON matching the word passed in the second argument and adds it to `words` if found. In case of success the return value is the row id of the entry in the LEXICON, 0 if nothing is found and negative in case of failure. Error messages are returned in the third argument.
 
+    lexicon (*get_word_by_token)(lexer *, unsigned int);
+
+Looks up in `words` the word identified by the row id passed in the second argument and returns a copy of the entry of type `lexicon`. Since no 0 row id exists in the DB, an empty entry is returned if zero is passed in.
+
+    const char(*get_char)(lexer *);
+
+Returns the next character in the input stream pointed by the `input_stream` pointer. If `input_stream` already points to the end of the input, it's not increased. In such a case the return value is an 'end of input' indicator.
+
 Private methods:
 
 ### Interpreter:
