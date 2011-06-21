@@ -138,7 +138,23 @@ Public attributes: None.
 
 Private attributes:
 
+    lexicon **words;
+
+This attribute stores data read from the database table LEXICON.
+
+    unsigned int nr_of_words;
+
+Shows the number of words stored in the instance.
+
+    char *input_stream;
+
+Points to the character being analysed in the input stream.
+
 Public methods:
+
+    int (*scan)(lexer *, const char *, char **);
+
+Looks for any entry in the LEXICON matching the word passed in the second argument and adds it to `words` if found. In case of success the return value is the row id of the entry in the LEXICON, 0 if nothing is found and negative in case of failure. Error messages are returned in the third argument.
 
 Private methods:
 
