@@ -166,7 +166,7 @@ Returns the next character in the input stream pointed by the `input_stream` poi
 
 Private methods:
 
-int (*store_word)(lexer *, db *);
+    int (*store_word)(lexer *, db *);
 
 Gets the result set of the latest SQL query via the `cl_db` instance passed in the second argument and adds its content to the `words` attribute. The return value is the row id of the entry found in LEXICON for the word in question. If nothing is found, the return value is 0 or negative in case of failure. If there are more than one entry in the result set for the same word, the one with the syntactic category of _verb_ is returned if possible -otherwise a negative value is returned. In case of success, the `nr_of_words` attribute is increased with the number of words added to `words`.
 
