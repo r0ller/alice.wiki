@@ -216,3 +216,5 @@ Data structures:
         struct node_info *left_child;
         struct node_info *right_child;/*argument node*/
     }node_info;
+
+The `node_info` type is used to build the parse tree. The type of `node_id` is the same as the type of pseudovariables in Yacc used for the symbols. `symbol` stores the symbol used during syntactic analysis. `expression` stores the lexeme in case of terminal symbols or empty otherwise. `left_child` and `right_child` points to the left and right child nodes of the current node if there's any.
