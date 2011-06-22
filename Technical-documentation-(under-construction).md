@@ -172,7 +172,11 @@ Gets the result set of the latest SQL query via the `cl_db` instance passed in t
 
     char *(*prepare_query)(lexer *, const char *);
 
+Prepares an SQL query with the word passed in the second argument to be found in the LEXICON. The return value is a pointer to the SQL query. Memory allocation is done inside but the caller must take care of deallocating it.
 
+    void (*destroy_words)(lexer *);
+
+Sets `nr_of_words` to 0 after having deallocated the memory and setting the corresponding pointer to NULL.
 
 ### Interpreter:
 
