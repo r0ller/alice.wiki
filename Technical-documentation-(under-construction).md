@@ -229,3 +229,27 @@ Takes care of allocating memory for the instance, setting function pointers and 
 
 Deallocates memory for the instance pointed by the incoming double pointer. Double pointer is used to be able to set the actual parameter to NULL, so that by checking the pointed incoming variable one can decide whether the instance still exists or not.
 
+Public attributes: None.
+
+Private attributes:
+
+    node_info **node_info;
+
+This attribute stores the parse tree.
+
+    unsigned int nr_of_nodes;
+
+Tells the number of nodes in the parse tree.
+
+    char *command;
+
+Points to the UNIX shell script assigned to the relation set up for the verb.
+
+    char *options;
+
+Points to the UNIX shell script assigned to the expression matching the semantic information stored in the semantic tree.
+
+Public methods:
+
+Private methods:
+
