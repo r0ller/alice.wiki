@@ -218,3 +218,14 @@ Data structures:
     }node_info;
 
 The `node_info` type is used to build the parse tree. The type of `node_id` is the same as the type of pseudovariables in Yacc used for the symbols. `symbol` stores the symbol used during syntactic analysis. `expression` stores the lexeme in case of terminal symbols or empty otherwise. `left_child` and `right_child` points to the left and right child nodes of the current node if there's any.
+
+There are two functions to create and delete instances of the class:
+
+    sp *new_sp(void);
+
+Takes care of allocating memory for the instance, setting function pointers and initializing attributes.
+
+    void destroy_sp(sp **);
+
+Deallocates memory for the instance pointed by the incoming double pointer. Double pointer is used to be able to set the actual parameter to NULL, so that by checking the pointed incoming variable one can decide whether the instance still exists or not.
+
