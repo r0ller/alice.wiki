@@ -251,5 +251,11 @@ Points to the UNIX shell script assigned to the expression matching the semantic
 
 Public methods:
 
+    int (*set_node_info)(sp *, const char *, const char *, const node_info *);
+
+Creates a new node in the parse tree storing the symbol passed in the second argument and the expression passed in the third argument. If the fourth argument is not NULL then the node passed in that will become the right child of the node being created. After creating the new node, the `nr_of_nodes` attribute is increased. The return value is the id of the new node (a positive integer) or in case of failure a negative integer.
+
+    const node_info *(*get_node_info)(sp *, unsigned int);
+
 Private methods:
 
