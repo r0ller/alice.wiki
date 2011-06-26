@@ -257,13 +257,23 @@ Creates a new node in the parse tree storing the symbol passed in the second arg
 
     const node_info *(*get_node_info)(sp *, unsigned int);
 
+...
+
     int (*combine_nodes)(sp *,const char *,const node_info *,const node_info *);
+
+...
 
     const node_info *(*get_object_node)(sp *,const node_info *);
 
+...
+
     const node_info *(*get_head_node)(sp *, const node_info *);
 
+...
+
     const char *(*get_command)(sp *);
+
+...
 
 Private methods:
 
