@@ -269,12 +269,25 @@ Private methods:
 
     int (*validate_by_type)(sp *, const char *, const char *, char *);
 
+...
+
     int (*validate_combination)(sp *, const node_info *, const node_info *, char *);
+
+...
 
     void (*set_command)(sp *, char *, char *, const char *);
 
+...
+
     void (*set_options)(sp *, char *);
+
+...
 
     char *(*resolve_ev_redefinitions)(sp *, const char *, const char *);
 
+...
+
     void (*destroy_node_infos)(sp *);
+
+...
+
