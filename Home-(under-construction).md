@@ -27,7 +27,7 @@ The library itself contains only one function to which one needs to pass the com
 ***
 ###Development platform
 
-The interpreter is developed and tested on Minix3 -usually using the latest stable release. The development language is currently C due to the restrictions coming from Lex, but there are plans to move to C++ if time permits. Such a move will also result in changing Lex to Flex and Yacc to Bison. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language is currently C due to the restrictions coming from Lex, but there are plans to move to C++ if time permits. Such a move will also result in changing Lex to Flex and Yacc to Bison. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
 ###How to build
@@ -43,6 +43,7 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 Once the executable is built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
 Verbs:  
+
 * list  
 * copy  
 * remove  
@@ -52,19 +53,23 @@ Verbs:
 * make  
 
 Nouns:  
+
 * file  
 * files  
 * directory  
 * directories  
 
 Adjectives:  
+
 * executable  
 * non-executable  
 
 Pronouns:  
+
 * all  
 
 Prepositions:  
+
 * to  
 * from  
 * in  
