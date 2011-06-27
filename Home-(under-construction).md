@@ -42,23 +42,32 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 
 Once the executable is built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
-* list (as verb not as noun)
+Verbs:
+* list
 * copy
-* directory
-* directories
-* executable
-* non-executable
-* all
-* file
-* files
-* to
 * remove
 * delete
-* from
 * change
 * move
-* in
 * make
+
+Nouns:
+* file
+* files
+* directory
+* directories
+
+Adjectives:
+* executable
+* non-executable
+
+Pronouns:
+* all
+
+Prepositions:
+* to
+* from
+* in
 
 The supported syntax in which the commands need to be formulated is the syntax of English imperatives which is implemented as follows:
 
