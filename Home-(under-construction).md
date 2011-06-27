@@ -1,22 +1,22 @@
 ***
-What is this project about?
+###What is this project about?
 
 In a nutshell, it is about natural language processing. Alice stands for 'A Language Interpreter as semantiC Experiment'. As it's stated in the [abstract of Yacc](http://dinosaur.compilertools.net/yacc/index.html): "Computer program input generally has some structure; in fact, every computer program that does input can be thought of as defining an input language which it accepts. An input language may be as complex as a programming language, or as simple as a sequence of numbers."
 
 Instead of learning such program specific input languages I'm trying to build a reusable library which acts as a human interface -simply called 'hi'- to translate natural languages to a language that can be understood by computers. The translation is currently done only from English to UNIX shell script and the supported syntax is also limited to imperatives while the underlying dictionary contains only a handful of words.
 
 ***
-Project history
+###Project history
 
 The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
 
 ***
-Disclaimer
+###Disclaimer
 
 This software is provided "as is". Use it at your own risk.
 
 ***
-How does it work?
+###How does it work?
 
 The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer is built with Lex, the syntactic parser is built with Yacc while the database connector is based on SQLite3.
 
@@ -25,12 +25,12 @@ The lexical analyzer scans the input and validates the words in that against the
 The library itself contains only one function to which one needs to pass the command and it returns the UNIX shell script equivalent of it. To execute the shell script I created a main program which can take the commands from CLI, passes it to the mentioned library function and executes the returned shell script in a child process. This way it really feels like talking to a machine. One simply invokes the executable by typing 'hi' and after hitting enter the command can be formulated in English.
 
 ***
-Development platform
+###Development platform
 
 The interpreter is developed and tested on Minix3 -usually using the latest stable release. The development language is currently C due to the restrictions coming from Lex, but there are plans to move to C++ if time permits. Such a move will also result in changing Lex to Flex and Yacc to Bison. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
-How to build
+###How to build
 
 Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if Lex, Yacc, SQLite3 and gcc are available on the target system:
 
@@ -38,7 +38,7 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 * Execute the buildhi script as well.
 
 ***
-How to use
+###How to use
 
 Once the executable is built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
@@ -104,7 +104,7 @@ t - terminal symbol
 e - empty word
 
 ***
-Near term goals
+###Near term goals
 
 * Introducing adverbs and supporting more syntactic categories
 * Enhancing the lexicon
@@ -113,7 +113,7 @@ Near term goals
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed
 * Resolving conflicting adjectives
 
-Long term goals
+###Long term goals
 
 * Handling questions
 * Introducing interaction (Did you mean ...?)
