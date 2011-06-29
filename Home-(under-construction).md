@@ -18,7 +18,7 @@ This software is provided "as is" and without any warranty. Use it at your own r
 ***
 ###How does it work?
 
-The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer is built with Lex, the syntactic parser is built with Yacc while the database connector is based on SQLite3.
+The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer is built with [Lex](http://dinosaur.compilertools.net/lex/index.html), the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
 
 The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
