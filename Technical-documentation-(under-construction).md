@@ -72,7 +72,7 @@ Public methods:
 
     int (*open)(db *, const char *);
 
-The second argument should point to the file name of the database to be opened. Its return value is the same as that of the sqlite3_open() API function.
+The second argument should point to the file name of the database to be opened. Its return value is the same as that of the [sqlite3_open()](http://sqlite.org/c3ref/open.html) API function.
 
     int (*close)(db *);
 
