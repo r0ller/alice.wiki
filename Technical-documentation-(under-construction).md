@@ -283,7 +283,7 @@ Looks for the lexeme passed in the second argument in either the RELATIONS or th
 
     int (*validate_combination)(sp *, const node_info *, const node_info *, char *);
 
-Checks if the head belonging to the node passed in the second argument and the noun belonging to the node passed in the third argument "make sense" i.e. either a route exists between the expressions in the semantic tree or a such a relation is set up in the RELATIONS table. Depending on the source of validation the extracted UNIX shell script is passed on to the set_command() or the set_options() methods. The return value is negative if any of the arguments is NULL. In case of failure, the return value is negative and the English description of the error can be found in the fourth argument. The return value is 0 on success if the combination makes sense.
+Checks if the combination of head belonging to the node passed in the second argument and the noun belonging to the node passed in the third argument "make sense" i.e. either a route exists between the expressions in the semantic tree or such a relation is set up in the RELATIONS table. Depending on the source of validation the extracted UNIX shell script is passed on to the set_command() in case of relations or otherwise the set_options() methods. The return value is negative if any of the arguments is NULL. In case of failure, the return value is negative and the English description of the error can be found in the fourth argument. The return value is 0 on success if the combination makes sense.
 
     void (*set_command)(sp *, char *, char *, const char *);
 
