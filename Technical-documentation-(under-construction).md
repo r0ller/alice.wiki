@@ -76,21 +76,21 @@ The second argument should point to the file name of the database to be opened. 
 
     int (*close)(db *);
 
-Closes the DB connection belonging to the instance using the sqlite3_close() API function. Its return value is the same as that of the sqlite3_close().
+Closes the DB connection belonging to the instance using the [sqlite3_close()](http://sqlite.org/c3ref/close.html) API function. Its return value is the same as that of the [sqlite3_close()](http://sqlite.org/c3ref/close.html).
 
     const char *(*get_errmsg)(db *);
 
-Returns the description of the last error indicated by SQLite by calling the sqlite3_errmsg() API function.
+Returns the description of the last error indicated by SQLite by calling the [sqlite3_errmsg()](http://sqlite.org/c3ref/errcode.html) API function.
 
     int (*exec_sql)(db *, const char *, char **);
 
-Executes the sql query pointed by the second argument by calling the sqlite3_exec() API function. The result set is returned in the `query_result_fields` and `query_result_values` attributes while the `result_size` attribute contains the size information. Any data previously stored in these attributes gets lost. The third argument contains the error message in case of failure. The return value is the same as that of the sqlite3_exec() API function.
+Executes the sql query pointed by the second argument by calling the [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) API function. The result set is returned in the `query_result_fields` and `query_result_values` attributes while the `result_size` attribute contains the size information. Any data previously stored in these attributes gets lost. The third argument contains the error message in case of failure. The return value is the same as that of the [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) API function.
 
 Private methods:
 
     int (*store_row_data)(void *, int, char **, char **);
 
-This is the implementation of the callback function required by SQLite and called by sqlite3_exec() for each result line. This increases `result_size` by the value of the second argument (number of columns), copies the values in the third argument to the `query_result_values` and the corresponding column names in the fourth argument to the `query_result_fields`. Returns null in case of success.
+This is the implementation of the callback function required by SQLite and called by [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) for each result line. This increases `result_size` by the value of the second argument (number of columns), copies the values in the third argument to the `query_result_values` and the corresponding column names in the fourth argument to the `query_result_fields`. Returns null in case of success.
 
     void (*destroy_result)(db *);
 
