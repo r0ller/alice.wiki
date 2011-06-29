@@ -257,11 +257,11 @@ Creates a new node in the parse tree storing the symbol passed in the second arg
 
     const node_info *(*get_node_info)(sp *, unsigned int);
 
-...
+Returns the node in the parse tree matching the node id passed in the second argument. If 0 is passed in, a NULL pointer is returned.
 
     int (*combine_nodes)(sp *,const char *,const node_info *,const node_info *);
 
-...
+Combines the nodes passed in the third and fourth arguments to create a new node as their parent labelled with the symbol passed in the second argument. The third and fourth nodes will become the left and right child of the newly created node. During creation it checks if the head belonging to the left child and the noun belonging to the right child "makes sense" i.e. either a route exists between the expressions in the semantic tree or a such a relation is set up in the RELATIONS table. The return value is negative if any of the arguments is NULL. Otherwise, it is the id of the newly created node and the `nr_of_nodes` attribute is increased by one.
 
     const node_info *(*get_object_node)(sp *,const node_info *);
 
