@@ -273,13 +273,13 @@ Looks for the head in a subtree of the parse tree beginning from the node passed
 
     const char *(*get_command)(sp *);
 
-Returns the concatenation of the UNIX scripts stored in the `options` and `command` attributes after resolving conflicting environment variables.
+Returns the concatenation of the UNIX shell scripts stored in the `options` and `command` attributes after resolving conflicting environment variables.
 
 Private methods:
 
     int (*validate_by_type)(sp *, const char *, const char *, char *);
 
-...
+Looks for the lexeme passed in the second argument in either the RELATIONS or the ENTITIES tables depending on the third argument in which the corresponding table name should be passed in explicitely. In case of failure, the return value is negative and the English description of the error can be found in the fourth argument. The return value is 0 on success and the result set of the query can be found in the attributes of the DB connector instance.
 
     int (*validate_combination)(sp *, const node_info *, const node_info *, char *);
 
