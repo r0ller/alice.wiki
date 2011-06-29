@@ -291,7 +291,7 @@ Assembles a UNIX shell script based on the one assigned to the relation set up f
 
     void (*set_options)(sp *, char *);
 
-Concatenates the UNIX shell script assigned to the node found in the semantic tree for the 
+Concatenates the content of the `options` attribute and the UNIX shell script passed in the second argument that is assigned to the node found in the semantic tree for the expression being interpreted.
 
     char *(*resolve_ev_redefinitions)(sp *, const char *, const char *);
 
@@ -299,5 +299,4 @@ Concatenates the UNIX shell script assigned to the node found in the semantic tr
 
     void (*destroy_node_infos)(sp *);
 
-...
-
+Sets `nr_of_nodes` to 0 after having deallocated the memory block pointed by `node_info` and setting the corresponding pointer to NULL.
