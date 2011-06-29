@@ -265,15 +265,15 @@ Combines the nodes passed in the third and fourth arguments to create a new node
 
     const node_info *(*get_object_node)(sp *,const node_info *);
 
-...
+Looks for the noun in a subtree of the parse tree beginning from the node passed in the second argument. If it's not found, a NULL pointer is returned.
 
     const node_info *(*get_head_node)(sp *, const node_info *);
 
-...
+Looks for the head in a subtree of the parse tree beginning from the node passed in the second argument. If it's not found, a NULL pointer is returned.
 
     const char *(*get_command)(sp *);
 
-...
+Returns the concatenation of the UNIX scripts stored in the `options` and `command` attributes after resolving conflicting environment variables.
 
 Private methods:
 
