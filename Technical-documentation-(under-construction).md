@@ -295,7 +295,7 @@ Concatenates the content of the `options` attribute and the UNIX shell script pa
 
     char *(*resolve_ev_redefinitions)(sp *, const char *, const char *);
 
-...
+Resolves environment variable redefinitions in the UNIX shell script passed in the second argument as command and the UNIX shell script passed in the third argument as options. The resolved UNIX shell script is stored in the `command` attribute. If NULL is passed in the first argument, the function has no effect. In case of the second argument being NULL, the content of the first argument is simply copied to the `command` attribute.
 
     void (*destroy_node_infos)(sp *);
 
