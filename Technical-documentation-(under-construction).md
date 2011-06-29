@@ -181,7 +181,9 @@ Sets `nr_of_words` to 0 after having deallocated the memory and setting the corr
 ### Interpreter:
 
 Data types:
-    
+
+    struct cl_interpreter;
+    typedef struct cl_interpreter sp;
     struct cl_interpreter{
         struct public_sp{
             int (*set_node_info)(sp *, char *, char *, const node_info *);
