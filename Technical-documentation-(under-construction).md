@@ -287,11 +287,11 @@ Checks if the combination of head belonging to the node passed in the second arg
 
     void (*set_command)(sp *, char *, char *, const char *);
 
-Assembles a UNIX shell script based on the one assigned to the relation set up for the verbal expression. It also assigns emerging constants to environment variables and substitues them. The second argument should point to the original shell script assigned to the relation in the RELATIONS table while the third argument should point to a constant in the expression if there's any. If the second argument is NULL, the function has no effect. If the third argument is NULL, no constant-environment variable substitution takes place. In case of success, the assembled UNIX shell script is stored in the `command` attribute.
+Assembles a UNIX shell script based on the one assigned to the relation set up for the verbal expression being interpreted. It also assigns emerging constants to environment variables and substitues them. The second argument should point to the original shell script assigned to the relation in the RELATIONS table while the third argument should point to a constant in the expression if there's any. If the second argument is NULL, the function has no effect. If the third argument is NULL, no constant-environment variable substitution takes place. In case of success, the assembled UNIX shell script is stored in the `command` attribute.
 
     void (*set_options)(sp *, char *);
 
-...
+Concatenates the UNIX shell script assigned to the node found in the semantic tree for the 
 
     char *(*resolve_ev_redefinitions)(sp *, const char *, const char *);
 
