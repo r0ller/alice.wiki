@@ -261,7 +261,7 @@ Returns the node in the parse tree matching the node id passed in the second arg
 
     int (*combine_nodes)(sp *,const char *,const node_info *,const node_info *);
 
-Combines the nodes passed in the third and fourth arguments to create a new node as their parent labelled with the symbol passed in the second argument. The third and fourth nodes will become the left and right child of the newly created node. During creation it checks if the head belonging to the left child and the noun belonging to the right child "makes sense" i.e. either a route exists between the expressions in the semantic tree or a such a relation is set up in the RELATIONS table. The return value is negative if any of the arguments is NULL. Otherwise, it is the id of the newly created node and the `nr_of_nodes` attribute is increased by one.
+Combines the nodes passed in the third and fourth arguments to create a new node as their parent labelled with the symbol passed in the second argument. The third and fourth nodes will become the left and right child of the newly created node. During creation it checks if the head belonging to the left child and the noun belonging to the right child "make sense" by calling validate_combination(). The return value is negative if any of the arguments is NULL. Otherwise, it is the id of the newly created node and the `nr_of_nodes` attribute is increased by one.
 
     const node_info *(*get_object_node)(sp *,const node_info *);
 
@@ -283,7 +283,7 @@ Looks for the lexeme passed in the second argument in either the RELATIONS or th
 
     int (*validate_combination)(sp *, const node_info *, const node_info *, char *);
 
-...
+Checks if the head belonging to the node passed in the second argument and the noun belonging to the node passed in the third argument "make sense" i.e. either a route exists between the expressions in the semantic tree or a such a relation is set up in the RELATIONS table. Depending on the source of validation the extracted UNIX shell script is passed on to the set_command() or the set_options() methods. The return value is negative if any of the arguments is NULL. In case of failure, the return value is negative and the English description of the error can be found in the fourth argument. The return value is 0 on success if the combination makes sense.
 
     void (*set_command)(sp *, char *, char *, const char *);
 
