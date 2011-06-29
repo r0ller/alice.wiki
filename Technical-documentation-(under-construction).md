@@ -176,7 +176,7 @@ Prepares an SQL query with the word passed in the second argument to be found in
 
     void (*destroy_words)(lexer *);
 
-Sets `nr_of_words` to 0 after having deallocated the memory and setting the corresponding pointer to NULL.
+Sets `nr_of_words` to 0 after having deallocated the memory block pointed by `words` and setting the corresponding pointer to NULL.
 
 ### Interpreter:
 
