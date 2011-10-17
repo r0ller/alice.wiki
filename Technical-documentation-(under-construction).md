@@ -79,19 +79,19 @@ Function pointer that points to the class level callback method `store_row_data`
 
 Public methods:
 
-    int (*open)(db *, const char *);
+    int open(const char *);
 
-The second argument should point to the file name of the database to be opened. Its return value is the same as that of the [sqlite3_open()](http://sqlite.org/c3ref/open.html) API function.
+The argument should point to the file name of the database to be opened. Its return value is the same as that of the [sqlite3_open()](http://sqlite.org/c3ref/open.html) API function.
 
-    int (*close)(db *);
+    int close();
 
 Closes the DB connection belonging to the instance using the [sqlite3_close()](http://sqlite.org/c3ref/close.html) API function. Its return value is the same as that of the [sqlite3_close()](http://sqlite.org/c3ref/close.html).
 
-    const char *(*get_errmsg)(db *);
+    const char *get_errmsg();
 
 Returns the description of the last error indicated by SQLite by calling the [sqlite3_errmsg()](http://sqlite.org/c3ref/errcode.html) API function.
 
-    int (*exec_sql)(db *, const char *, char **);
+    int exec_sql(const char *, char **);
 
 Executes the sql query pointed by the second argument by calling the [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) API function. The result set is returned in the `query_result_fields` and `query_result_values` attributes while the `result_size` attribute contains the size information. Any data previously stored in these attributes gets lost. The third argument contains the error message in case of failure. The return value is the same as that of the [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) API function.
 
