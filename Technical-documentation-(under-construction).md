@@ -45,9 +45,9 @@ The type `lexicon` reflects the structure of the DB table LEXICON including row 
 
 The constructor takes care of setting the function pointer `fptr_store_row_data` required by sqlite and initializing attributes.
 
-    void destroy_db(db **);
+    ~db();
 
-Deallocates memory for the instance pointed by the incoming double pointer. Double pointer is used to be able to set the actual parameter to NULL, so that by checking the pointed incoming variable one can decide whether the instance still exists or not.
+The destructor calls the private method `destroy_result`.
 
 Public attributes:
 
