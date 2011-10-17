@@ -1,6 +1,6 @@
 This page contains the technical documentation until I make doxygen work:)
 
-General note: though the development language is C due to the constraint posed by Lex, the code mostly resembles C++ since I'm rather having an oo programming mindset. I don't really intend to reinvent the wheel it's just easier for me to think this way. Therefore, I'm using structs and function pointers heavily to mimick classes so that I can rewrite the code later in C++. Unfortunately, this results in having the _this_ pointer explicitly in each and every method signature which I always put first -so knowing this, I won't comment on the first argument ever in this doc.
+Important: Development language has changed from C to C++, so whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same so until I update the doc, one can still understand the inetrnals by replacing the keyword struct with class.
 
 ## DB layer:
 
