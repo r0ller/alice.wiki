@@ -6,8 +6,6 @@ Important: Development language has changed from C to C++, so whatever you find 
 
 Data types:
 
-    struct cl_db;
-    typedef struct cl_db db;
     class db{
         public:
             ~db();
