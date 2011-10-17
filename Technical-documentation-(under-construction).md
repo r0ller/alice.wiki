@@ -1,6 +1,6 @@
 This page contains the technical documentation until I make doxygen work:)
 
-Important: Development language has changed from C to C++, so whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same so until I update the doc, one can still understand the inetrnals by replacing the keyword struct with class.
+Important: Development language has changed from C to C++, so whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same so until I update the doc, one can still understand the internals by replacing the keyword struct with which I mimiced C++ classes with the keyword class.
 
 ## DB layer:
 
@@ -8,21 +8,28 @@ Data types:
 
     struct cl_db;
     typedef struct cl_db db;
-    struct cl_db{
-        struct public_db{
-            int (*open)(db *, const char *);
-            int (*close)(db *);
-            const char *(*get_errmsg)(db *);
-            int (*exec_sql)(db *, const char *, char **);
+    class db{
+        public:
+            ~db();
+            static db *get_instance(){
+                    if(db::singleton_instance==NULL)
+                            db::singleton_instance=new db;
+                    return db::singleton_instance;
+            };
+            int open(const char *);
+            int close();
+            const char *get_errmsg();
+            int exec_sql(const char *, char **);
             char **query_result_fields;
             char **query_result_values;
             unsigned int result_size;
-        }public;
-        struct private_db{
-            int (*store_row_data)(void *, int, char **, char **);
-            void (*destroy_result)(db *);
-            sqlite3 *db;
-        }private;
+        private:
+            db();
+            static int store_row_data(void *, int, char **, char **);
+            void destroy_result();
+            sqlite3 *sqlite;
+            static int (*fptr_store_row_data)(void *, int, char **, char **);
+            static db *singleton_instance;
     };
 
 The declaration above creates the type db for the class cl_db.
