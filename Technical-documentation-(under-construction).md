@@ -97,11 +97,11 @@ Executes the sql query pointed by the second argument by calling the [sqlite3_ex
 
 Private methods:
 
-    int (*store_row_data)(void *, int, char **, char **);
+    static int store_row_data(void *, int, char **, char **);
 
-This is the implementation of the callback function required by SQLite and called by [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) for each result line. This increases `result_size` by the value of the second argument (number of columns), copies the values in the third argument to the `query_result_values` and the corresponding column names in the fourth argument to the `query_result_fields`. Returns null in case of success.
+This is the implementation of the callback function required by SQLite and called by [sqlite3_exec()](http://sqlite.org/c3ref/exec.html) for each result line using the void pointer which points to the singleton instance. This method increases `result_size` by the value of the second argument (number of columns), copies the values in the third argument to the `query_result_values` and the corresponding column names in the fourth argument to the `query_result_fields`. Returns null in case of success.
 
-    void (*destroy_result)(db *);
+    void destroy_result();
 
 Sets `result_size` to null, deallocates memory pointed by `query_result_values` and `query_result_fields` before setting them to null as well.
 
