@@ -30,8 +30,6 @@ Data types:
             static db *singleton_instance;
     };
 
-The declaration above creates the type db for the class cl_db.
-
 Data structures:
 
     typedef struct{
@@ -43,11 +41,9 @@ Data structures:
 
 The type `lexicon` reflects the structure of the DB table LEXICON including row id. Row id is used as token for words found in the lexicon.
 
-There are two functions to create and delete instances of the class:
+    db();
 
-    db *new_db(void);
-
-Takes care of allocating memory for the instance, setting function pointers and initializing attributes.
+The constructor takes care of setting the function pointer `fptr_store_row_data` required by sqlite and initializing attributes.
 
     void destroy_db(db **);
 
