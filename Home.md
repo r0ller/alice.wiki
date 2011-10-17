@@ -18,7 +18,7 @@ This software is provided "as is" and without any warranty. Use it at your own r
 ***
 ###How does it work?
 
-The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer is built with [Lex](http://dinosaur.compilertools.net/lex/index.html), the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
+The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but recently got replaced with a hi specific function, the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
 
 The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
@@ -27,12 +27,12 @@ The library itself contains only one function to which one needs to pass the com
 ***
 ###Development platform
 
-The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language is currently C due to the restrictions coming from Lex, but there are plans to move to C++ if time permits. Such a move will also result in changing Lex to Flex and Yacc to Bison. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed from C to C++. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
 ###How to build
 
-Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if Lex, Yacc, SQLite3 and gcc are available on the target system:
+Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if Yacc, SQLite3 and gcc are available on the target system:
 
 * Execute the createlib script in the project directory.
 * Execute the buildhi script as well.
