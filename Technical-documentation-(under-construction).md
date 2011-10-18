@@ -111,22 +111,22 @@ Sets `result_size` to null, deallocates memory pointed by `query_result_values` 
 
 Data types:
 
-    struct cl_lexer;
-    typedef struct cl_lexer lexer;
-    struct cl_lexer{
-        struct public_lex{
-            int (*scan)(lexer *, const char *, char **);
-            lexicon (*get_word_by_token)(lexer *, unsigned int);
-            const char(*get_char)(lexer *);
-        }public;
-        struct private_lex{
-            int (*store_word)(lexer *, db *);
-            char *(*prepare_query)(lexer *, const char *);
-            void (*destroy_words)(lexer *);
+    class lexer{
+        public:
+            lexer(char *);
+            ~lexer();
+            int scan();
+            lexicon get_word_by_token(unsigned int);
+            char *get_last_word_scanned();
+        private:
+            const char get_char();
+            int store_word(const char *);
+            char *prepare_query(const char *);
+            void destroy_words();
             lexicon **words;
             unsigned int nr_of_words;
             char *input_stream;
-        }private;
+            char last_word_scanned[128];
     };
 
 The declaration above creates the type db for the class cl_lexer.
