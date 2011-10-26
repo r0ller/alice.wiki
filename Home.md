@@ -27,7 +27,7 @@ The library itself contains only one function to which one needs to pass the com
 ***
 ###Development platform
 
-The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed from C to C++. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed from C to C++. However, the style is still quite C-ish as it takes some time to replace all C string operations with C++ string class methods. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
 ###How to build
