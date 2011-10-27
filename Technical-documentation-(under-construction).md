@@ -1,6 +1,6 @@
 This page contains the technical documentation until I make doxygen work:)
 
-Important: Development language has changed from C to C++, so whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same so until I update the doc, one can still understand the internals without being lead astray.
+**Important**: Development language has changed from C to C++, but it takes some time to turn C-ish error handling to exception handling and also to change C string manipulations. So whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same as they did in C using the struct declaration with function pointers. So until I update the doc, one can still understand the internals without being lead astray.
 
 ## DB layer:
 
@@ -21,7 +21,7 @@ Data types:
             char **query_result_fields;
             char **query_result_values;
             unsigned int result_size;
-        private:
+     ****   private:
             db();
             static int store_row_data(void *, int, char **, char **);
             void destroy_result();
