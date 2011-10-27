@@ -21,7 +21,7 @@ Data types:
             char **query_result_fields;
             char **query_result_values;
             unsigned int result_size;
-            private:
+        private:
             db();
             static int store_row_data(void *, int, char **, char **);
             void destroy_result();
