@@ -26,7 +26,7 @@ Data types:
             static int store_row_data(void *, int, char **, char **);
             void destroy_result();
             sqlite3 *sqlite;
-            static int (*fptr_store_row_data)(void *, int, char **, char **);
+            static int (*fptr_store_row_data)(void *, int, char **, char **); //Function pointer to callback method
             static db *singleton_instance;
     };
 
