@@ -129,9 +129,9 @@ Data types:
             char last_word_scanned[128];
     };
 
-The declaration above creates the type db for the class cl_lexer.
-
 Data structures: None.
+
+****NOT UP TO DATE BELOW THIS****
 
 There are two functions to create and delete instances of the class:
 
