@@ -1,4 +1,4 @@
-_Looking for the [technical documentation][technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation-(under-construction-due-to-shift-from-C-to-C++))?_
+_Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation-(under-construction-due-to-shift-from-C-to-C++))?_
 
 ***
 ###What is this project about?
