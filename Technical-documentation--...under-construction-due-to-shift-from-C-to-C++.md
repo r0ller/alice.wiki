@@ -1,6 +1,6 @@
 This page contains the technical documentation until I make doxygen work:)
 
-**Important**: Development language has changed from C to C++, but it takes some time to introduce exception handling, change C string manipulations and make use of STL. So whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same as they did in the C version using the struct declaration with function pointers. So until I update the doc, one can still understand the internals without being lead astray.
+**Important**: Development language has changed from C to C++, but it takes some time to introduce exception handling, change C string manipulations and make use of STL. So whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, I usually keep at least the class declarations here up to date and as they roughly look the same as they did in the C version using the struct declaration with function pointers. So until I update the doc, one can still understand the internals without being lead astray.
 
 ## DB layer:
 
@@ -134,6 +134,8 @@ Data types:
 
 Data structures: None.
 
+****NEED TO UPDATE BELOW THIS****
+
 There are two functions to create and delete instances of the class:
 
     lexer *new_lexer(const char *);
@@ -216,7 +218,6 @@ Data types:
 			const char *get_command();
 	};
 
-The declaration above creates the type sp for the class cl_interpreter.
 
 Data structures:
 
@@ -229,6 +230,8 @@ Data structures:
     }node_info;
 
 The `node_info` type is used to build the parse tree. The type of `node_id` is the same as the type of pseudovariables in Yacc used for the symbols. `symbol` stores the symbol used during syntactic analysis. `expression` stores the lexeme in case of terminal symbols or empty otherwise. `left_child` and `right_child` points to the left and right child nodes of the current node if there's any.
+
+****NEED TO UPDATE BELOW THIS****
 
 There are two functions to create and delete instances of the class:
 
