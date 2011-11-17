@@ -1,34 +1,35 @@
 This page contains the technical documentation until I make doxygen work:)
 
-**Important**: Development language has changed from C to C++, but it takes some time to turn C-ish error handling to exception handling, also to change C string manipulations and make use of STL. So whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same as they did in C using the struct declaration with function pointers. So until I update the doc, one can still understand the internals without being lead astray.
+**Important**: Development language has changed from C to C++, but it takes some time to introduce exception handling, change C string manipulations and make use of STL. So whatever you find below needs to be updated as the 'under construction' indicates it next to the site label. However, the classes roughly look the same as they did in the C version using the struct declaration with function pointers. So until I update the doc, one can still understand the internals without being lead astray.
 
 ## DB layer:
 
 Data types:
 
-    class db{
-        public:
-            ~db();
-            static db *get_instance(){
-                    if(db::singleton_instance==NULL)
-                            db::singleton_instance=new db;
-                    return db::singleton_instance;
-            };
-            int open(const char *);
-            int close();
-            const char *get_errmsg();
-            int exec_sql(const char *, char **);
-            char **query_result_fields;
-            char **query_result_values;
-            unsigned int result_size;
-        private:
-            db();
-            static int store_row_data(void *, int, char **, char **);
-            void destroy_result();
-            sqlite3 *sqlite;
-            static int (*fptr_store_row_data)(void *, int, char **, char **); //Function pointer to callback method
-            static db *singleton_instance;
-    };
+	class db{
+		private:
+			db();
+			static int store_row_data(void *, int, char **, char**);
+			void destroy_result();
+			sqlite3 *sqlite;
+			static int (*fptr_store_row_data)(void *, int, char **, char**);
+			static db *singleton_instance;
+		public:
+			~db();
+			static db *get_instance(){
+			if(db::singleton_instance==NULL)
+				db::singleton_instance=new db;
+			return db::singleton_instance;
+			};
+			int open(const char *);
+			int close();
+			const char *get_errmsg();
+			int exec_sql(const char *, char **);
+			std::multimap<unsigned int,std::pair<std::string,std::string> >::iterator get_row(unsigned int);
+			std::string get_field_value(unsigned int, const char *);
+			std::multimap<unsigned int,std::pair<std::string,std::string> > query_result_set;
+			unsigned int result_size;
+		};
 
 Data structures:
 
