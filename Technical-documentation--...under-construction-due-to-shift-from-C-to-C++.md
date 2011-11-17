@@ -19,7 +19,7 @@ Data types:
 			static db *get_instance(){
 			if(db::singleton_instance==NULL)
 				db::singleton_instance=new db;
-			return db::singleton_instance;
+				return db::singleton_instance;
 			};
 			int open(const char *);
 			int close();
@@ -39,6 +39,8 @@ Data structures:
         char gcat[12];
         char lexeme[32];
     }lexicon;
+
+****NEED TO UPDATE BELOW THIS****
 
 The type `lexicon` reflects the structure of the DB table LEXICON including row id. Row id is used as token for words found in the lexicon.
 
@@ -131,8 +133,6 @@ Data types:
     };
 
 Data structures: None.
-
-****NOT UP TO DATE BELOW THIS****
 
 There are two functions to create and delete instances of the class:
 
