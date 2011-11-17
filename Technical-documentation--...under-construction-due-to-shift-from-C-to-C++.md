@@ -29,7 +29,7 @@ Data types:
 			std::string get_field_value(unsigned int, const char *);
 			std::multimap<unsigned int,std::pair<std::string,std::string> > query_result_set;
 			unsigned int result_size;
-		};
+	};
 
 Data structures:
 
@@ -114,23 +114,23 @@ Sets `result_size` to null, deallocates memory pointed by `query_result_values` 
 
 Data types:
 
-    class lexer{
-        public:
-            lexer(char *);
-            ~lexer();
-            int scan();
-            lexicon get_word_by_token(unsigned int);
-            char *get_last_word_scanned();
-        private:
-            const char get_char();
-            int store_word(const char *);
-            char *prepare_query(const char *);
-            void destroy_words();
-            lexicon **words;
-            unsigned int nr_of_words;
-            char *input_stream;
-            char last_word_scanned[128];
-    };
+	class lexer{
+		private:
+			const char get_char();
+			int store_word(const char *);
+			char *prepare_query(const char *);
+			void destroy_words();
+			lexicon **words;
+			unsigned int nr_of_words;
+			const char *input_stream;
+			char last_word_scanned[128];
+		public:
+			lexer(const char *);
+			~lexer();
+			int scan();
+			lexicon get_word_by_token(unsigned int);
+			char *get_last_word_scanned();
+	};
 
 Data structures: None.
 
