@@ -15,7 +15,7 @@ The initial version of the interpreter was the thesis for my degree done in prog
 ***
 ###Disclaimer
 
-This software is provided "as is" and without any warranty. Use it at your own risk.
+This software is provided "as is" and without any warranty. Use it at your own risk under the license of GPL v3.
 
 ***
 ###How does it work?
