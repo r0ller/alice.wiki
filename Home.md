@@ -10,7 +10,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ###Project history
 
-The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
+The initial version of the interpreter was the thesis for my degree done in programming and it is still under development. In the autumn of 2014, managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more.
 
 ***
 ###Disclaimer
@@ -20,16 +20,16 @@ This software is provided "as is" and without any warranty. Use it at your own r
 ***
 ###How does it work?
 
-The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but recently got replaced with a hi specific function, the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
+The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a morphological analyser ([foma](http://code.google.com/p/foma/)), a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but recently got replaced with a hi specific function, the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
 
-The lexical analyzer scans the input and validates the words in that against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
+The lexical analyzer scans the input and validates the words in that with the stems returned by foma, which are checked against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
 The library itself contains only one function to which one needs to pass the command and it returns the UNIX shell script equivalent of it. To execute the shell script I created a main program which can take the commands from CLI, passes it to the mentioned library function and executes the returned shell script in a child process. This way it really feels like talking to a machine. One simply invokes the executable by typing 'hi' and after hitting enter the command can be formulated in English.
 
 ***
 ###Development platform
 
-The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed from C to C++. However, the style is still quite C-ish as it takes some time to replace all C string operations with C++ string class methods and make use of STL. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
 ###How to build
