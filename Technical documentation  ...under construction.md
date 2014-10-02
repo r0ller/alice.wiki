@@ -25,8 +25,6 @@ constant(null);
 
 Previously Lex was used directly but got replaced by function that interacts with the foma library that carries out both the lexical analysis and the morhological one. This is just an example without any explanation how lexical rules can be set up with foma:
 
-### english.foma ###
-
 `# Vowels`
 `define V [ a | e | i | o | u ];`
 
