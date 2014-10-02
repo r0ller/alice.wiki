@@ -151,7 +151,7 @@ Syntactic rules can be set up in the yacc source (hi.y) of which some has been p
 				`std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;`  
 `};`  
 
-Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able carry such information like the dependencies of the word or the dependency validation matrix.
+Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix.
 
 `ENG_Vbar1	:	ENG_V ENG_NP`  
 `{`  
