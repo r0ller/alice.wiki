@@ -106,23 +106,23 @@ The supported syntax in which the commands need to be formulated is the syntax o
 `ENG_QPro---->t_ENG_QPro`  
 `ENG_N->ENG_N_Sg`  
 `ENG_N-->ENG_N_Pl`  
-`ENG_N_Sg_0Con-->ENG_N_Stem ENG_N_lfea_Sg`
-`ENG_N_Sg-->ENG_N_Sg_0Con ENG_1Con`
-`ENG_N_Sg-->ENG_1Con`
-`ENG_N_Pl_0Con-->ENG_N_Stem ENG_N_lfea_Pl`
-`ENG_1Con-->ENG_Con`
-`ENG_nCon-->ENG_1Con ENG_Con`
-`ENG_nCon-->ENG_nCon ENG_Con`
-`ENG_N_Pl-->ENG_N_Pl_0Con`
-`ENG_N_Pl-->ENG_N_Pl_0Con ENG_nCon`
-`ENG_N_Pl-->ENG_nCon`
-`ENG_N_Stem-->t_ENG_N_stem`
-`ENG_N_lfea_Sg-->t_ENG_N_lfea_Sg`
-`ENG_N_lfea_Pl-->t_ENG_N_lfea_Pl`
-`ENG_A-->t_ENG_A`
-`ENG_Prep-->t_ENG_Prep`
-`ENG_Con-->t_Con`
-`ENG_Adv-->t_ENG_Adv`
+`ENG_N_Sg_0Con-->ENG_N_Stem ENG_N_lfea_Sg`  
+`ENG_N_Sg-->ENG_N_Sg_0Con ENG_1Con`  
+`ENG_N_Sg-->ENG_1Con`  
+`ENG_N_Pl_0Con-->ENG_N_Stem ENG_N_lfea_Pl`  
+`ENG_1Con-->ENG_Con`  
+`ENG_nCon-->ENG_1Con ENG_Con`  
+`ENG_nCon-->ENG_nCon ENG_Con`  
+`ENG_N_Pl-->ENG_N_Pl_0Con`  
+`ENG_N_Pl-->ENG_N_Pl_0Con ENG_nCon`  
+`ENG_N_Pl-->ENG_nCon`  
+`ENG_N_Stem-->t_ENG_N_stem`  
+`ENG_N_lfea_Sg-->t_ENG_N_lfea_Sg`  
+`ENG_N_lfea_Pl-->t_ENG_N_lfea_Pl`  
+`ENG_A-->t_ENG_A`  
+`ENG_Prep-->t_ENG_Prep`  
+`ENG_Con-->t_Con`  
+`ENG_Adv-->t_ENG_Adv`  
 
 Symbols:
 
