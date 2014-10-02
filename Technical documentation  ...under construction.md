@@ -4,7 +4,7 @@ NOTE: This page is under construction. Lots of explanation and examples need to 
 
 ### The concept:
 
-To put it fairly simple, using the techniques of formal semantics I'm trying to treat verbs as functions (command like 'ls'), adverbs as modifiers of functions (options to the command like 'ls -l'), nouns as arguments on which the function operates (e.g. file A) and adjectives as modifiers of the noun (e.g. executable). Everything else adds to all these but I don't go yet into the gory details. Each word has a functor which is almost treated like a function. Therefore, technically speaking they have their own signatures which I call in the framework dependencies. The dependencies of a functor consists of other functors so that they're typed. This means that a functor expects as input parameters one or more functors and its output is typed by the functor name itself. For xample, here are two functors where one depends on the other:
+To put it fairly simple, using the techniques of formal semantics I'm trying to treat verbs as functions (command like 'ls'), adverbs as modifiers of functions (options to the command like 'ls -l'), nouns as arguments on which the function operates (e.g. file A) and adjectives as modifiers of the noun (e.g. executable). Everything else adds to all these but I don't go yet into the gory details. Each word has a functor which is almost treated like a function. Therefore, technically speaking they have their own signatures which I call in the framework dependencies. The dependencies of a functor consists of other functors so that they're typed. This means that a functor expects as input parameters one or more functors and its output is typed by the functor name itself. For example, here are two functors where one depends on the other:
 
 list(file);  
 file(constant);  
@@ -21,10 +21,76 @@ directory(constant[optional]);
 in(directory[optional]);  
 constant(null);  
 
+### Morphology:
+
+Morphological analysis is carried out by the foma library. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able interpret the following example used in this project:
+
+`!!!english.lexc!!!`
+
+`Multichar_Symbols [stem] +N[gcat] +V[gcat] +Sg[lfea] +Pl[lfea] +PREP[gcat] +ADV[gcat] +A[gcat]`
+
+`LEXICON Root`
+
+`Noun ;`
+`Verb ;`
+`Preposition ;`
+`Adverb ;`
+`Adjective ;`
+
+`LEXICON Noun`
+
+`file Ninf;`
+`directory Ninf;`
+
+`LEXICON Verb`
+
+`change Vinf;`
+`copy   Vinf;`
+`delete Vinf;`
+`list   Vinf;`
+`make   Vinf;`
+`move   Vinf;`
+`remove Vinf;`
+`shut   Vinf;`
+
+`LEXICON Ninf`
+
+`[stem]+N[gcat]+Sg[lfea]:0   #;`
+`[stem]+N[gcat]+Pl[lfea]:^s  #;`
+
+`LEXICON Vinf`
+
+`[stem]+V[gcat]:0 #;`
+
+`LEXICON Preposition`
+
+`to   Pinf;`
+`in   Pinf;`
+`from Pinf;`
+
+`LEXICON Pinf`
+
+`[stem]+PREP[gcat]:0 #;`
+
+`LEXICON Adverb`
+
+`down Advinf;`
+
+`LEXICON Advinf`
+
+`[stem]+ADV[gcat]:0 #;`
+
+`LEXICON Adjective`
+
+`executable Adjinf;`
+
+`LEXICON Adjinf`
+
+`[stem]+A[gcat]:0 #;`
 
 ### Syntactic rules:
 
-Syntactic rules can be set up in the yacc source (hi.y) of which some has been presented on the main wiki page. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc documentation. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+Syntactic rules can be set up in the yacc source (hi.y) of which some has been presented on the main wiki page. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc [documentation](http://dinosaur.compilertools.net/yacc/index.html). To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
 
 `ENG_N	:	ENG_N_Sg`  
 `{`  
