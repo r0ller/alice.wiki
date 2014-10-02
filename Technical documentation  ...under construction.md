@@ -2,6 +2,26 @@ This page contains the technical documentation about how to set up/customize a m
 
 NOTE: This page is under construction. Lots of explanation and examples need to be added to make it clear how the framework can be used for modeling.
 
+### The concept:
+
+To put it fairly simple, using the techniques of formal semantics I'm trying to treat verbs as functions (command like 'ls'), adverbs as modifiers of functions (options to the command like 'ls -l'), nouns as arguments on which the function operates (e.g. file A) and adjectives as modifiers of the noun (e.g. executable). Everything else adds to all these but I don't go yet into the gory details. Each word has a functor which is almost treated like a function. Therefore, technically speaking they have their own signatures which I call in the framework dependencies. The dependencies of a functor consists of other functors so that they're typed. This means that a functor expects as input parameters one or more functors and its output is typed by the functor name itself. For xample, here are two functors where one depends on the other:
+
+list(file);  
+file(constant);  
+constant(null);  
+
+A more complex example is:
+
+list(file);  
+list(directory);  
+file(in[optional]);  
+file(constant[optional]);  
+directory(in[optional]);  
+directory(constant[optional]);  
+in(directory[optional]);  
+constant(null);  
+
+
 ### Syntactic rules:
 
 Syntactic rules can be set up in the yacc source (hi.y) of which some has been presented on the main wiki page. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc documentation. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
@@ -15,7 +35,7 @@ Syntactic rules can be set up in the yacc source (hi.y) of which some has been p
 				`word.gcat="ENG_N";`  
 				`$$=sparser->set_node_info(word,ENG_N_Sg);`  
 				`std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;`  
-`}`  
+`};`  
 
 Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able carry such information like the dependencies of the word or the dependency validation matrix.
 
