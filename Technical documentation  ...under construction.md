@@ -2,21 +2,77 @@ This page contains the technical documentation about how to set up/customize a m
 
 NOTE: This page is under cosntruction.
 
+### Syntactic rules:
+
+Syntactic rules can be set up in the yacc source (hi.y) of which some has been presented on the main wiki page. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc documentation. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+
+`ENG_N	:	ENG_N_Sg`  
+`{`  
+
+				`lexicon word;`  
+	
+				`const node_info& ENG_N_Sg=sparser->get_node_info();`  
+				`word.gcat="ENG_N";`  
+				`$$=sparser->set_node_info(word,ENG_N_Sg);`  
+				`std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;`  
+`}`  
+
+`ENG_Vbar1	:	ENG_V ENG_NP`  
+`{`  
+
+				`const node_info& ENG_V=sparser->get_node_info();`  
+				`const node_info& ENG_NP=sparser->get_node_info();`  
+				`$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);`  
+				`if($$<0){`  
+					`return -1;`  
+				`}`  
+				`std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;`  
+`};`  
+
 ### Customizing tables:
 GCAT(/*Eventually, table for terminal symbols, i.e. to which yacc tokens can be assigned*/  
-gcat varchar(12), /*references SYMBOLS(symbol),*/  
-feature varchar(12), /*references SYMBOLS(symbol),*/  
+gcat varchar(12),  
+feature varchar(12),  
 lid varchar(3) references LANGUAGES(lid),  
 token smallint,  
 description varchar(128),  
 );
 
-DEPOLEX(
-lexeme varchar(47),
-d_key smallint, /*smallest value: 1*/
-d_counter smallint, /*smallest value: 1*/
-d_failover smallint, /*smallest value: 1; a failover dependency is only executed if the previous d_failover fails*/
-manner smallint,/*0-absent, 1-mandatory: exactly once; 2-optional: if exists, exactly once; 3-mandatory: at least once; 4-optional: if exists, at least once; 5-mandatory: more than once; 6-optional: if exists, more than once;*/
-semantic_dependency varchar(47), /*dependencies must be stored explicitly (which means if a word has no dependencies i.e. can stand on its own, must be stored with full key entry with NULL semantic_dependecy value), otherwise noone can tell if a functor (word) can stand on its own or only together with other words*/
-ref_d_key smallint,/*belongs to the field semantic_dependency in this table*/
+DEPOLEX(  
+lexeme varchar(47),  
+d_key smallint, /*smallest value: 1*/  
+d_counter smallint, /*smallest value: 1*/  
+d_failover smallint, /*smallest value: 1; a failover dependency is only executed if the previous d_failover fails*/  
+manner smallint,/*0-absent, 1-mandatory: exactly once; 2-optional: if exists, exactly once; 3-mandatory: at least once; 4-optional: if exists, at least once; 5-mandatory: more than once; 6-optional: if exists, more than once;*/  
+semantic_dependency varchar(47), /*dependencies must be stored explicitly (which means if a word has no dependencies i.e. can stand on its own, must be stored with full key entry with NULL semantic_dependecy value), otherwise noone can tell if a functor (word) can stand on its own or only together with other words*/  
+ref_d_key smallint,/*belongs to the field semantic_dependency in this table*/  
+);
+
+RULE_TO_RULE_MAP(  
+parent_symbol varchar(12),  
+head_root_symbol varchar(12),  
+non_head_root_symbol varchar(12),  
+step smallint, /*smallest value: 1*/  
+substep smallint, /*smallest value: 1;a substep is only executed if the previous substep failed (i.e. symbols are not found)*/  
+optional smallint, /*Refers to the complete step NOT the substep i.e. handled at step level. 0: false, otherwise: true*/  
+main_node_symbol varchar(12),  
+main_lookup_root varchar(1) references ROOT_TYPE(root_type),   
+dependent_node_symbol varchar(12),  
+dependency_lookup_root varchar(1) references ROOT_TYPE(root_type),  
+lid varchar(3) references LANGUAGES(lid),  
+);
+
+LEXICON(  
+word varchar(256),  
+lid varchar(3) references LANGUAGES(lid),  
+gcat varchar(12),  
+lexeme varchar(47),  
+);
+
+FUNCTORS(  
+functor varchar(47),  
+d_key smallint,  
+functor_id int,  
+PRIMARY KEY(functor, d_key)  
+FOREIGN KEY(functor_id) REFERENCES FUNCTOR_DEFS(functor_id)  
 );
