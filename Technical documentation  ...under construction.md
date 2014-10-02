@@ -23,59 +23,57 @@ constant(null);
 
 ### Lexical analysis:
 
-Previously Lex was used directly but got replaced by function that interacts with the foma library that carries out both the lexical analysis and the morhological one. This is just an example without any explanation how lexical rules can be set up with foma:
+Previously Lex was used directly but got replaced by function that interacts with the foma library that carries out both the lexical analysis and the morhological one. This is just an example with just referring to the original [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) how lexical rules can be set up with foma:
 
-`# Vowels`
-`define V [ a | e | i | o | u ];`
+`# Vowels`  
+`define V [ a | e | i | o | u ];`  
 
-`# Consonant doubling: 1-letter consonant doubled before -ing/-ed (beg/begging)`
-`#define ConsonantDoubling g -> g g || _ "^" [i n g | e d ];`
+`# Consonant doubling: 1-letter consonant doubled before -ing/-ed (beg/begging)`  
+`#define ConsonantDoubling g -> g g || _ "^" [i n g | e d ];`  
 
-`# E deletion: silent e dropped before -ing and -ed (make/making)`
-`#define EDeletion e -> 0 || _ "^" [ i n g | e d ] ;`
+`# E deletion: silent e dropped before -ing and -ed (make/making)`  
+`#define EDeletion e -> 0 || _ "^" [ i n g | e d ] ;`  
 
-`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`
-`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`
+`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`  
+`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`  
 
-`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries) `
-`define YReplacement y -> i e || _ "^" s ; `
-`#define YReplacement y -> i e || _ "^" s    ,, `
-`#                    y -> i   || _ "^" e d  ;`
+`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries) `  
+`define YReplacement y -> i e || _ "^" s ; `  
+`#define YReplacement y -> i e || _ "^" s    ,, `  
+`#                    y -> i   || _ "^" e d  ;`  
 
-`# K insertion: verbs ending with vowel + -c add -k (panic/panicked)`
-`#define KInsertion [..] -> k || V c _ "^" [e d | i n g];`
+`# K insertion: verbs ending with vowel + -c add -k (panic/panicked)`  
+`#define KInsertion [..] -> k || V c _ "^" [e d | i n g];`  
 
-`# Cleanup: remove morpheme boundaries`
-`define Cleanup "^" -> 0;`
+`# Cleanup: remove morpheme boundaries`  
+`define Cleanup "^" -> 0;`  
 
-`read lexc english.lexc`
-`define Lexicon`
+`read lexc english.lexc`  
+`define Lexicon`  
 
-`define Grammar Lexicon           .o. `
-`#               ConsonantDoubling .o. `
-`#               EDeletion         .o. `
-               `EInsertion        .o. `
-               `YReplacement      .o. `
-`#               KInsertion        .o. `
-               `Cleanup;`
+`define Grammar Lexicon           .o. `  
+`#               ConsonantDoubling .o. `  
+`#               EDeletion         .o. `  
+               `EInsertion        .o. `  
+               `YReplacement      .o. `  
+`#               KInsertion        .o. `  
+               `Cleanup;`  
 
-`define Grammarup Lexicon           .o. `
-`#               ToUpcase          .o. `
-`#               ConsonantDoubling .o. `
-`#               EDeletion         .o. `
-               `EInsertion        .o. `
-               `YReplacement      .o. `
-`#               KInsertion        .o. `
-               `Cleanup;`
+`define Grammarup Lexicon           .o. `  
+`#               ToUpcase          .o. `  
+`#               ConsonantDoubling .o. `  
+`#               EDeletion         .o. `  
+               `EInsertion        .o. `  
+               `YReplacement      .o. `  
+`#               KInsertion        .o. `  
+               `Cleanup;`  
 
-`regex Grammar | Grammarup;`
+`regex Grammar | Grammarup;`  
 
 
 ### Morphology:
 
 Morphological analysis is carried out by the foma library. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able interpret the following example used in this project:
-
-`!!!english.lexc!!!`
 
 `Multichar_Symbols [stem] +N[gcat] +V[gcat] +Sg[lfea] +Pl[lfea] +PREP[gcat] +ADV[gcat] +A[gcat]`
 
