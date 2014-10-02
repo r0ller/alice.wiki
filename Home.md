@@ -7,10 +7,14 @@ In a nutshell, it is about natural language processing. Alice stands for 'A Lang
 
 Instead of learning such program specific input languages I'm trying to build a reusable library which acts as a human interface -simply called 'hi'- to translate natural languages to a language that can be understood by computers. The translation is currently done only from English to UNIX shell script and the supported syntax is also limited to imperatives while the underlying dictionary contains only a handful of words.
 
+NOTE: Since the first commit the framework has changed a lot and the current version is not capable of translating the commands into shell scripts but simply validates their feasibility according to the model set up in customizing. However, the feature will be back as soon as possible.
+
 ***
 ###Project history
 
-The initial version of the interpreter was the thesis for my degree done in programming and it is still under development. In the autumn of 2014, managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more.
+The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
+
+In the autumn of 2014, managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more.
 
 ***
 ###Disclaimer
@@ -20,7 +24,7 @@ This software is provided "as is" and without any warranty. Use it at your own r
 ***
 ###How does it work?
 
-The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a morphological analyser ([foma](http://code.google.com/p/foma/)), a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but recently got replaced with a hi specific function, the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
+The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a morphological analyser, a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but later got replaced with a hi specific function, the morphological analyser is built with [foma](http://code.google.com/p/foma/), the syntactic parser is built with [Yacc](http://dinosaur.compilertools.net/yacc/index.html) while the database connector is based on [SQLite3](http://sqlite.org/).
 
 The lexical analyzer scans the input and validates the words in that with the stems returned by foma, which are checked against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
@@ -30,6 +34,8 @@ The library itself contains only one function to which one needs to pass the com
 ###Development platform
 
 The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+
+NOTE: The current version is still developed on minix3.2.1 as there are some hickups on 3.3.0 which need to be figured out soon.
 
 ***
 ###How to build
