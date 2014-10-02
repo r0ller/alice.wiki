@@ -9,12 +9,14 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 NOTE: Since the first commit the framework has changed a lot and the current version is not capable of translating the commands into shell scripts but simply validates their feasibility according to the model set up in customizing. However, the feature will be back as soon as possible.
 
+In addition to it, a second goal has been set up and achieved (while breaking the translation capability for the time being): providing a reusable framework either for development or educational purposes in natural language processing.
+
 ***
 ###Project history
 
-The initial version of the interpreter was the thesis for my degree done in programming and it is still under development.
+The initial version of the interpreter was the thesis for my degree done in programming in 2010 and it is still under development.
 
-In the autumn of 2014, managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more.
+NOTE: In the autumn of 2014, managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more and the commit dates of course don't reflect the past dates when the changes were originally committed.
 
 ***
 ###Disclaimer
@@ -40,7 +42,7 @@ NOTE: The current version is still developed on minix3.2.1 as there are some hic
 ***
 ###How to build
 
-Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if Yacc, SQLite3 and g++ (or any other C++ compiler) are available on the target system:
+Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, Yacc, SQLite3 and g++ (or any other C++ compiler) are available on the target system:
 
 * Execute the createlib script in the project directory.
 * Execute the buildhi script as well.
@@ -84,27 +86,43 @@ Prepositions:
 
 The supported syntax in which the commands need to be formulated is the syntax of English imperatives which is implemented as follows:
 
-`S---->NP VP`  
-`VP--->Vt`  
-`VP--->Vdt`  
-`VP--->Vdt PP`  
-`Vt--->V NP`  
-`Vdt-->Vt PP`  
-`PP--->Prep NP`  
-`NP--->CNP`  
-`NP--->QPro CNP`  
-`NP--->Pro`  
-`CNP-->A CNP`  
-`CNP-->N`  
-`V---->t`  
-`QPro->t`  
-`N---->t`  
-`N---->t Con`  
-`N---->Con`  
-`A---->t`  
-`Prep->t`  
-`Pro-->e`  
-`Con-->t`
+`S---->ENG_VP`  
+`ENG_VP--->ENG_Vbar1`  
+`ENG_VP--->ENG_Vbar1 ENG_AdvP`  
+`ENG_VP--->ENG_Vbar2`  
+`ENG_VP--->ENG_Vbar2 ENG_PP`  
+`ENG_VP--->ENG_Vbar3 ENG_NP`  
+`ENG_Vbar3--->ENG_V ENG_AdvP`  
+`ENG_Vbar2--->ENG_Vbar1 ENG_PP`  
+`ENG_Vbar2--->ENG_Vbar1 ENG_NP`  
+`ENG_Vbar1--->ENG_V ENG_NP`  
+`ENG_PP-->ENG_Prep ENG_NP`  
+`ENG_NP-->ENG_CNP`  
+`ENG_NP---->ENG_QPro ENG_CNP`  
+`ENG_CNP->ENG_A ENG_CNP`  
+`ENG_CNP---->ENG_N`  
+`ENG_AdvP---->ENG_Adv`  
+`ENG_V---->t_ENG_V_stem`  
+`ENG_QPro---->t_ENG_QPro`  
+`ENG_N->ENG_N_Sg`  
+`ENG_N-->ENG_N_Pl`  
+`ENG_N_Sg_0Con-->ENG_N_Stem ENG_N_lfea_Sg`
+`ENG_N_Sg-->ENG_N_Sg_0Con ENG_1Con`
+`ENG_N_Sg-->ENG_1Con`
+`ENG_N_Pl_0Con-->ENG_N_Stem ENG_N_lfea_Pl`
+`ENG_1Con-->ENG_Con`
+`ENG_nCon-->ENG_1Con ENG_Con`
+`ENG_nCon-->ENG_nCon ENG_Con`
+`ENG_N_Pl-->ENG_N_Pl_0Con`
+`ENG_N_Pl-->ENG_N_Pl_0Con ENG_nCon`
+`ENG_N_Pl-->ENG_nCon`
+`ENG_N_Stem-->t_ENG_N_stem`
+`ENG_N_lfea_Sg-->t_ENG_N_lfea_Sg`
+`ENG_N_lfea_Pl-->t_ENG_N_lfea_Pl`
+`ENG_A-->t_ENG_A`
+`ENG_Prep-->t_ENG_Prep`
+`ENG_Con-->t_Con`
+`ENG_Adv-->t_ENG_Adv`
 
 Symbols:
 
