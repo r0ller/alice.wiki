@@ -129,20 +129,29 @@ Symbols:
 Since the framework has been prepared -at least technically- to be able to handle different languages, the symbols are prefixed with a language id.
 
 S - Start symbol  
-NP - Noun Phrase  
-VP - Verb Phrase  
-Vt - Verb (transitive)  
-Vdt - Verb (ditransitive)  
-PP - Prepositional Phrase  
-Prep - Preposition  
-CNP - Common Noun Phrase  
-QPro - Quantified Pronoun  
-Pro - Pronoun  
-Con - Constant  
-V - Verb  
-A - Adjective  
-N - Noun  
-t - terminal symbol  
+ENG_NP - Noun Phrase  
+ENG_VP - Verb Phrase  
+ENG_VbarX - Intermediate node for verbs  
+ENG_PP - Prepositional Phrase  
+ENG_ADVP - Adverbial Phrase  
+ENG_Prep - Preposition  
+ENG_CNP - Common Noun Phrase  
+ENG_QPro - Quantified Pronoun  
+ENG_Con - Constant  
+ENG_1Con - 1 constant  
+ENG_nCon - >1 constant  
+ENG_V - Verb  
+ENG_Adv - Adverb  
+ENG_A - Adjective  
+ENG_N - Noun  
+ENG_N_Sg_0Con - Singular noun without constant  
+ENG_N_Pl_0Con - Plural noun without constant  
+ENG_N_Pl - Plural Noun  
+ENG_N_Sg - Singular Noun  
+ENG_N_Stem - Noun stem  
+ENG_N_lfea_Sg - Linguistic feature: singular noun  
+ENG_N_lfea_Pl - Linguistic feature: plural noun  
+t_* - terminal symbol  
 e - empty word
 
 ***
