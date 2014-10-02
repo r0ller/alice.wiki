@@ -3,12 +3,12 @@ This page contains the technical documentation about how to set up/customize a m
 NOTE: This page is under cosntruction.
 
 ### Customizing tables:
-GCAT(/*Eventually, table for terminal symbols, i.e. to which yacc tokens can be assigned*/
-gcat varchar(12), /*references SYMBOLS(symbol),*/
-feature varchar(12), /*references SYMBOLS(symbol),*/
-lid varchar(3) references LANGUAGES(lid),
-token smallint,
-description varchar(128),
+GCAT(/*Eventually, table for terminal symbols, i.e. to which yacc tokens can be assigned*/  
+gcat varchar(12), /*references SYMBOLS(symbol),*/  
+feature varchar(12), /*references SYMBOLS(symbol),*/  
+lid varchar(3) references LANGUAGES(lid),  
+token smallint,  
+description varchar(128),  
 );
 
 DEPOLEX(
