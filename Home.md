@@ -163,6 +163,7 @@ e - empty word
 * Supporting noun specific adjective interpretation (getting rid of classification problems posed by the semantic tree) >> done
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed >> done
 * Resolving conflicting adjectives*
+* Handling statements
 
 ###Long term goals
 
