@@ -126,6 +126,8 @@ The supported syntax in which the commands need to be formulated is the syntax o
 
 Symbols:
 
+Since the framework has been prepared -at least technically- to be able to handle different languages, the symbols are prefixed with a language id.
+
 S - Start symbol  
 NP - Noun Phrase  
 VP - Verb Phrase  
