@@ -9,7 +9,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 NOTE: Since the first commit the framework has changed a lot and the current version is not capable of translating the commands into shell scripts but simply validates their feasibility according to the model set up in customizing. However, the feature will be back as soon as possible.
 
-In addition to it, a second goal has been set up and achieved (while breaking the translation capability for the time being): providing a reusable framework either for development or educational purposes in natural language processing.
+In addition to it, a second goal has been set up and already partially achieved (while breaking the translation capability for the time being): providing a reusable framework either for development or educational purposes in natural language processing.
 
 ***
 ###Project history
