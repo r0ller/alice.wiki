@@ -1,6 +1,6 @@
 This page contains the technical documentation about how to set up/customize a model in the framework. The previous content about the real technical details of classes are gone forever. Anyone who could understand that, can anyway check the code:)
 
-NOTE: This page is under cosntruction.
+NOTE: This page is under construction. Lots of explanation and examples need to be added to make it clear how the framework can be used for modeling.
 
 ### Syntactic rules:
 
@@ -28,6 +28,10 @@ Syntactic rules can be set up in the yacc source (hi.y) of which some has been p
 				`}`  
 				`std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;`  
 `};`  
+
+Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
+
+Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able carry such information like the dependencies of the word or the dependency validation matrix.
 
 ### Customizing tables:
 GCAT(/*Eventually, table for terminal symbols, i.e. to which yacc tokens can be assigned*/  
@@ -73,6 +77,4 @@ FUNCTORS(
 functor varchar(47),  
 d_key smallint,  
 functor_id int,  
-PRIMARY KEY(functor, d_key)  
-FOREIGN KEY(functor_id) REFERENCES FUNCTOR_DEFS(functor_id)  
 );
