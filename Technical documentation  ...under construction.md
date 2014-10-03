@@ -71,7 +71,7 @@ Previously Lex was used directly but got replaced by a function that interacts w
 
 ### Morphology:
 
-Morphological analysis is carried out by the foma library. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able to interpret the following example used in this project:
+Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag your morphemes so that it can be processed by the program. Currently, the tags are hardcoded which are as follows: [stem] for stems, [gcat] for grammatical categories, [lfea] for other linguistic features.
 
 `Multichar_Symbols [stem] +N[gcat] +V[gcat] +Sg[lfea] +Pl[lfea] +PREP[gcat] +ADV[gcat] +A[gcat]`
 
