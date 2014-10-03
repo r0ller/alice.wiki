@@ -167,7 +167,7 @@ Combine_nodes() needs to be called always, when two nodes are combined i.e. when
 
 ### Semantic rules:
 
-Semantic rules are stored in the rule_to_rule_map table where each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument.
+Semantic rules are stored in the rule_to_rule_map table where each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument. At least, usually that makes sense to set up the dependencies in a way in the depolex table that e.g. 'file' is an argument of 'list'.
 
 ### Customizing tables:
 GCAT(/*Eventually, table for terminal symbols, i.e. to which yacc tokens can be assigned*/  
