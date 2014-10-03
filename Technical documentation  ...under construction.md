@@ -71,7 +71,7 @@ Previously Lex was used directly but got replaced by a function that interacts w
 
 ### Morphology:
 
-Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag your morphemes so that it can be processed by the program. Currently, the tags are hardcoded which are as follows: [stem] for stems, [gcat] for grammatical categories, [lfea] for other linguistic features.
+Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag your morphemes if you want to have morphosyntactic rules in the yacc source. Currently, the tags are hardcoded which are as follows: [stem] for stems, [gcat] for grammatical categories, [lfea] for other linguistic features.
 
 `Multichar_Symbols [stem] +N[gcat] +V[gcat] +Sg[lfea] +Pl[lfea] +PREP[gcat] +ADV[gcat] +A[gcat]`
 
@@ -136,7 +136,7 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 ### Syntactic rules:
 
-Syntactic rules can be set up in the yacc source (hi.y) of which some has been presented on the main wiki page. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc [documentation](http://dinosaur.compilertools.net/yacc/index.html). To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+Syntactic rules can be set up in the yacc source (hi.y) of which some has been presented on the main wiki page. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc [documentation](http://dinosaur.compilertools.net/yacc/index.html). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well if the morphological rules are set up in a tagged way. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
 
 `ENG_N	:	ENG_N_Sg`  
 `{`  
