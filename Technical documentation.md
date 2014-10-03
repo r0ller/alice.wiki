@@ -165,6 +165,10 @@ Set_node_info() needs to be called whenever a symbol is transformed. This create
 
 Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
 
+### Semantic rules:
+
+Semantic rules are stored in the rule_to_rule_map table where each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument.
+
 ### Customizing tables:
 GCAT(/*Eventually, table for terminal symbols, i.e. to which yacc tokens can be assigned*/  
 gcat varchar(12),  
