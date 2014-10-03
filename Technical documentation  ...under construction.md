@@ -21,7 +21,7 @@ constant(null);
 
 ### Lexical analysis:
 
-Previously Lex was used directly but got replaced by a function that interacts with the foma library that carries out both the lexical analysis and the morphological one. This is just an example with just referring to the original [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) how lexical rules can be set up with foma:
+Previously Lex was used directly but got replaced by a function that interacts with the foma library that carries out both the lexical analysis and the morphological one. This is just an example used in this project, with reference to the original [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) how lexical rules can be set up with foma:
 
 `# Vowels`  
 `define V [ a | e | i | o | u ];`  
@@ -71,7 +71,7 @@ Previously Lex was used directly but got replaced by a function that interacts w
 
 ### Morphology:
 
-Morphological analysis is carried out by the foma library. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able interpret the following example used in this project:
+Morphological analysis is carried out by the foma library. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able to interpret the following example used in this project:
 
 `Multichar_Symbols [stem] +N[gcat] +V[gcat] +Sg[lfea] +Pl[lfea] +PREP[gcat] +ADV[gcat] +A[gcat]`
 
