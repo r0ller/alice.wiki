@@ -21,7 +21,7 @@ constant(null);
 
 ### Lexical analysis:
 
-Previously Lex was used directly but got replaced by a function that interacts with the foma library that carries out both the lexical analysis and the morphological one. This is just an example used in this project, with reference to the original [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) how lexical rules can be set up with foma:
+Previously Lex was used directly but got replaced by a function that interacts with the foma library that carries out both the lexical analysis and the morphological one. In order to set up your own lexical rules, you need to edit the english.foma file. To be able to interpret the following example used in this project, please, refer to the original [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) how lexical rules can be set up with foma:
 
 `# Vowels`  
 `define V [ a | e | i | o | u ];`  
