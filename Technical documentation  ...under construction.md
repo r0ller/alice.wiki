@@ -1,4 +1,4 @@
-This page contains the technical documentation about how to set up/customize a model in the framework. The previous content about the real technical details of classes are gone forever. Anyone who could understand that, can anyway check the code:)
+This page contains the technical documentation about how to set up/customize a model in the framework. It may be obvious but I'd still mention, that the examples are taken from file handling use cases as that's the default model delivered with the framework. The previous content about the real technical details of classes are gone forever. Anyone who could understand that, can anyway check the code:)
 
 NOTE: This page is under construction. Lots of explanation and examples need to be added to make it clear how the framework can be used for modeling.
 
