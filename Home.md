@@ -1,4 +1,4 @@
-_Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation--...under-construction)?_
+_Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)?_
 
 ***
 ###What is this project about?
