@@ -149,8 +149,8 @@ ENG_N_Pl_0Con - Plural noun without constant
 ENG_N_Pl - Plural Noun  
 ENG_N_Sg - Singular Noun  
 ENG_N_Stem - Noun stem  
-ENG_N_lfea_Sg - Linguistic feature: singular noun  
-ENG_N_lfea_Pl - Linguistic feature: plural noun  
+ENG_N_lfea_Sg - Morpheme indicating singular noun  
+ENG_N_lfea_Pl - Morpheme indicating plural noun  
 t_* - terminal symbol  
 e - empty word
 
