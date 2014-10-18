@@ -37,8 +37,6 @@ The library itself contains only one function to which one needs to pass the com
 
 The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usually using the latest stable release. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
-NOTE: The current version is still developed on minix3.2.1 as there are some hickups on 3.3.0 which need to be figured out soon.
-
 ***
 ###How to build
 
