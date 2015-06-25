@@ -14,9 +14,11 @@ In addition to it, a second goal has been set up and already partially achieved 
 ***
 ###Project history
 
-The initial version of the interpreter was the thesis for my degree done in programming in 2010 and it is still under development.
+24.06.2015: Translation capability is back in the framework.
 
-NOTE: In the autumn of 2014, managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more and the commit dates of course don't reflect the past dates when the changes were originally committed.
+02.10.2014: Managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more and the commit dates of course don't reflect the past dates when the changes were originally committed.
+
+14.12.2010: The initial version of the interpreter was the thesis for my degree done in programming in 2010 and it is still under development.
 
 ***
 ###Disclaimer
