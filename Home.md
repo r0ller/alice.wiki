@@ -14,7 +14,9 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 02.10.2014: Managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more and the commit dates of course don't reflect the past dates when the changes were originally committed.
 
-22.07.2013: Since the first commit the framework has changed a lot and the current version is not capable of translating the commands into shell scripts but simply validates their feasibility according to the model set up in customizing. However, the feature will be back as soon as possible. In addition to it, a second goal has been set up and already partially achieved (while breaking the translation capability for the time being): providing a reusable framework either for development or educational purposes in natural language processing.
+22.07.2013: Since the first commit the framework has changed a lot and the current version is not capable of translating the commands into shell scripts but simply validates their feasibility according to the model set up in customizing. However, the feature will be back as soon as possible.
+
+Support for morphosyntactic rules has been added using the foma library. In addition to it, a second goal has been set up and already partially achieved (while breaking the translation capability for the time being): providing a reusable framework either for development or educational purposes in natural language processing.
 
 29.01.2012: Moving to C++.
 
@@ -42,11 +44,12 @@ The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usua
 ***
 ###How to build
 
-Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, Yacc, SQLite3 and g++ (or any other C++ compiler) are available on the target system:
+Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, Yacc, SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
 * Execute the createlib script in the project directory.
 * Execute the buildhi script as well.
 
+NOTE: if using a different compiler, you need to adjust the script as a corollary of not having a makefile:(
 ***
 ###How to use
 
