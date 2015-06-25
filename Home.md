@@ -159,7 +159,7 @@ e - empty word
 
 * Introducing adverbs and supporting more syntactic categories*
 * Enhancing the lexicon*
-* Handling compound sentences
+* Handling compound sentences >> intermediate result: defining relative clause handling works
 * Supporting noun specific adjective interpretation (getting rid of classification problems posed by the semantic tree) >> done
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed >> done
 * Resolving conflicting adjectives*
