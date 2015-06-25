@@ -16,6 +16,8 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 22.07.2013: Since the first commit the framework has changed a lot and the current version is not capable of translating the commands into shell scripts but simply validates their feasibility according to the model set up in customizing. However, the feature will be back as soon as possible. In addition to it, a second goal has been set up and already partially achieved (while breaking the translation capability for the time being): providing a reusable framework either for development or educational purposes in natural language processing.
 
+29.01.2012: Moving to C++.
+
 14.12.2010: The initial version of the interpreter was the thesis for my degree done in programming in 2010 and it is still under development.
 
 ***
