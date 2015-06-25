@@ -157,9 +157,10 @@ e - empty word
 ***
 ###Near term goals
 
-* Introducing adverbs and supporting more syntactic categories*
+* Introducing adverbs and supporting more syntactic categories* >> done: adverbs
 * Enhancing the lexicon*
-* Handling compound sentences >> intermediate result: defining relative clause handling works
+* Handling compound sentences
+* Handling defining relative clause >> done
 * Supporting noun specific adjective interpretation (getting rid of classification problems posed by the semantic tree) >> done
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed >> done
 * Resolving conflicting adjectives*
