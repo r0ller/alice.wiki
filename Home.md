@@ -10,6 +10,8 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ###Project history
 
+24.07.2015: Adding support for Android. Only a smoke test has been done on my own phone with Android 4.2.2. It accepts only the following voice commands in English: "list contacts", "list contacts with <name>" and "list contacts with name <name>". Instead of executing shell scripts and native executables on Android, which is actually possible but not the most convenient, javascript and java shall be used to implement the functors. Technical details about developing on Android is described here -especially in section 'Binding JavaScript code to Android code': http://developer.android.com/guide/webapps/webview.html Have fun:)
+
 24.06.2015: Translation capability is back in the framework.
 
 02.10.2014: Managed to screw up the whole repository and had to restore it from the available versions so the changes between the initial commits are not that gradual any more and the commit dates of course don't reflect the past dates when the changes were originally committed.
