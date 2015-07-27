@@ -143,7 +143,7 @@ Syntactic rules can be set up in the yacc source (hi.y) of which some has been p
 
 				`lexicon word;`  
 	
-				`const node_info& ENG_N_Sg=sparser->get_node_info();`  
+				`const node_info& ENG_N_Sg=sparser->get_node_info($1);`  
 				`word.gcat="ENG_N";`  
 				`$$=sparser->set_node_info(word,ENG_N_Sg);`  
 				`std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;`  
@@ -154,8 +154,8 @@ Set_node_info() needs to be called whenever a symbol is transformed. This create
 `ENG_Vbar1	:	ENG_V ENG_NP`  
 `{`  
 
-				`const node_info& ENG_V=sparser->get_node_info();`  
-				`const node_info& ENG_NP=sparser->get_node_info();`  
+				`const node_info& ENG_V=sparser->get_node_info($1);`  
+				`const node_info& ENG_NP=sparser->get_node_info($2);`  
 				`$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);`  
 				`if($$<0){`  
 					`return -1;`  
