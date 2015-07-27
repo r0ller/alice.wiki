@@ -157,9 +157,6 @@ Set_node_info() needs to be called whenever a symbol is transformed. This create
 				`const node_info& ENG_V=sparser->get_node_info($1);`  
 				`const node_info& ENG_NP=sparser->get_node_info($2);`  
 				`$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);`  
-				`if($$<0){`  
-					`return -1;`  
-				`}`  
 				`std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;`  
 `};`  
 
