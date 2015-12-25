@@ -22,7 +22,7 @@ Support for morphosyntactic rules has been added using the foma library. In addi
 
 29.01.2012: Moving to C++.
 
-14.12.2010: The initial version of the interpreter was the thesis for my degree done in programming in 2010 and it is still under development.
+14.12.2010: Uploading the initial version of the interpreter which was the thesis for my degree done in programming.
 
 ***
 ###Disclaimer
