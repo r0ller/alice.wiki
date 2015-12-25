@@ -10,7 +10,8 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ###Project history
 
-24.07.2015: Adding support for Android. Check out the Android crosscompile steps file for details in the corresponding folder. Only a smoke test has been done on my own phone with Android 4.2.2. It accepts only the following voice commands in English: "list contacts", "list contacts with \<name\>" and "list contacts with name \<name\>". Instead of executing shell scripts and native executables on Android, which is actually possible but not the most convenient, javascript and java shall be used to implement the functors. Technical details about developing on Android is described here -especially in section 'Binding JavaScript code to Android code': http://developer.android.com/guide/webapps/webview.html Have fun:)
+24.07.2015: Adding support for Android. Check out the Android crosscompile steps file for details in the corresponding folder. Only a smoke test has been done on my own phone with Android 4.2.2. It accepts only the following voice commands in English: "list contacts", "list contacts with \<name\>" and "list contacts with name \<name\>". Instead of executing shell scripts and native executables on Android, which is actually possible but not the most convenient, javascript and java shall be used to implement the functors. Technical details about developing on Android is described here -especially in section 'Binding JavaScript code to Android code': http://developer.android.com/guide/webapps/webview.html
+Have fun:)
 
 24.06.2015: Translation capability is back in the framework and added support for defining relative clauses with the restriction that they can only have an auxiliary but no main verb so the following sentence can now be interpreted: "list files that are in directory abc".
 
