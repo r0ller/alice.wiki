@@ -14,7 +14,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 Multiple language support has been validated on Android by adding a small Hungarian lexicon and morphological analyzer derived from the comprehensive work of Eleonora whose project [Hunmoprh-foma](https://github.com/r0ller/hunmorph-foma) is hosted by me among my projects. Due to that one can make now phone calls by saying 'hívd fel ...t' where ... is the name of the person:) There are of course many things to improve but the multiple language support seems to work. 
 
-Improved error handling: until now the interpreter gave back either a string with an executable script or nothing. For the time being, if it cannot interpret the input, it gives back a string containing something like 'interpreted pharse/stuck at word'. Besides that, you get a feedback about the error from bison as well on the standard output.
+Improved error handling: until now the interpreter gave back either a string with an executable script or nothing. For the time being, if it cannot interpret the input, it gives back a string containing something like 'interpreted phrase/stuck at word'. Besides that, you get a feedback about the error from bison as well on the standard output.
 
 And finally: hopefully managed to commit more bugfixes than new bugs:)
 
