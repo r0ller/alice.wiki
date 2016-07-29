@@ -10,6 +10,27 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ###Project history
 
+29.07.2016: Changed the transcriptor for js so that instead of real js now only a JSON structure is generated. I'd not drop the other possibility of generating js code directly either but for online usecases the JSON structure seems to be more valid just like api.ai does it. So now you can check out on the [github pages of the project](http://r0ller.github.io/alice/) what you get back if you submit any of these examples:
+- show abc
+- show restaurant abc
+- show thai restaurants
+- show abc in def
+- show location of thai restaurants
+- show location of thai restaurants in erding
+- show location of restaurant abc
+- show location of abc
+- show location of abc in erding
+- show location of restaurant abc in erding
+- show thai restaurants in erding
+- show restaurant abc in erding
+- show restaurants in erding
+- show location of restaurants
+- show location of restaurants in erding
+- show restaurants
+
+If you copy the JSON result from the browser's debugger console, you can simply validate it at e.g. http://jsonlint.com
+
+
 12.04.2016: Adding support for javascript thanks to [emscripten](http://emscripten.org). You can even try it on the [github pages of the project](http://r0ller.github.io/alice/). The words you can use are: show, restaurant, location, of, in. Even though it's a handful of words you can already create such sentences like 'show locations of thai restaurants in madrid' or just 'show restaurants in paris' or even just 'show mcdonalds'. It spits out an alert with a generated javascript translation of the command but without any functors being implemented so currently you won't get anything useful except the process of analysis in the browser's debugger console:)
 
 Multiple language support has been validated on Android by adding a small Hungarian lexicon and morphological analyzer derived from the comprehensive work of Eleonora whose project [Hunmoprh-foma](https://github.com/r0ller/hunmorph-foma) is hosted by me among my projects. Due to that, one can make now phone calls by saying 'hívd fel ...t' where ... is the name of the person:) There are of course many things to improve but the multiple language support seems to work. 
