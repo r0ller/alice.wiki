@@ -77,7 +77,7 @@ The interpreter is developed and tested on [Minix3](http://www.minix3.org) -usua
 ***
 ###How to build
 
-Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, Yacc, SQLite3 and clang (or any other C++ compiler) are available on the target system:
+Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
 * Execute the createlib script in the project directory.
 * Execute the buildhi script as well.
