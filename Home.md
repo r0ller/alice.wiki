@@ -10,7 +10,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ###Project history
 
-29.07.2016: Changed the transcriptor for js so that instead of real js now only a JSON structure is generated. I'd not drop the other possibility of generating js code directly either but for online usecases the JSON structure seems to be more valid just like [api.ai](api.ai) does it. So now you can check out on the [github pages of the project](http://r0ller.github.io/alice/) what you get back if you submit any of these examples:
+29.07.2016: Changed the transcriptor for js so that instead of real js now only a JSON structure is generated. I'd not drop the other possibility of generating js code directly either but for online usecases the JSON structure seems to be more valid just like [api.ai](http://api.ai) does it. So now you can check out on the [github pages of the project](http://r0ller.github.io/alice/) what you get back if you submit any of these examples:
 - show abc
 - show restaurant abc
 - show thai restaurants
