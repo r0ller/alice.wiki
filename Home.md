@@ -200,7 +200,7 @@ e - empty word
 * Supporting noun specific adjective interpretation (getting rid of classification problems posed by the semantic tree) >> done
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed >> done
 * Resolving conflicting adjectives*
-* Handling statements
+* Handling statements* 
 
 ###Long term goals
 
@@ -208,6 +208,6 @@ e - empty word
 * Introducing interaction (Did you mean ...?)
 * Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
 * Machine learning
-* Support any language as source of translation (just by technically providing the possibility in DB) and adopt the principles of Universal Grammar*
+* Support any language as source of translation (just by technically providing the possibility in DB) and adopt the principles of Universal Grammar* >> done: technical support for any language
 
 *=Under development
