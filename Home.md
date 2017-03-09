@@ -39,7 +39,7 @@ Improved error handling: until now the interpreter gave back either a string wit
 
 And finally: hopefully managed to commit more bugfixes than new bugs:)
 
-24.07.2015: Adding support for Android. Check out the Android crosscompile steps file for details in the corresponding folder. Only a smoke test has been done on my own phone with Android 4.2.2. It accepts only the following voice commands in English: "list contacts", "list contacts with \<name\>" and "list contacts with name \<name\>". Instead of executing shell scripts and native executables on Android, which is actually possible but not the most convenient, javascript and java shall be used to implement the functors. Technical details about developing on Android is described here -especially in section 'Binding JavaScript code to Android code': http://developer.android.com/guide/webapps/webview.html
+24.07.2015: Adding support for Android. Check out the Android crosscompile steps file for details in the corresponding folder. Only a smoke test has been done on my own phone with Android 4.2.2. It accepts only the following voice commands in English: "list contacts", "list contacts with \<name\>" and "list contacts with name \<name\>". Instead of executing shell scripts and native executables on Android, which is actually possible but not the most convenient, javascript and java shall be used to implement the functors. Technical details about developing on Android is described here -especially in section 'Binding JavaScript code to Android code': https://developer.android.com/guide/webapps/webview.html#BindingJavaScript
 
 Have fun:)
 
