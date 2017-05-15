@@ -79,8 +79,8 @@ The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.o
 
 Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
-* Execute the createlib script in the project directory.
-* Execute the buildhi script as well.
+* Execute the createlib (or createlib_dbg) script in the project directory providing a bison source file with its absolute path like: ./createlib /path/to/bison/source
+* Execute the buildhi (or builhi_dbg) script as well.
 
 NOTE: if using a different compiler, you need to adjust the script as a corollary of not having a makefile:(
 ***
