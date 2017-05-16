@@ -82,7 +82,7 @@ Unfortunately, I didn't have time to create configure and make files so the whol
 Desktop:
 * Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like: ./createlib.sh /path/to/bison/source  
 That produces the libhilib.so file.
-* Execute the buildhi.sh (or builhi_dbg.sh) script as well. That produces the hi executable.  
+* Execute the buildhi.sh (or buildhi_dbg.sh) script as well. That produces the hi executable.  
 NOTE: if using a different compiler, you need to adjust the script as a corollary of not having a makefile:(
 
 Android (requires Android NDK):
