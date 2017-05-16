@@ -80,13 +80,13 @@ The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.o
 Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
 Desktop:
-* Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like: ./createlib.sh /path/to/bison/source 
+* Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like: ./createlib.sh /path/to/bison/source  
 That produces the libhilib.so file.
-* Execute the buildhi.sh (or builhi_dbg.sh) script as well. That produces the hi executable. 
+* Execute the buildhi.sh (or builhi_dbg.sh) script as well. That produces the hi executable.  
 NOTE: if using a different compiler, you need to adjust the script as a corollary of not having a makefile:(
 
 Android:
-* Execute the hi_android/createlib.sh script in the project directory providing a bison source file with its absolute path like: ./hi_android/createlib.sh /path/to/bison/source
+* Execute the hi_android/createlib.sh script in the project directory providing a bison source file with its absolute path like: ./hi_android/createlib.sh /path/to/bison/source  
 That produces the libhilib.so file.
 * Build your android project that links the library file. Please, refer to the hi_android directory containing an example project which you can directly import using Android Studio. If you'd like to replace the library file in the example with the one you compiled, you need to copy yours in the hi_android/jni directory.
 
