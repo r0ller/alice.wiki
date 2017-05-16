@@ -75,6 +75,20 @@ The library itself contains only one function to which one needs to pass the com
 The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.org) as I don't really have time to get all the development environment tools (e.g. android ndk, emscripten) working on [Minix3](http://www.minix3.org) which I used earlier. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
+###Modelling a language
+
+If you'd like to create your own model for a language, you'll need to think over the followings:
+
+* Phonology
+* Morphology
+* Grammar (syntax)
+* Semantics
+
+You have the possibility to maintain your own rules for all those. Unfortunately, documentation is lagging behind but you can ask for help either per email or by creating an issue describing your problem and I'll try to help. Some technical help you can find in the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation) but it's also not always up to date so as usual, the best way is to browse the source, especially the hi_db.sql file and the content sql files created for different platforms in case of modelling.
+
+The rules for phonology and morphology belong to foma, so please check the technical documentation for some examples and links pointing to the original documentation of foma. The only difference is 
+
+***
 ###How to build
 
 Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
