@@ -81,6 +81,7 @@ If you'd like to create your own model for a language, you'll need to think over
 
 * Phonology
 * Morphology
+* Lexicon
 * Grammar (syntax)
 * Semantics
 
