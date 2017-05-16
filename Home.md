@@ -92,7 +92,7 @@ The grammar rules can be either coded manually in a bison file as shown in the c
 
 After you've created your content sql file with the lexicon, grammar, semantic rules, etc. you have to create a db file from it as follows:
 
-`cat hi_db.sql|sqlite3 mymodel.db`
+`cat hi_db.sql|sqlite3 mymodel.db`  
 `cat mycontent.sql|sqlite3 mymodel.db`
 
 Now, you can generate the bison source from your db file using the gensrc program providing absolute paths for all arguments like:
