@@ -88,8 +88,18 @@ You have the possibility to maintain your own rules for all those. Unfortunately
 
 The rules for phonology and morphology belong to foma, so please check the technical documentation for some examples and links pointing to the original documentation of foma.
 
-The grammar rules can be either coded manually in a bison file as shown in the corresponding section of the technical documentation or you can just enter your syntactic rules in the grammar db table in your content sql file entering the language id for which the rule is relevant, the parent symbol, the head symbol and the non-head symbol as it was a bison rule like: A->B C.
+The grammar rules can be either coded manually in a bison file as shown in the corresponding section of the technical documentation or you can just enter your syntactic rules in the grammar db table in your content sql file entering the language id for which the rule is relevant, the parent symbol, the head symbol and the non-head symbol as if it was a bison rule like: A->B C.
 
+After you've created your content sql file with the lexicon, grammar, semantic rules, etc. you have to create a db file from it as follows:
+
+`cat hi_db.sql|sqlite3 mymodel.db`
+`cat mycontent.sql|sqlite3 mymodel.db`
+
+Now, you can generate the bison source from your db file using the gensrc program providing absolute paths for all arguments like:
+
+`gensrc/gensrc /path/to/your/db/file /project/directory/gensrc /path/and/file/name/of/output.y`
+
+Once you have your foma fst file, db file and bison source, you can build your own interpreter out of these.
 
 ***
 ###How to build
