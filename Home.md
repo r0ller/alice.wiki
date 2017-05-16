@@ -90,6 +90,11 @@ Android:
 That produces the libhilib.so file.
 * Build your android project that links the library file. Please, refer to the hi_android directory containing an example project which you can directly import using Android Studio. If you'd like to replace the library file in the example with the one you compiled, you need to copy yours in the hi_android/jni directory.
 
+Javascript/Emscripten:
+* Execute the hi_js/createlib_js.sh script in the hi_js subdirectory of the project directory providing a bison source file (having an extension, like .y, is a must) and an include path with their absolute paths like: ./createlib_js.sh /path/to/bison/source.y /path/to/project/directory
+That produces the bitcode file with .bc extension.
+* Execute the hi_js/build_js.sh script as well, providing a bitcode file (having an extension, like .bc, is a must), a library path, a database file path and a foma fst file path with their absolute paths like: ./build_js.sh /path/to/bc/file.bc /path/to/project/directory/hi_js /path/to/your/db/file /path/to/your/foma/fst/file  
+That produces the javascript file with a .js extension.
 
 ***
 ###How to use
