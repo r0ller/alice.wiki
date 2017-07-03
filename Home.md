@@ -250,7 +250,7 @@ e - empty word
 * Handling questions
 * Introducing interaction (Did you mean ...?)
 * Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
-* Machine learning (e.g. extracting syntax rules from text corpus by implementing a path finder between the output symbols of the morphological analyser and the predefined root formula like VP(ADVP,NP(ADJP)).
+* Machine learning (e.g. extracting syntax rules from text corpus by implementing a path finder between the output symbols of the morphological analyser and the predefined root formula like S(VP(ADVP),NP(ADJP)|PP(NP)).
 * Support any language as source of translation (just by technically providing the possibility in DB) and adopt the principles of Universal Grammar* >> done: technical support for any language
 
 *=Under development
