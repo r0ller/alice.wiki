@@ -252,5 +252,6 @@ e - empty word
 * Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
 * Machine learning (e.g. extracting syntax rules from text corpus by implementing a path finder between the output symbols of the morphological analyser and the predefined root formula like S(VP(ADVP),NP(ADJP)|PP(NP)).
 * Support any language as source of translation (just by technically providing the possibility in DB) and adopt the principles of Universal Grammar* >> done: technical support for any language
+* Partial/error tolerant sentence analysis, simply by omitting words that cannot be analysed or can be analysed but don't fit in the given syntactic model. If no sentence analysis can be carried out, even giving back just the morphological analysis of words may make sense as in a mobile phone use case users may just say one word commands (that would as well require letting standalone (one word) functor code implementation execution).
 
 *=Under development
