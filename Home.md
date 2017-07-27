@@ -238,7 +238,7 @@ e - empty word
 ***
 ###Near term goals
 
-* Introducing adverbs and supporting more syntactic categories* >> done: adverbs
+* Introducing and supporting more syntactic categories*
 * Enhancing the lexicon*
 * Handling compound sentences
 * Handling defining relative clause >> done
