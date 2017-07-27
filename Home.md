@@ -163,8 +163,9 @@ Prepositions:
 * from  
 * in  
 
-The supported syntax in which the commands need to be formulated is the syntax of English imperatives which is implemented as follows
-(NOTE: THIS IS NOT UPDATED REGULARLY AS THE NUMBER OF RULES ARE GROWING AND THE RULES THEMSELVES ARE CHANGING A LOT AS WELL, SO JUST TAKE IT AS AN EXAMPLE AND RATHER CHECK OUT THE GRAMMAR DB TABLES IN THE PLATFORM SPECIFIC CONTENT SQL FILES):
+The supported syntax in which the commands need to be formulated is the syntax of English imperatives which was implemented in the beginning as follows:
+
+(NOTE: THIS IS NOT UP TO DATE ANY MORE AS THE NUMBER OF RULES ARE GROWING AND THE RULES THEMSELVES ARE CHANGING A LOT AS WELL, SO JUST TAKE IT AS AN EXAMPLE AND RATHER CHECK OUT THE GRAMMAR DB TABLES IN THE PLATFORM SPECIFIC CONTENT SQL FILES)
 
 `S------------->ENG_VP`  
 `ENG_VP-------->ENG_Vbar1`  
