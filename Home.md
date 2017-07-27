@@ -250,7 +250,7 @@ e - empty word
 * Handling questions
 * Introducing interaction (Did you mean ...?)
 * Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
-* Machine learning (extracts feature hierarchy from text corpus based on the output symbols of the morphological analyser and builds the grammar -presumably where the root node governing all the others is the verb- see principles of Universal Grammar and [Distributed Morphology](www.ling.upenn.edu/~rnoyer/dm) ).
+* Machine learning: extracts feature hierarchy from text corpus based on the output symbols of the morphological analyser and builds the grammar -presumably where the root node governing all the others is the verb- see principles of Universal Grammar and [Distributed Morphology](www.ling.upenn.edu/~rnoyer/dm)
 * Support any language as source of translation (just by technically providing the possibility in DB) >> done
 * Partial/error tolerant sentence analysis, simply by omitting words that cannot be analysed or can be analysed but don't fit in the given syntactic model. If no sentence analysis can be carried out, even giving back just the morphological analysis of words may make sense as in a mobile phone use case users may just say one word commands (that would as well require letting standalone (one word) functor code implementation execution).
 
