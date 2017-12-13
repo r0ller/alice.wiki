@@ -77,6 +77,11 @@ Support for morphosyntactic rules has been added using the foma library. In addi
 This software is provided "as is" and without any warranty. Use it at your own risk under the license of GPL v3.
 
 ***
+###User Data Privacy
+
+This software does not store your data.
+
+***
 ###How does it work?
 
 The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a morphological analyser, a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but later got replaced with a hi specific function, the morphological analyser is built with [foma](https://github.com/mhulden/foma/tree/master/foma), the syntactic parser is built with [bison](https://www.gnu.org/software/bison/) while the database connector is based on [SQLite3](http://sqlite.org/).
