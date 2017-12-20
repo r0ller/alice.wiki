@@ -35,8 +35,8 @@ Mivel ez a funkció még hiányzik, más appokkal együtt oldható csak meg. Az 
 11) A pipa ikonra bökve lépj ki a szerkesztésből majd lépj ki az automate-ből.
 12) Indítsd el az utter!-t.
 13) Az utter!->Settings->Power User->User Password menüpontban állítsd be ugyanazt a jelszót, amit a 3)-as és 9)-es pontban megadtál az automate-ben.
-14) Az utter!->Customisation->Create Commands menüpontban vegyél fel egy parancsot "Application Shortcut" actionként az "Automate flow"-hoz, azon belül pedig a 2) pontban létrehozott flow-hoz társítva. A parancs lehet egyszerűen pl. "hi".
-15) Ha gondolod, az utter!->Settings->Advanced->Wake-up Configuration menüpontban megváltoztathatod még a kulcsszót, amire az utter! felébred és várja a 14)-ben megadott parancsot valamire, ami magyarosabb (pl. "droid"), nem pedig az alap "wake up". Arra viszont figyelni kell, hogy az utter! nem ért magyarul tehát valami olyasmit kell választani, ami angolul és magyarul kiejtve sem tér el nagyon egymástól.
+14) Az utter!->Customisation->Create Commands menüpontban vegyél fel egy parancsot "Application Shortcut" actionként az "Automate flow"-hoz, azon belül pedig a 2) pontban létrehozott flow-hoz társítva. A parancs lehet egyszerűen pl. "hi". Meg kell adni még, hogy mit mondjon ha sikerült vagy nem sikerült végrehajtania a parancsot, ami lehet akár "ok"/"nay" is.
+15) Ha gondolod, az utter!->Settings->Advanced->Wake-up Configuration menüpontban megváltoztathatod még a kulcsszót, amire az utter! felébred és várja a 14)-ben megadott parancsot valamire, ami magyarosabb (pl. "droid"), nem pedig az alap "wake up". Arra viszont figyelni kell, hogy az utter! nem ért magyarul tehát valami olyasmit kell választani, ami angolul és magyarul kiejtve sem tér el nagyon egymástól. Meg lehet még azt is adni, hogy mit mondjon, ha felébredt mint mondjuk pl. "hello".
 16) Az utter!->Settings->Wake-up-Phrase menüponttal aktiválhatod az utter!-t, hogy a háttérben maradva várjon a 15)-ben beállított kulcsszóra.
 
 
