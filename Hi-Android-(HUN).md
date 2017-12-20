@@ -17,8 +17,23 @@ Mivel ez a funkció még hiányzik, más appokkal együtt oldható csak meg. Az 
 
     * package: com.bitroller.hi <-Ehhez szimplán ki kell választani a hi-t a mező által felkínált listából.
 
+6) Kösd össze az 3)-ban létrehozott blokk OK pontját az 5)-ben létrehozott blokk IN pontjával.
+7) Az 5)-ben létrehozott blokk alá illessz be egy "Call outgoing" blokkot és állítsd be az alábbi mezőket majd a done-ra bökve lépj vissza a flow-ba:
 
+    * proceed: When hung up <-Ezt szimplán ki kell választani a mező által felkínált listából.
 
-x) Az utter!->Settings->Power User->User Password menüpontban állíts be egy jelszót.
-y) Az utter!->Customisation->Create Commands menüpontban vegyél fel egy parancsot "Application Shortcut" actionként az "Automate flow"-hoz társítva. A parancs lehet egyszerűen pl. "hi".
+8) Kösd össze az 5)-ben létrehozott blokk OK pontját az 7)-ben létrehozott blokk IN pontjával.
+9) A 7)-ben létrehozott blokk alá illessz be egy "App start" blokkot és állítsd be az alábbi mezőket majd a done-ra bökve lépj vissza a flow-ba:
+
+    * package: com.brandall.nutter <-Ehhez szimplán ki kell választani az utter!-t a mező által felkínált listából.
+
+    * activity class: com.brandall.nutter.EIH <-Szintén a mező által felkínált listából, az utter! alatt elérhető activity neve.
+
+    * Extras: {"command": as Int: 2, "password": "jelszó"} <-Ezt a jelszót kell később beállítani az utter!-ben is.
+
+10) Kösd össze a 7)-ben létrehozott blokk OK pontját a 9)-ben létrehozott blokk IN pontjával.
+11) A pipa ikonra bökve lépj ki a szerkesztésből majd lépj ki az automate-ből.
+12) Indítsd el az utter!-t.
+13) Az utter!->Settings->Power User->User Password menüpontban állítsd be ugyanazt a jelszót, amit a 3)-as és 9)-es pontban megadtál az automate-ben.
+14) Az utter!->Customisation->Create Commands menüpontban vegyél fel egy parancsot "Application Shortcut" actionként az "Automate flow"-hoz társítva. A parancs lehet egyszerűen pl. "hi".
  
