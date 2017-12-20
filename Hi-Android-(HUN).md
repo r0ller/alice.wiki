@@ -1,4 +1,4 @@
-Hi app indítása hangutasításra:
+A hi app indítása hangutasításra:
 
 Mivel ez a funkció még hiányzik, más appokkal együtt oldható csak meg. Az alábbiakban röviden leírom mi a teendő, ha valaki egy másik háttérben figyelő appal szeretné indítani az alkalmazást. Én az utter! és az automate appokat próbáltam ki, de biztos van még ezer másik amivel ugyanezt el lehet érni.
 
