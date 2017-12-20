@@ -22,7 +22,7 @@ Mivel ez a funkció még hiányzik, más appokkal együtt oldható csak meg. Az 
 
     * proceed: When hung up <-Ezt szimplán ki kell választani a mező által felkínált listából.
 
-8) Kösd össze az 5)-ben létrehozott blokk OK pontját az 7)-ben létrehozott blokk IN pontjával.
+8) Kösd össze az 5)-ben létrehozott blokk OK pontját a 7)-ben létrehozott blokk IN pontjával.
 9) A 7)-ben létrehozott blokk alá illessz be egy "App start" blokkot és állítsd be az alábbi mezőket majd a done-ra bökve lépj vissza a flow-ba:
 
     * package: com.brandall.nutter <-Ehhez szimplán ki kell választani az utter!-t a mező által felkínált listából.
