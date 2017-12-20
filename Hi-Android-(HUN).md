@@ -35,5 +35,6 @@ Mivel ez a funkció még hiányzik, más appokkal együtt oldható csak meg. Az 
 11) A pipa ikonra bökve lépj ki a szerkesztésből majd lépj ki az automate-ből.
 12) Indítsd el az utter!-t.
 13) Az utter!->Settings->Power User->User Password menüpontban állítsd be ugyanazt a jelszót, amit a 3)-as és 9)-es pontban megadtál az automate-ben.
-14) Az utter!->Customisation->Create Commands menüpontban vegyél fel egy parancsot "Application Shortcut" actionként az "Automate flow"-hoz társítva. A parancs lehet egyszerűen pl. "hi".
+14) Az utter!->Customisation->Create Commands menüpontban vegyél fel egy parancsot "Application Shortcut" actionként az "Automate flow"-hoz, azon belül pedig a 2) pontban létrehozott flow-hoz társítva. A parancs lehet egyszerűen pl. "hi".
+15) Ha gondolod, az utter!->Settings->Advanced->Wake-up Configuration menüpontban megváltoztathatod
  
