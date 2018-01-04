@@ -10,7 +10,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ###Project history
 
-04.01.2018: Nothing peculiar, just creating an entry to mark the commit of today as RC1 alpha:) At least, I consider it feature complete so no new features are in the pipeline for the first release unless it turns out to be inevitable. The features added are: support for more than one target language, functor tags, syntactic analysis and analysis switches.
+04.01.2018: Nothing peculiar, just creating an entry to mark the commit of today as RC1 alpha:) At least, I consider it feature complete so no new features are in the pipeline for the first release unless it turns out to be inevitable. The features added now are: support for more than one target language, functor tags, syntactic analysis and analysis switches.
 
 By supporting more than one target language one can implement a functor in different languages. The language chosen as target must be passed over when calling the interpreter.
 
