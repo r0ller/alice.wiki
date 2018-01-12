@@ -281,7 +281,7 @@ e - empty word
 * Handling statements* 
 
 
-###Long term goals
+### Long term goals
 
 * Handling questions
 * Introducing interaction (Did you mean ...?)
