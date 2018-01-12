@@ -6,7 +6,7 @@
 
 [User Data Privacy](#user-data-privacy)
 
-[How does it work?](#how-does-it-work?)
+[How does it work?](#how-does-it-work)
 
 [Development platform](#development-platform)
 
