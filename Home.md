@@ -1,9 +1,26 @@
 [What is this project about?](#what-is-this-project-about?)
 
+[Project history](#project-history)
+
+[Disclaimer](#disclaimer)
+
+[User Data Privacy](#user-data-privacy)
+
+[How does it work?](#how-does-it-work?)
+
+[Development platform](#development-platform)
+
+[Modelling a language](#modelling-a-language)
+
+[How to build](#how-to-build)
+
+[How to use](#how-to-use)
+
+[Near term goals](#near-term-goals)
 
 [Long term goals](#long-term-goals)
 
-_Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)?_
+[Technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)
 
 ***
 ### What is this project about?
@@ -13,7 +30,7 @@ In a nutshell, it is about natural language processing. Alice stands for 'A Lang
 Instead of learning such program specific input languages I'm trying to build a reusable library which acts as a human interface -simply called 'hi'- to translate natural languages to a language that can be understood by computers. The translation process is carried out in two steps: an analysis is handed over to the caller/client program in JSON structure, then the analysis needs to be parsed by the client and generate the translation accordingly. Examples for different platforms/use cases are also provided in the project to demonstrate how it can be done. The best bet currently is to check the Android client.
 
 ***
-###Project history
+### Project history
 
 04.01.2018: Nothing peculiar, just creating an entry to mark the commit of today as RC1 alpha:) At least, I consider it feature complete so no new features are in the pipeline for the first release unless it turns out to be inevitable. The features added now are: support for more than one target language, functor tags, syntactic analysis and analysis switches.
 
@@ -89,17 +106,17 @@ Support for morphosyntactic rules has been added using the foma library. In addi
 14.12.2010: Uploading the initial version of the interpreter which was the thesis for my degree done in programming.
 
 ***
-###Disclaimer
+### Disclaimer
 
 This software is provided "as is" and without any warranty. Use it at your own risk under the license of GPL v3.
 
 ***
-###User Data Privacy
+### User Data Privacy
 
 This software does not store your data.
 
 ***
-###How does it work?
+### How does it work?
 
 The interpreter itself is relying on the following components: a lexical analyzer, a syntactic parser (call it parser), a morphological analyser, a semantic parser (call it interpreter) and a database connector. The lexical analyzer used to be built with [Lex](http://dinosaur.compilertools.net/lex/index.html) but later got replaced with a hi specific function, the morphological analyser is built with [foma](https://github.com/mhulden/foma/tree/master/foma), the syntactic parser is built with [bison](https://www.gnu.org/software/bison/) while the database connector is based on [SQLite3](http://sqlite.org/).
 
@@ -108,12 +125,12 @@ The lexical analyzer scans the input and validates the words in that with the st
 The library itself contains only one function to which one needs to pass the command and it returns the UNIX shell script/js/JSON equivalent of it. To execute the shell script I created a main program which can take the commands from CLI, passes it to the mentioned library function and executes the returned shell script in a child process. This way it really feels like talking to a machine. One simply invokes the executable by typing 'hi' and after hitting enter the command can be formulated in English.
 
 ***
-###Development platform
+### Development platform
 
 The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.org) as I don't really have time to get all the development environment tools (e.g. android ndk, emscripten) working on [Minix3](http://www.minix3.org) which I used earlier. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
-###Modelling a language
+### Modelling a language
 
 If you'd like to create your own model for a language, you'll need to think over the followings:
 
@@ -141,7 +158,7 @@ Now, you can generate the bison source from your db file using the gensrc progra
 Once you have your foma fst file, db file and bison source, you can build your own interpreter out of these.
 
 ***
-###How to build
+### How to build
 
 Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
@@ -163,7 +180,7 @@ That produces the bitcode file with .bc extension.
 That produces the javascript file with a .js extension.
 
 ***
-###How to use
+### How to use
 
 Once the executable is built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
@@ -272,7 +289,7 @@ t_* - terminal symbol
 e - empty word
 
 ***
-###Near term goals
+### Near term goals
 
 * Introducing and supporting more syntactic categories*
 * Enhancing the lexicon*
