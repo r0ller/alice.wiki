@@ -1,3 +1,4 @@
+[[Long term goals|long-term-goals]]
 _Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)?_
 
 ***
@@ -278,7 +279,7 @@ e - empty word
 * Resolving conflicting adjectives*
 * Handling statements* 
 
-###Long term goals
+###[Long term goals](#long-term-goals)
 
 * Handling questions
 * Introducing interaction (Did you mean ...?)
