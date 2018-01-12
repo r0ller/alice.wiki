@@ -1,9 +1,12 @@
+[What is this project about?](#what-is-this-project-about?)
+
+
 [Long term goals](#long-term-goals)
 
 _Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)?_
 
 ***
-###What is this project about?
+### What is this project about?
 
 In a nutshell, it is about natural language processing. Alice stands for 'A Language Interpreter as semantiC Experiment'. As it's stated in the [abstract of Yacc](http://dinosaur.compilertools.net/yacc/index.html): "Computer program input generally has some structure; in fact, every computer program that does input can be thought of as defining an input language which it accepts. An input language may be as complex as a programming language, or as simple as a sequence of numbers."
 
