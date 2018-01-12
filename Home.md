@@ -1,4 +1,5 @@
-[[Long term goals|long-term-goals]]
+[[Long term goals|#long-term-goals]]
+
 _Looking for the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)?_
 
 ***
