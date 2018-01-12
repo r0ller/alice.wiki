@@ -280,6 +280,7 @@ e - empty word
 * Resolving conflicting adjectives*
 * Handling statements* 
 
+
 ###Long term goals
 
 * Handling questions
