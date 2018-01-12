@@ -1,4 +1,4 @@
-[What is this project about?](#what-is-this-project-about?)
+[What is this project about?](#what-is-this-project-about)
 
 [Project history](#project-history)
 
