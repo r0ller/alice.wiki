@@ -10,7 +10,7 @@
 
 [Development platform](#development-platform)
 
-[Unsupervised machine learning aided language modelling](#Unsupervised-machine-learning-aided-language-modelling)
+[Unsupervised machine learning aided language modelling](#unsupervised-machine-learning-aided-language-modelling)
 
 [Modelling a language](#modelling-a-language)
 
