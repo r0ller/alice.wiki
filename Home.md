@@ -10,6 +10,8 @@
 
 [Development platform](#development-platform)
 
+[Unsupervised machine learning aided language modelling](#Unsupervised-machine-learning-aided-language-modelling)
+
 [Modelling a language](#modelling-a-language)
 
 [How to build](#how-to-build)
@@ -128,6 +130,11 @@ The library itself contains only one function to which one needs to pass the com
 ### Development platform
 
 The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.org) as I don't really have time to get all the development environment tools (e.g. android ndk, emscripten) working on [Minix3](http://www.minix3.org) which I used earlier. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+
+***
+### Unsupervised machine learning aided language modelling
+
+This is highly experimental and I haven't prepared any end to end toolchain or even documentation for it but if you want to give it a try, check out this [Alignment Based Learning tool](https://github.com/jerogee/alignment-based-learning). You'll need to first break down the words in a text corpus first by foma to morpheme tags and feed the ABL tool with the corpus containing the morpheme tags (instead of the words) in the right sequence. In the end, you'll get the binary branching syntax which you can use for the interpreter.
 
 ***
 ### Modelling a language
