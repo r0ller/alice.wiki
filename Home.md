@@ -170,20 +170,35 @@ Once you have your foma fst file, db file and bison source, you can build your o
 Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect. Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
 Desktop:
-* Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like: `./createlib.sh /path/to/bison/source`  
+* Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like:
+
+`./createlib.sh /path/to/bison/source`  
+
 That produces the libhilib.so file.
+
 * Execute the buildhi.sh (or buildhi_dbg.sh) script as well. That produces the hi executable.  
 NOTE: in case of using a different development environment (os, compiler, etc.), you need to adjust the scripts as a corollary of not having a makefile:(
 
 Android (requires Android NDK):
-* Execute the hi_android/createlib.sh script in the project directory providing a bison source file with its absolute path like: `./hi_android/createlib.sh /path/to/bison/source`  
+* Execute the hi_android/createlib.sh script in the project directory providing a bison source file with its absolute path like:
+
+`./hi_android/createlib.sh /path/to/bison/source`  
+
 That produces the libhilib.so file.
+
 * Build your android project that links the library file. Please, refer to the hi_android directory containing an example project which you can directly import using Android Studio. If you'd like to replace the library file in the example with the one you compiled, you need to copy yours in the hi_android/jni directory.
 
 Javascript (requires Emscripten):
-* Execute the hi_js/createlib_js.sh script in the hi_js subdirectory of the project directory providing a bison source file (having an extension, like .y, is a must) and an include path with their absolute paths like: `./createlib_js.sh /path/to/bison/source.y /path/to/project/directory`
+* Execute the hi_js/createlib_js.sh script in the hi_js subdirectory of the project directory providing a bison source file (having an extension, like .y, is a must) and an include path with their absolute paths like:
+
+`./createlib_js.sh /path/to/bison/source.y /path/to/project/directory`
+
 That produces the bitcode file with .bc extension.
-* Execute the hi_js/build_js.sh script as well, providing a bitcode file (having an extension, like .bc, is a must), a library path, a database file path and a foma fst file path with their absolute paths like: `./build_js.sh /path/to/bc/file.bc /path/to/project/directory/hi_js /path/to/your/db/file /path/to/your/foma/fst/file`  
+
+* Execute the hi_js/build_js.sh script as well, providing a bitcode file (having an extension, like .bc, is a must), a library path, a database file path and a foma fst file path with their absolute paths like:
+
+`./build_js.sh /path/to/bc/file.bc /path/to/project/directory/hi_js /path/to/your/db/file /path/to/your/foma/fst/file`  
+
 That produces the javascript file with a .js extension.
 
 ***
