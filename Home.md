@@ -34,6 +34,18 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ### Project history
 
+06.07.2018: What got pushed yesterday is the result of squeezing out of the framework what I wanted achieve in the last few years: introducing logical operators (not, and, or). I took a long time to fix all the bugs that got in the way of achieving this and I must admit that it's still not perfect but at least it's possible now. This time only the desktop client got updated to make use of this feature but as the library supports it now you can build any other clients to make use of it as well. The tricky thing was to preserve the logical order of the dependencies involved in a logical expression. In a sentence like:
+
+list symlinked or executable directories in directory abc that are not empty
+
+this is not at all trivial. Don't ponder much about the adjectives used here, I just wanted something to play with and the file flags came handy. The functor implementation is done in posix shell script as usual but as I'm not a shell script guru, I'm pretty sure that there are many bugs in the functors besides the ones I know for which I'll create some issues. The list of words that can be used in the desktop client got finally updated below. The biggest challenge currently when building a model that accepts logical operators preserving the logical order of dependencies is that the framework can only bind a dependency to its direct ancestor e.g.:
+
+list directories that are not empty and symlinked
+
+had to be modelled in depolex in a way that the verb "are" (be) has "not" as dependency and a logical group of adjectives describing directories (like "empty" and "symlinked") which I called "dirbeprop". At the same time, "not" also has "dirbeprop" as its dependency. This is necessary because once the interpreter finds "are" and looks for its dependencies, it'll find "not" and bind it to "are". Then it finds "empty" which gets bound to "not". (I'm ignoring the "and" operator now in order not to complicate matters.) So when the interpreter finds "symlinked" it can only bind it to "are" if "are" is a direct ancestor of it in the dependency hierarchy (depolex). If I modelled it in a way that "dirbeprop" was not added as a dependency to "are" only to "not" but marking "not" as optional then once "not" was found for "empty", "symlinked" could not be bound to "are" across "not" as if "not" was present only for "empty" but not for "symlinked" because "are" was 2 levels higher in the hierarchy and as "symlinked" wasn't negated it did not get bound of course to "not". So the interpreter currently cannot bind dependencies across levels but I treat this for the time being a feature not as a bug as there's a workaround and the solution to this is not trivial. This means that I had to apply the same strategy wherever negation popped up so I had to create negative and positive paths for the dependencies of each logical operator. It does work but I don't know yet how it scales. Nevertheless, I'll make use of the logical operators as soon as possible in the android client and the js client as well.
+
+The android client got also an update to support 64 bit libraries as it was anyway a must due to google pushing this. So I'll need to bring this change into the playstore as well otherwise they'll kick the app out soon. Let's see if I manage to add some new features at the same time like searching in the contact list with conditions to make use of the logical operators.
+
 04.01.2018: Nothing peculiar, just creating an entry to mark the commit of today as RC1 alpha:) At least, I consider it feature complete so no new features are in the pipeline for the first release unless it turns out to be inevitable. The features added now are: support for more than one target language, functor tags, syntactic analysis and analysis switches.
 
 By supporting more than one target language one can implement a functor in different languages. The language chosen as target must be passed over when calling the interpreter.
@@ -209,12 +221,12 @@ Once the executable is built, you just need to invoke it and it will be waiting 
 Verbs:  
 
 * list  
-* copy  
-* remove  
-* delete  
-* change  
-* move  
-* make  
+* <del>copy</del>  
+* <del>remove</del>  
+* <del>delete</del>  
+* <del>change</del>  
+* <del>move</del>  
+* <del>make</del>  
 
 Nouns:  
 
@@ -226,17 +238,28 @@ Nouns:
 Adjectives:  
 
 * executable  
-* non-executable  
+* <del>non-executable</del>  
+* empty  
+* symlinked  
 
 Pronouns:  
 
-* all  
+* <del>all</del>  
 
 Prepositions:  
 
-* to  
-* from  
+* <del>to</del>  
+* <del>from</del>  
 * in  
+
+Polarity:
+
+* not  
+
+Conjunction:
+
+* and  
+* or  
 
 The supported syntax in which the commands need to be formulated is the syntax of English imperatives which was implemented in the beginning as follows:
 
