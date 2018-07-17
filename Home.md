@@ -188,7 +188,7 @@ Desktop:
 
     That produces the libhilib.so file.
 
-* Execute the buildhi.sh (or buildhi_dbg.sh) script as well. That produces the hi executable.  
+* To build the desktop client, you'll need the [rapidjson](http://rapidjson.org/index.html) library as well now. Execute the buildhi.sh (or buildhi_dbg.sh) script as well. That produces the hi executable.  
 NOTE: in case of using a different development environment (os, compiler, etc.), you need to adjust the scripts as a corollary of not having a makefile:(
 
 Android (requires Android NDK):
