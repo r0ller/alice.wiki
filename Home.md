@@ -141,7 +141,7 @@ The library itself contains only one function to which one needs to pass the com
 ***
 ### Development platform
 
-The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.org) as I don't really have time to get all the development environment tools (e.g. android ndk, emscripten) working on [Minix3](http://www.minix3.org) which I used earlier. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
+The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.org) (Linux would fit the bill as well though) as I don't really have time to get all the development environment tools (e.g. android ndk, emscripten) working on [Minix3](http://www.minix3.org) which I used earlier. The development language has changed in the meantime from C to C++. However, the C heritage can still be seen here and there. The UNIX shell scripts are aimed to be POSIX compliant but it may not always be the case -which is then considered as bug.
 
 ***
 ### Unsupervised machine learning aided language modelling
