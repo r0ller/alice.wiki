@@ -136,7 +136,7 @@ The interpreter itself is relying on the following components: a lexical analyze
 
 The lexical analyzer scans the input and validates the words in that with the stems returned by foma, which are checked against the lexicon i.e. the dictionary in the database. The parser validates the input against syntactic rules while the interpreter checks the semantics and translates the command.
 
-The library itself contains only one function to which one needs to pass the command and it returns the UNIX shell script/js/JSON equivalent of it. To execute the shell script I created a main program which can take the commands from CLI, passes it to the mentioned library function and executes the returned shell script in a child process. This way it really feels like talking to a machine. One simply invokes the executable by typing 'hi' and after hitting enter the command can be formulated in English.
+The library itself contains only one function to which one needs to pass the command and it returns the shell script/js/JSON equivalent of it. To execute the shell script I created a main program which can take the commands from CLI, passes it to the mentioned library function and executes the returned shell script in a child process. This way it really feels like talking to a machine. One simply invokes the executable by typing 'hi' and after hitting enter the command can be formulated in English.
 
 ***
 ### Development platform
