@@ -40,11 +40,11 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 [Check it out in Play Store](https://play.google.com/store/apps/details?id=com.bitroller.hi)
 
-**Javascript (browsers or Node.js)**: You can find an example on embedding the compiled js lib into a website according to the [project history entry from 29.07.2016](#29072016) (check it out for the words compiled in the model). 
+**Javascript (browsers or Node.js)**: Demonstrates how searching for a location on a map could be interpreted -currently without taking any action. You can find an example on embedding the compiled js lib into a website according to the [project history entry from 29.07.2016](#29072016) (check it out for the words compiled in the model). 
 
 [Check it out on the project page](http://r0ller.github.io/alice/)
 
-**Desktop**: Clone the project and build it on your desktop according to the [How to build](#how-to-build) section.
+**Desktop**: In this use case, file handling commands are interpreted -currently tuned for filtered file and directory listing using logical expressions. Clone the project and build it on your desktop according to the [How to build](#how-to-build) section.
 
 ***
 ### Project history
