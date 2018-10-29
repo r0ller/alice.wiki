@@ -36,7 +36,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ### Platform and use case examples
 
-**Android**: You can currently make phone calls (turned into a search for contacts if there are more hits) in Hungarian. English support is just being added as currently you can only look for contacts in English e.g. by saying 'List contacts with Peter'. See details at the [project history entry from 12.12.2017](#12122017).
+**Android**: You can currently make phone calls (turned into a search hit list of contacts if there are more hits) in Hungarian. English support is just being added as currently you can only look for contacts in English e.g. by saying 'List contacts with Peter'. See details at the [project history entry from 12.12.2017](#12122017).
 
 [Check it out in Play Store](https://play.google.com/store/apps/details?id=com.bitroller.hi)
 
