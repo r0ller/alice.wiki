@@ -73,7 +73,7 @@ Previously Lex was used directly but got replaced by a function that interacts w
 
 Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](http://code.google.com/p/foma/wiki/MorphologicalAnalysisTutorial) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems (but not the morphemes or grammatical category any more) if you want to have morphosyntactic rules in the yacc source. Currently, the stem tag is hardcoded which looks as like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
 
-`Multichar_Symbols [stem] +N[gcat] +V[gcat] +Sg[lfea] +Pl[lfea] +PREP[gcat] +ADV[gcat] +A[gcat]`
+`Multichar_Symbols [stem] +N +V +Sg +Pl +PREP +ADV +A`
 
 `LEXICON Root`
 
@@ -101,12 +101,12 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 `LEXICON Ninf`
 
-`[stem]+N[gcat]+Sg[lfea]:0   #;`
-`[stem]+N[gcat]+Pl[lfea]:^s  #;`
+`[stem]+N+Sg:0   #;`
+`[stem]+N+Pl:^s  #;`
 
 `LEXICON Vinf`
 
-`[stem]+V[gcat]:0 #;`
+`[stem]+V:0 #;`
 
 `LEXICON Preposition`
 
@@ -116,7 +116,7 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 `LEXICON Pinf`
 
-`[stem]+PREP[gcat]:0 #;`
+`[stem]+PREP:0 #;`
 
 `LEXICON Adverb`
 
@@ -124,7 +124,7 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 `LEXICON Advinf`
 
-`[stem]+ADV[gcat]:0 #;`
+`[stem]+ADV:0 #;`
 
 `LEXICON Adjective`
 
@@ -132,7 +132,7 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 `LEXICON Adjinf`
 
-`[stem]+A[gcat]:0 #;`
+`[stem]+A:0 #;`
 
 ### Syntactic rules:
 
