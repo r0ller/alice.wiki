@@ -141,11 +141,8 @@ Syntactic rules can be set up in the bison source of which some has been present
 `ENG_N	:	ENG_N_Sg`  
 `{`  
 
-				`lexicon word;`  
-	
 				`const node_info& ENG_N_Sg=sparser->get_node_info($1);`  
-				`word.gcat="ENG_N";`  
-				`$$=sparser->set_node_info(word,ENG_N_Sg);`  
+				`$$=sparser->set_node_info("ENG_N",ENG_N_Sg);`  
 				`std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;`  
 `};`  
 
