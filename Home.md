@@ -18,6 +18,8 @@
 
 [How to build](#how-to-build)
 
+[Tests (NLTK based)](#tests-nltk-based)
+
 [How to use](#how-to-use)
 
 [Near term goals](#near-term-goals)
@@ -239,6 +241,19 @@ Javascript (requires Emscripten):
     `./build_js.sh /path/to/bc/file.bc /path/to/project/directory/hi_js /path/to/your/db/file /path/to/your/foma/fst/file`  
 
     That produces the javascript file with a .js extension.
+
+***
+### Tests (NLTK based)
+
+Testing a language model is generally pretty difficult as grammars can generate a huge number of sentences even for a relatively small set of words. For the time being, the only thing I could come up with is to make use of [NLTK's sentence generation](http://www.nltk.org/howto/generate.html) capabilities. This means that you'll need python3.6 and NLTK installed. There are currently two tools: stex is a wrapper around NLTK that generates every possible sentence structure with the terminal symbols of the word forms specified. I'd recommend restricting the generation by depth instead of number of sentences since as soon as the generator runs into a recursive rule (which may even be the first sentence), it will result in an infinite loop and crash. As a hint, when I was testing the grammar for the desktop use case for file/directory listing using logical operators, syntax trees built for such sentences reached at least a depth of 10 so below that I did not get any result. Once you're satisfied with the result set, you'll need to redirect its output to a file to feed the other tool called stax. Invoke stex like:
+
+    `./stex /path/to/dbfile.db <language id> <sentence nr limit>n|<tree_depth>d list,of,all,wordforms,to,be,generated`
+
+Stax simply takes the output of stex:
+
+    `./stax /path/to/stex_output_file`
+
+It generates the word forms from the terminal symbols (tokens) in the sentence structures so you'll get sentences that your grammar accepts for the given set of words.
 
 ***
 ### How to use
