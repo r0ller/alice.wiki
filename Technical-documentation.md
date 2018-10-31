@@ -77,44 +77,33 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 `LEXICON Root`
 
-`Noun ;`
-
+`Noun ;`    
 `Verb ;`
 
 `Preposition ;`
 
-`Adverb ;`
-
+`Adverb ;`    
 `Adjective ;`
 
 `LEXICON Noun`
 
-`file Ninf;`
-
+`file Ninf;`    
 `directory Ninf;`
 
 `LEXICON Verb`
 
-`change Vinf;`
-
-`copy   Vinf;`
-
-`delete Vinf;`
-
-`list   Vinf;`
-
-`make   Vinf;`
-
-`move   Vinf;`
-
-`remove Vinf;`
-
+`change Vinf;`    
+`copy   Vinf;`    
+`delete Vinf;`    
+`list   Vinf;`    
+`make   Vinf;`    
+`move   Vinf;`    
+`remove Vinf;`    
 `shut   Vinf;`
 
 `LEXICON Ninf`
 
-`[stem]+N+Sg:0   #;`
-
+`[stem]+N+Sg:0   #;`    
 `[stem]+N+Pl:^s  #;`
 
 `LEXICON Vinf`
