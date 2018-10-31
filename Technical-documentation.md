@@ -90,6 +90,7 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 `LEXICON Noun`
 
 `file Ninf;`
+
 `directory Ninf;`
 
 `LEXICON Verb`
