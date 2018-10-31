@@ -71,7 +71,7 @@ Previously Lex was used directly but got replaced by a function that interacts w
 
 ### Morphology:
 
-Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems (but not the morphemes or grammatical category any more) if you want to have morphosyntactic rules in the yacc source. Currently, the stem tag is hardcoded which looks as like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
+Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems (but not the morphemes or grammatical category any more) if you want to have morphosyntactic rules in the yacc source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
 
 `Multichar_Symbols [stem] +N +V +Sg +Pl +PREP +ADV +A`
 
