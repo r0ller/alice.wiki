@@ -102,6 +102,7 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 `LEXICON Ninf`
 
 `[stem]+N+Sg:0   #;`
+
 `[stem]+N+Pl:^s  #;`
 
 `LEXICON Vinf`
