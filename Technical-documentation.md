@@ -91,12 +91,19 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 `LEXICON Verb`
 
 `change Vinf;`
+
 `copy   Vinf;`
+
 `delete Vinf;`
+
 `list   Vinf;`
+
 `make   Vinf;`
+
 `move   Vinf;`
+
 `remove Vinf;`
+
 `shut   Vinf;`
 
 `LEXICON Ninf`
