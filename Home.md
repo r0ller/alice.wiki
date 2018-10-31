@@ -258,7 +258,7 @@ It generates the word forms from the terminal symbols (tokens) in the sentence s
 ***
 ### How to use
 
-Once the executable is built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
+Once you have an executable built, you just need to invoke it and it will be waiting for your command. The accepted input is limited to only one command at a time. Punctuation is not checked so hitting enter indicates the end of the sentence and triggers execution. The dictionary currently contains the following words:
 
 Verbs:  
 
