@@ -75,23 +75,18 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 
 `Multichar_Symbols [stem] +N +V +Sg +Pl +PREP +ADV +A`
 
-`LEXICON Root`
-
+`LEXICON Root`    
 `Noun ;`    
-`Verb ;`
-
-`Preposition ;`
-
+`Verb ;`    
+`Preposition ;`    
 `Adverb ;`    
 `Adjective ;`
 
-`LEXICON Noun`
-
+`LEXICON Noun`    
 `file Ninf;`    
 `directory Ninf;`
 
-`LEXICON Verb`
-
+`LEXICON Verb`    
 `change Vinf;`    
 `copy   Vinf;`    
 `delete Vinf;`    
@@ -101,39 +96,31 @@ Morphological analysis is carried out by the foma library. To set up your own mo
 `remove Vinf;`    
 `shut   Vinf;`
 
-`LEXICON Ninf`
-
+`LEXICON Ninf`    
 `[stem]+N+Sg:0   #;`    
 `[stem]+N+Pl:^s  #;`
 
-`LEXICON Vinf`
-
+`LEXICON Vinf`    
 `[stem]+V:0 #;`
 
-`LEXICON Preposition`
-
+`LEXICON Preposition`    
 `to   Pinf;`    
 `in   Pinf;`    
 `from Pinf;`    
 
-`LEXICON Pinf`
-
+`LEXICON Pinf`    
 `[stem]+PREP:0 #;`
 
-`LEXICON Adverb`
-
+`LEXICON Adverb`    
 `down Advinf;`
 
-`LEXICON Advinf`
-
+`LEXICON Advinf`    
 `[stem]+ADV:0 #;`
 
-`LEXICON Adjective`
-
+`LEXICON Adjective`    
 `executable Adjinf;`
 
-`LEXICON Adjinf`
-
+`LEXICON Adjinf`    
 `[stem]+A:0 #;`
 
 ### Syntactic rules:
