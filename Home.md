@@ -201,9 +201,9 @@ After you've created your content sql file with the lexicon, grammar, semantic r
 
 Now, you can generate the bison source from your db file using the gensrc program providing absolute paths for all arguments like:
 
-`gensrc /path/to/your/db/file /project/directory/gensrc /path/and/file/name/of/output.y`
+`gensrc /path/to/your/db/file /project/directory/gensrc /path/and/file/name/of/output.y /path/to/functor/definitions`
 
-Once you have your foma fst file, db file and bison source, you can build your own interpreter out of these.
+The fourth parameter is the directory where your functor implementation files reside with the file names specified in the FUNCTOR_DEFS table in your model db. Once you have your foma fst file, db file and bison source, you can build your own interpreter out of these.
 
 ***
 ### How to build
