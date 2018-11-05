@@ -225,9 +225,13 @@ Android (requires Android NDK):
 
     `./hi_android/createlib.sh /path/to/bison/source`  
 
+    or
+
+    `./hi_android/createlib64.sh /path/to/bison/source`  
+
     That produces the libhilib.so file.
 
-* Build your android project that links the library file. Please, refer to the hi_android directory containing an example project which you can directly import using Android Studio. If you'd like to replace the library file in the example with the one you compiled, you need to copy yours in the hi_android/jni directory.
+* Build your android project that links the library file. Please, refer to the hi_android directory containing an example project which you can directly import using Android Studio. If you'd like to replace the library file in the example with the one you compiled, you need to copy yours in the hi_android/hi/app/src/main/jniLibs/arm64-v8a or hi_android/hi/app/src/main/jniLibs/armeabi-v7a directory.
 
 Javascript (requires Emscripten):
 * Execute the hi_js/createlib_js.sh script in the hi_js subdirectory of the project directory providing a bison source file (having an extension, like .y, is a must) and an include path with their absolute paths like:
