@@ -56,7 +56,7 @@ Although I didn't want to add more features till the first release is out but I 
 
 Another small improvement is that I introduced the END symbol for $end (end of file) so that you can use it in your grammar. If you want to use it, just add an entry to the SYMBOL table with the value "END" as symbol and the necessary language id (lid).
 
-I also introduced some tests (based on NLTK) to be able to check the language models, of which you can read more at the [Tests](#tests) section.
+I also introduced some tests (based on NLTK) to be able to check the language models, of which you can read more at the [Tests](#tests-nltk-based) section.
 
 Another improvement that makes functor development easier is that the gensrc tool can now copy the functor definitions from files in the db. You may have already noticed the functors subdirectories in the platform specific directories where the shell script and javascript files reside. The content of a functor implementation file gets copied in the FUNCTOR_DEFS definition field if a file can be found with the name you put in the definition field (without quotes) within the directory you specify as the fourth parameter when invoking gensrc. Using quotes, means the definition field must be left untouched. As a corollary, you'll need to invoke gensrc each time you rebuild your db.
 
