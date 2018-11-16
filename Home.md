@@ -46,7 +46,11 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 [Check it out on the project page](http://r0ller.github.io/alice/)
 
-**Desktop**: In this use case, file handling commands are interpreted -currently tuned for filtered file and directory listing using logical expressions. Clone the project and build it on your desktop according to the [How to build](#how-to-build) section.
+**Desktop**: In this use case, file handling commands are interpreted -currently tuned for filtered file and directory listing using logical expressions like:
+
+> _list symlinked or executable directories in directory abc that are not empty_
+
+Clone the project and build it on your desktop according to the [How to build](#how-to-build) section.
 
 ***
 ### Project history
