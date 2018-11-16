@@ -38,7 +38,7 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ### Platform and use case examples
 
-**Android**: You can currently make phone calls or look for contacts in Hungarian and English. See details at the [project history entry from 12.12.2017](#12122017).
+**Android**: You can currently make phone calls or look for contacts in Hungarian and English (even offline if a dictionary is available for download for your choice of language). See details at the [project history entry from 12.12.2017](#12122017).
 
 [Check it out in Play Store](https://play.google.com/store/apps/details?id=com.bitroller.hi)
 
