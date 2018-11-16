@@ -38,11 +38,17 @@ Instead of learning such program specific input languages I'm trying to build a 
 ***
 ### Platform and use case examples
 
-**Android**: You can currently make phone calls or look for contacts in Hungarian and English (even offline if a dictionary is available for download for your choice of language). See details at the [project history entry from 12.12.2017](#12122017).
+**Android**: You can currently make phone calls or look for contacts in Hungarian and English (even offline if a dictionary is available for download for your choice of language) like:
+
+> _list contacts with Peter_
+
+> _keress névjegyeket Péterrel_
 
 [Check it out in Play Store](https://play.google.com/store/apps/details?id=com.bitroller.hi)
 
-**Javascript (browsers or Node.js)**: Demonstrates how searching for a location on a map could be interpreted -currently without taking any action. You can find an example on embedding the compiled js lib (not the most recent version though) into a website according to the [project history entry from 29.07.2016](#29072016). 
+**Javascript (browsers or Node.js)**: You can find an example on embedding the compiled js lib into a website which demonstrates how sentences about searching for a location on a map could be interpreted like: 
+
+> _show location of thai restaurants in erding_
 
 [Check it out on the project page](http://r0ller.github.io/alice/)
 
