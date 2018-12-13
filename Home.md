@@ -232,7 +232,7 @@ The fourth parameter is the directory where your functor implementation files re
 
 A makefile is now available but it's pretty bare bones with no external dependency checks and a minimal target dependency setup. Until further documentation here, use the help target to find out more, simply typing: make help
 
-Nevertheless, there are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
+Nevertheless, the build scripts remain there till the makefile proves to work well for all scenarios. There are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
 
 Desktop:
 * Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like:
