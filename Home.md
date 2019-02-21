@@ -315,7 +315,7 @@ Stax simply takes the output of stex (preferably made unique):
 
     `./stax /path/to/stex_output_file [/path/to/prep_abl/output/file]`
 
-It generates the word forms from the terminal symbols (tokens) in the sentence structures so you'll get sentences that your grammar accepts for the given set of words. Optionally, if you provide the output of the abl preparation step as the second paramater, you'll get some basic statistics to show how the sentences generated based on the grammar rules induced by machine learning relate to the sentences used for the training.
+It generates the word forms from the terminal symbols (tokens) in the sentence structures so you'll get sentences that your grammar accepts for the given set of words. Optionally, if you provide the output of the abl preparation step as the second parameter, you'll get some basic statistics to show how the sentences generated based on the grammar rules induced by machine learning relate to the sentences used for the training.
 
 ***
 ### How to use
