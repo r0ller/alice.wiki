@@ -201,7 +201,28 @@ The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.o
 ***
 ### Unsupervised machine learning aided language modelling
 
-This is highly experimental and I haven't prepared any end to end toolchain or even documentation for it but if you want to give it a try, check out this [Alignment Based Learning tool](https://github.com/jerogee/alignment-based-learning). You'll need to break down the words in a text corpus first by foma to morpheme tags and feed the ABL tool with the corpus containing the morpheme tags (instead of the words) in the right sequence. In the end, you'll get the binary branching syntax which you can use for the interpreter.
+This is highly experimental but finally I prepared an end to end toolchain to integrate it. The machine learning tool is that of the [Alignment Based Learning](https://github.com/jerogee/alignment-based-learning). What I did in addition is that  there's a preparation step that breaks down the words in a text corpus (without punctuation currently) first by foma to morpheme tags based on the foma fst assigned to the language model db. You can invoke it as:
+
+`prep_abl /path/to/dbfile.db /path/to/abl/training/corpus <language id> /path/to/output/file/name`
+
+The first parameter is the language model db file having the content prepared in the tables LANGUAGES, GCAT, SYMBOLS, LEXICON and the minimum required data by the foreign key constraints in other tables. However, for the machine learning phase you don't need to have any other syntax or semantics related content. The language id is one of the ids you have in your language model db available which at the same time identifies the foma fst as well. The output of prep_abl is the corpus for the training. You need to feed the ABL tool with that corpus, containing the morpheme tags (instead of the words) in the right sequence.
+
+Of course, you need to know how to use the ABL tools but that project (see link above) has a nice documentation and the tools have a short help as well. However, for the impatient, this is how I invoked the ABL commands for my test corpus:
+
+abl_align -a a -p b -e -i /path/to/corpus/file -o /path/to/corpus/file/name/aligned
+abl_cluster -i /path/to/aligned/corpus/file -o /path/to/corpus/file/name/clustered
+abl_select -s b -i /path/to/clustered/corpus/file -o /path/to/corpus/file/name/selected
+
+Once you have done the training, you need to put the rules learned from the corpus into your language model db. As ABL does not provide the grammar rules directly, I had to write a postprocessing tool that extracts the rules from the ABL output. You need to invoke it as:
+
+`proc_abl /path/to/abl_select/output/file <language id> [/path/to/dbfile.db]`
+
+The parameters are pretty obvious to use I guess. The language model db is optional in order that you can make test runs without writing the grammar rules and symbols in the db.
+
+As mentioned in the beginning, this is highly experimental so there's a lots of room for improvement e.g. machine generated symbols for the rules are pretty hard to read, there's no conversion to right recursion, etc. Besides all that, this will NOT give you the semantics. That you'll still need to write yourself.
+
+If you want to test the grammar the machine built, you can do so by using the test tools: stex and stax. Ideally, you should get back the sentences from stax which you have in the corpus you used in the abl preparation step.
+
 
 ***
 ### Modelling a language
