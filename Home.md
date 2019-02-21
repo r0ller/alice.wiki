@@ -201,7 +201,7 @@ The interpreter is developed and tested nowadays on [NetBSD](http://www.netbsd.o
 ***
 ### Unsupervised machine learning aided language modelling
 
-This is highly experimental but finally I prepared an end to end toolchain to integrate it. The machine learning tool is that of the [Alignment Based Learning](https://github.com/jerogee/alignment-based-learning). What I did in addition is that  there's a preparation step that breaks down the words in a text corpus (without punctuation currently) first by foma to morpheme tags based on the foma fst assigned to the language model db. You can invoke it as:
+This is highly experimental but finally I prepared an end to end toolchain to integrate it. The machine learning tool is that of the [Alignment Based Learning](https://github.com/jerogee/alignment-based-learning). What I did in addition is that  there's a preparation step that breaks down the words in a text corpus (without punctuation currently) first by foma to morpheme tags based on the foma fst assigned to the language in the language model db. You can invoke it as:
 
 `prep_abl /path/to/dbfile.db /path/to/abl/training/corpus <language id> /path/to/output/file/name`
 
