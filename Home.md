@@ -306,7 +306,12 @@ Testing a language model is generally pretty difficult as grammars can generate 
 
     `./stex /path/to/dbfile.db <language id> <sentence nr limit>n|<tree_depth>d list,of,all,wordforms,to,be,generated`
 
-Stax simply takes the output of stex:
+In order to make stex output lines unique, there's now a small script that does it which you can invoke as:
+
+    `remove_stex_output_duplicates.sh /path/to/stex_output_file`
+
+The script will generate a file with the same name as the stex output suffixed with _unique.
+Stax simply takes the output of stex (preferably made unique):
 
     `./stax /path/to/stex_output_file`
 
