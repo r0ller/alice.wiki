@@ -210,7 +210,9 @@ The first parameter is the language model db file having the content prepared in
 Of course, you need to know how to use the ABL tools but that project (see link above) has a nice documentation and the tools have a short help as well. However, for the impatient, this is how I invoked the ABL commands for my test corpus:
 
 abl_align -a a -p b -e -i /path/to/corpus/file -o /path/to/corpus/file/name/aligned
+
 abl_cluster -i /path/to/aligned/corpus/file -o /path/to/corpus/file/name/clustered
+
 abl_select -s b -i /path/to/clustered/corpus/file -o /path/to/corpus/file/name/selected
 
 Once you have done the training, you need to put the rules learned from the corpus into your language model db. As ABL does not provide the grammar rules directly, I had to write a postprocessing tool that extracts the rules from the ABL output. You need to invoke it as:
