@@ -2,6 +2,8 @@ A hi app indítása hangutasításra:
 
 Mivel ez a funkció még hiányzik, más appokkal együtt oldható csak meg. Az alábbiakban röviden leírom mi a teendő, ha valaki egy másik háttérben figyelő appal szeretné indítani az alkalmazást. Én az utter! és az automate appokat próbáltam ki, de biztos van még ezer másik amivel ugyanezt el lehet érni.
 
+Frissítés: Mivel az utter! úgy tűnik már nem elérhető a Play Storeban egy általam még nem próbált de jónak tűnő választás az AutoVoice lehet, amihez viszont automate helyett Tasker kell.
+
 1) Telepítsd az utter! és az automate appokat. Az utter!-nek van egy újabb verziója is (Saiy), lehet azzal is működik a dolog.
 2) Az automate-ben hozz létre egy új flow-t és nevezd el.
 3) A kezdő "Flow beginning" blokk alá illessz be egy "App start" blokkot és állítsd be az alábbi mezőket majd a done-ra bökve lépj vissza a flow-ba:
