@@ -645,14 +645,14 @@ So in our example the rule that combines a verb with a noun phrase would be this
 ENG|_1_0|_10_1|_1_2||
 ```
 
-The fields of the grammar table are as follows:
-lid:
-parent_symbol:
-head_symbol:
-non_head_symbol:
-precedence:
+The fields of the grammar table are as follows:  
+lid:  
+parent_symbol:  
+head_symbol:  
+non_head_symbol:  
+precedence:  
 action: The last field in the grammar db table is called 'action'. In case it does not contain anything, the bison source generator tool called gensrc will generate a predefined action code for the grammar rule. If it's maintained, it may contain either specific implementation for the action or refer to an action snippet by a file name containing
-the implementation. If the content is in quotes then it is regarded as code, if not then it is regarded as filename.
+the implementation. If the content is in quotes then it is regarded as code, if not then it is regarded as filename.  
 
 
 ### Semantic rules:
