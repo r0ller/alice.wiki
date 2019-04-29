@@ -908,9 +908,7 @@ This shows that even though the ML found a way to generate a grammar for this se
 ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
 ```
 
-Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first
-combining the noun with the plural morpheme, then the preposition with the constant and then combining these two
-combinations.
+Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first combining the noun with the plural morpheme, then the preposition with the constant and then combining these two combinations.
 
 So the entry where the main verb needs to be marked is:
 ```
@@ -925,3 +923,67 @@ sparser->add_feature_to_leaf(main_node,"main_verb");
 logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"_2_0->"+main_node.symbol+" "+dependent_node.symbol);
 $$=sparser->combine_nodes("_2_0",main_node,dependent_node);"
 ```
+
+Save it in a file called main_verb2. Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+action=`cat main_verb2`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+```
+OR
+```
+echo update grammar set action=\'main_verb2\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+```
+
+Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
+```
+insert into RULE_TO_RULE_MAP values( '_2_0', '_10_1', '_2_6___2_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6', '_11_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6___2_2', '_2_6', '_2_2', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
+```
+
+Copy the entry to a file e.g. r2rm2.sql and issue:
+```
+cat r2rm2.sql|sqlite3 m1.db
+```
+
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/
+```
+OR
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+```
+
+```
+make desktop_parser
+```
+
+Hint: check shift/reduce reduce/reduce conflicts!
+
+```
+make shared_native_lib
+```
+
+If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended
+example. The functor implementations are empty as earlier mentioned:
+```
+		"functors": [{
+			"functor id": "CONTACTENGN_1",
+			"definition": ""
+		}, {
+			"functor id": "LISTENGV_1",
+			"definition": ""
+		}, {
+			"functor id": "WITHENGPREP_1",
+			"definition": ""
+		}]
+```
+
+The language of the functor implementation depends on the chosen target language in the functor_defs db table.
+Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide
+for desktop usage let's consider contacts being files with .vcf extension. This also means that the target
+language will be shell script as the client delivered for desktop usage can only generate shell script code.
+Nevertheless, any other language can be used but then the client, generating the code must be written for that
+as well.   
+
+Create a directory in build/hi_desktop called e.g. functors where the functor implementations will reside.
