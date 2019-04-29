@@ -51,8 +51,7 @@ list, contacts, call, one, first, second, third, ...
 
 This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
 
-The phonological rules are as follows:
-
+The phonological rules are as follows (english.foma):
 ```
 ### english.foma ###
 
@@ -95,6 +94,8 @@ define Grammar Lexicon           .o.
 
 regex GrammarN | GrammarNum | Grammar;
 ```
+
+Save this as english.foma in build/hi_desktop.
 
 ### Morphology:
 
@@ -298,6 +299,28 @@ the[stem]+DET:the #;
 
 Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
 
+Now, let's create the morphological analyser:
+
+```
+make desktop_fst DESKTOPFOMAPATH=build/hi_desktop/english.foma DESKTOPLEXCFILES=build/hi_desktop DESKTOPFSTNAME=english.fst
+```
+
+Test your fst by checking if the correct analysis is returned for each word e.g.:
+
+```
+echo contacts|flookup build/hi_desktop/english.fst
+contacts        contact[stem]+N+Pl
+
+echo last|flookup build/hi_desktop/english.fst
+last    last[stem]+N+Sg
+
+echo call|flookup build/hi_desktop/english.fst
+call    call[stem]+V
+
+echo first|flookup build/hi_desktop/english.fst
+first   first[stem]+N+Sg
+first   one[stem]+Num+Ord
+```
 
 ### Syntactic rules:
 
