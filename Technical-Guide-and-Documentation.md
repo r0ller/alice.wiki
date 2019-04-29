@@ -221,6 +221,69 @@ Lexicon Ord
 +Ord:0 #;
 ```
 
+Lexicon for nouns:
+
+```
+!!!engnoun.lexc!!!
+
+Multichar_Symbols [stem] +N +Sg +Pl +CON
+
+LEXICON Root
+
+Noun ;
+
+LEXICON Noun
+
+contact Ninf;
+name Ninf;
+first Ninf;
+last Ninf;
+one Ninf;
+
+LEXICON Constant
+[stem]+CON:0	#;
+
+LEXICON Ninf
+
+[stem]+N+Sg:0   #;
+[stem]+N+Pl:^s  #;
+```
+
+Lexicon for the rest:
+
+```
+!!!english.lexc!!!
+
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET
+
+LEXICON Root
+
+Verb ;
+Preposition ;
+Determiner ;
+
+LEXICON Verb
+
+call Vinf;
+list Vinf;
+
+LEXICON Vinf
+
+[stem]+V:0 #;
+
+LEXICON Preposition
+
+with Pinf;
+
+LEXICON Pinf
+
+[stem]+PREP:0 #;
+
+LEXICON Determiner
+
+the[stem]+DET:the #;
+```
+
 ### Syntactic rules:
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. The best way is to generate the bison source from your db file containing the grammar as described in the main wiki page at the modelling section. However, if you are about to code your grammar manually, it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on Yacc to understand/write your own rules, please refer to a good Yacc [documentation](http://dinosaur.compilertools.net/yacc/index.html). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well if the morphological rules are set up in a tagged way. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
