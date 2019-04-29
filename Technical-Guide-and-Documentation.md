@@ -446,6 +446,33 @@ insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
 COMMIT;
 ```
 
+Save this as m1content.sql in build/hi_desktop.
+
+Create the database:
+
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+```
+
+At this point you can build a library that's capable of carrying out a morphological analysis of a text
+input. TODO: Check if this is possible indeed with this minimal config as it may be necessary to have at least some grammar (really just 1 rule for nothing).
+
+Create your corpus file with the sentences you want to use for training:
+
+```
+list contacts
+list contacts with peter
+call peter
+call the first
+call the first one
+call the last
+call the last one
+call the second
+call the second one
+```
+
+Save it as corpus.txt in build/hi_desktop.
+
 ### Semantic rules:
 
 Semantic rules are stored in the rule_to_rule_map table where each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument. At least, usually that makes sense to set up the dependencies in a way in the depolex table that e.g. 'file' is an argument of 'list'.
