@@ -1,73 +1,87 @@
-This page contains the technical documentation about how to set up/customize a model in the framework. It may be obvious but I'd still mention, that the examples are taken from file handling use cases as that's the default model delivered with the framework. The previous content about the real technical details of classes are gone forever. Anyone who could understand that, can anyway check the code:)
+This page contains the technical documentation about how to set up/customize a model in the framework.
 
-NOTE: This page is under construction. Lots of explanation and examples need to be added to make it clear how the framework can be used for modeling.
+NOTE: This page is under construction. Lots of explanation and examples are missing.
 
 ### The concept:
 
 To put it fairly simple, using the techniques of formal semantics I'm trying to treat verbs as functions (command like 'ls'), adverbs as modifiers of verbs (options to the command like 'ls -l'), nouns as arguments on which the function operates (e.g. file A) and adjectives as modifiers of the noun (e.g. executable). This is somewhat similar to what dependency grammars/semantics do. The difference here is that I describe the grammar by means of a mixture of categorial grammar and [distributed morphology](http://www.ling.upenn.edu/~rnoyer/dm) and map each syntactic rule (if applicable) to a semantic rule. Based on the semantic rule, the so called main (or head) functors and their dependent functors (arguments) are looked up in the parse tree. Each word has a functor which is almost treated like a function. Therefore, technically speaking they have their own signatures which I call in the framework dependencies. Each functor has zero or more dependencies, which are stored in the table depolex -even zero dependencies must be explicitly entered for a functor. The dependencies of a functor consists of other functors so that they're typed. This means that a functor expects as input parameters zero or more functors and its output is typed by the functor name itself. For example, here are two functors where one depends on the other:
 
-list(file);  
-file(constant);  
-constant(null);  
+list(contact);  
+contact(null);  
+
+Or as a kind of function composition: list(contact())  
 
 A more complex example is:
 
-list(file);  
-list(directory);  
-file(in[optional] or constant[optional]);  
-directory(in[optional] or constant[optional]);  
-in(directory[optional] or constant[optional]);  
+list(contact);  
+contact(with[optional]);  
+with(constant);  
 constant(null);  
+
+Or: list(contact(with(constant)))  
+
+### Finding a use case
+
+The first thing to do is to think over what do we need this model for. So let's identify a few sentences for our use case:
+
+list contacts  
+list contacts with peter  
+call peter  
+call the first/second/third/fourth/.../last  
+call the first/second/third/fourth/.../last one  
+
+It's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
 
 ### Lexical analysis:
 
-Previously Lex was used directly but got replaced by a function that interacts with the foma library that carries out both the lexical analysis and the morphological one. In order to set up your own lexical rules, you need to edit the english.foma file. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma:
+The first thing to create is a morphological analyser for the words used in our use case:
 
-`# Vowels`  
-`define V [ a | e | i | o | u ];`  
+list, contacts, call, one, first, second, third, ...  
 
-`# Consonant doubling: 1-letter consonant doubled before -ing/-ed (beg/begging)`  
-`#define ConsonantDoubling g -> g g || _ "^" [i n g | e d ];`  
+To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
 
-`# E deletion: silent e dropped before -ing and -ed (make/making)`  
-`#define EDeletion e -> 0 || _ "^" [ i n g | e d ] ;`  
+The phonological rules are as follows:
 
-`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`  
-`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`  
+`### english.foma ###`
 
-`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries) `  
-`define YReplacement y -> i e || _ "^" s ; `  
-`#define YReplacement y -> i e || _ "^" s    ,, `  
-`#                    y -> i   || _ "^" e d  ;`  
+`# Vowels`
+`define V [ a | e | i | o | u ];`
+`# Consonants`
+`define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];`
 
-`# K insertion: verbs ending with vowel + -c add -k (panic/panicked)`  
-`#define KInsertion [..] -> k || V c _ "^" [e d | i n g];`  
+`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`
+`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`
 
-`# Cleanup: remove morpheme boundaries`  
-`define Cleanup "^" -> 0;`  
+`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)`
+`define YReplacement y -> i e || _ "^" s ; `
 
-`read lexc english.lexc`  
-`define Lexicon`  
+`define YthReplacement y -> i e || _ "^" t h ;`
 
-`define Grammar Lexicon           .o. `  
-`#               ConsonantDoubling .o. `  
-`#               EDeletion         .o. `  
-               `EInsertion        .o. `  
-               `YReplacement      .o. `  
-`#               KInsertion        .o. `  
-               `Cleanup;`  
+`# Cleanup: remove morpheme boundaries`
+`define Cleanup "^" -> 0;`
 
-`define Grammarup Lexicon           .o. `  
-`#               ToUpcase          .o. `  
-`#               ConsonantDoubling .o. `  
-`#               EDeletion         .o. `  
-               `EInsertion        .o. `  
-               `YReplacement      .o. `  
-`#               KInsertion        .o. `  
-               `Cleanup;`  
+`read lexc numbers.lexc`
+`define	LexiconNum`
 
-`regex Grammar | Grammarup;`  
+`define	GrammarNum LexiconNum .o.`
+`		YthReplacement        .o.`
+`		Cleanup;`
 
+`read lexc engnoun.lexc`
+`define LexiconN`
+
+`define GrammarN LexiconN         .o.`
+`               EInsertion        .o.`
+`               YReplacement      .o.`
+`               Cleanup;`
+
+`read lexc english.lexc`
+`define Lexicon`
+
+`define Grammar Lexicon           .o.`
+`               Cleanup;`
+
+`regex GrammarN | GrammarNum | Grammar;`
 
 ### Morphology:
 
