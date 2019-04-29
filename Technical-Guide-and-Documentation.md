@@ -100,6 +100,7 @@ Notes:
 2) I didn't implement the usage of hyphens in compound numbers between 21-99.
 3) It also generates incorrect forms.
 
+Lexicon for numbers (numbers.lexc):
 ```
 !!!numbers.lexc!!!
 
@@ -114,24 +115,24 @@ NumPref;
 
 LEXICON Num
 zero	NumSuffix;
-one		NumSuffix;
-two		NumSuffix;
+one	NumSuffix;
+two	NumSuffix;
 three	NumSuffix;
 four	NumSuffix;
 five	NumSuffix;
-six		NumSuffix;
+six	NumSuffix;
 seven	NumSuffix;
 eight	NumSuffix;
 nine	NumSuffix;
 NumSuffix;
 
 LEXICON NumT
-one		NumSuffix;
-two		NumSuffix;
+one	NumSuffix;
+two	NumSuffix;
 three	NumSuffix;
 four	NumSuffix;
 five	NumSuffix;
-six		NumSuffix;
+six	NumSuffix;
 seven	NumSuffix;
 eight	NumSuffix;
 nine	NumSuffix;
@@ -149,7 +150,7 @@ two:twelve	Num1Suffix;
 three:thirteen	Num1Suffix;
 four:fourteen	Num1Suffix;
 five:fifteen	Num1Suffix;
-six:sixteen		Num1Suffix;
+six:sixteen	Num1Suffix;
 seven:seventeen	Num1Suffix;
 eight:eighteen	Num1Suffix;
 nine:nineteen	Num1Suffix;
@@ -221,7 +222,7 @@ Lexicon Ord
 +Ord:0 #;
 ```
 
-Lexicon for nouns:
+Lexicon for nouns (engnoun.lexc):
 
 ```
 !!!engnoun.lexc!!!
@@ -249,7 +250,7 @@ LEXICON Ninf
 [stem]+N+Pl:^s  #;
 ```
 
-Lexicon for the rest:
+Lexicon for the rest (english.lexc):
 
 ```
 !!!english.lexc!!!
@@ -283,6 +284,9 @@ LEXICON Determiner
 
 the[stem]+DET:the #;
 ```
+
+Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
+
 
 ### Syntactic rules:
 
