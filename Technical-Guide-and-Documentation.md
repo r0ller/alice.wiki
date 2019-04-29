@@ -1164,3 +1164,85 @@ echo "$out";
 eval "$out";
 ```
 
+The functor implementation of 'with' does not need to be changed as there's no specific logic we could add.
+
+During source generation the file names referring to functor implementations are overwritten by the actual code the files contain, so we have to put the file names back and regenerate the source:
+```
+echo update functor_defs set definition=\'listengv_1.sh\' where functor_id=\'LISTENGV_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'contactengn_1.sh\' where functor_id=\'CONTACTENGN_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'withengprep_1.sh\' where functor_id=\'WITHENGPREP_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+```
+
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+OR
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+
+```
+make desktop_parser
+```
+
+Hint: check shift/reduce reduce/reduce conflicts!
+
+```
+make shared_native_lib
+```
+
+Before executing the interpreter, let's create some files in build/hi_desktop with which our functor implementations can be tested. As it's only the file name that counts according to our logic implemented, the content of the files can be anything.
+```
+echo test > build/hi_desktop/"peter smith.vcf"
+echo test > build/hi_desktop/"a peter.vcf"
+echo test > build/hi_desktop/peter.vcf
+echo test > build/hi_desktop/test.vcf
+```
+
+If we execute the interpreter and type 'list contacts', we'll get all .vcf files listed we have in any of the subdirectories. If we type 'list contacts with peter', only the files get listed that match the *peter*.vcf pattern.
+
+Adjusting this model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in shell script). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
+
+withengprep_1.js:
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+	if(parameterList[i].indexOf('CON_')>-1){
+		if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+			con=JSON.parse(arguments[i+2]);
+			if(contact.length>0)contact=contact+" "+con.stem;
+			else contact=con.stem;
+		}
+	}
+}
+return contact;
+```
+contactengn_1.js:
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+	if(parameterList[i].indexOf('WITHENGPREP_1')>-1){
+		if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+			contact=arguments[i+2];
+			break;
+		}
+	}
+}
+return contact;
+```
+listengv_1.js:
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+	if(parameterList[i].indexOf('CONTACTENGN_1')>-1){
+		if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+			contact=arguments[i+2];
+			break;
+		}
+	}
+}
+if(contact) Android.fetchContacts(contact);
+else Android.fetchContacts("");
+```
+
+One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
