@@ -742,6 +742,7 @@ dependency_lookup_subtree_symbol:
 dependent_set_op:  
 lid:  
 
+The following entry will trigger semantic validation for the syntactic rule _1_0->_10_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
 ```
 insert into RULE_TO_RULE_MAP values( '_1_0', '_10_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
