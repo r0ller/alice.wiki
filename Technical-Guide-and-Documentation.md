@@ -42,100 +42,184 @@ This project uses foma as morphological analyser which requires setting up both 
 
 The phonological rules are as follows:
 
-`### english.foma ###`
+```
+### english.foma ###
 
-`# Vowels`  
-`define V [ a | e | i | o | u ];`  
-`# Consonants`  
-`define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];`  
+# Vowels
+define V [ a | e | i | o | u ];
+# Consonants
+define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];
 
-`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`  
-`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`  
+# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)
+define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;
 
-`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)`  
-`define YReplacement y -> i e || _ "^" s ; `  
+# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)
+define YReplacement y -> i e || _ "^" s ;
 
-`define YthReplacement y -> i e || _ "^" t h ;`  
+define YthReplacement y -> i e || _ "^" t h ;
 
-`# Cleanup: remove morpheme boundaries`  
-`define Cleanup "^" -> 0;`  
+# Cleanup: remove morpheme boundaries
+define Cleanup "^" -> 0;
 
-`read lexc numbers.lexc`  
-`define	LexiconNum`  
+read lexc numbers.lexc 
+define	LexiconNum
 
-`define	GrammarNum LexiconNum .o.`  
-`		YthReplacement        .o.`  
-`		Cleanup;`  
+define	GrammarNum LexiconNum .o.
+		YthReplacement        .o.
+		Cleanup;
 
-`read lexc engnoun.lexc`  
-`define LexiconN`  
+read lexc engnoun.lexc 
+define LexiconN
 
-`define GrammarN LexiconN         .o.`  
-`               EInsertion        .o.`  
-`               YReplacement      .o.`  
-`               Cleanup;`  
+define GrammarN LexiconN         .o.
+               EInsertion        .o.
+               YReplacement      .o.
+               Cleanup;
 
-`read lexc english.lexc`  
-`define Lexicon`  
+read lexc english.lexc
+define Lexicon
 
-`define Grammar Lexicon           .o.`  
-`               Cleanup;`  
+define Grammar Lexicon           .o.
+               Cleanup;
 
-`regex GrammarN | GrammarNum | Grammar;`  
+regex GrammarN | GrammarNum | Grammar;
+```
 
 ### Morphology:
 
-Morphological analysis is carried out by the foma library. To set up your own morphological rules, you need to edit the english.lexc file. For the time being, I just refer to its [documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems (but not the morphemes or grammatical category any more) if you want to have morphosyntactic rules in the yacc source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
+The best way to set up morphological rules is to split the words into different lexicons according to their grammatical category. Though, in case of such a small example some may be kept together in one lexicon if it's not confusing. Please, refer to the [foma documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems if you want to have morphosyntactic rules in the bison source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
 
-`Multichar_Symbols [stem] +N +V +Sg +Pl +PREP +ADV +A`
+Let's see the lexicons included:
 
-`LEXICON Root`    
-`Noun ;`    
-`Verb ;`    
-`Preposition ;`    
-`Adverb ;`    
-`Adjective ;`
+The lexicon for numbers was created to have a common denominator when it comes to interpreting numbers.
+At least, I chose to do it in a way because you may either need to interpret numbers in different forms like
+roman, arabic and of course written. So I usually convert roman and arabic numbers in texts to their written
+english forms.
+Notes:
+1) This implementation for numbers is a development version and covers only numbers from 0-99.
+2) I didn't implement the usage of hyphens in compound numbers between 21-99.
+3) It also generates incorrect forms.
 
-`LEXICON Noun`    
-`file Ninf;`    
-`directory Ninf;`
+```
+!!!numbers.lexc!!!
 
-`LEXICON Verb`    
-`change Vinf;`    
-`copy   Vinf;`    
-`delete Vinf;`    
-`list   Vinf;`    
-`make   Vinf;`    
-`move   Vinf;`    
-`remove Vinf;`    
-`shut   Vinf;`
+Multichar_Symbols [stem] +Num
++Npref1n+ +Npref2n+ +Npref3n+ +Npref4n+
++Npref5n+ +Npref6n+ +Npref7n+ +Npref8n+
++Npref9n+
 
-`LEXICON Ninf`    
-`[stem]+N+Sg:0   #;`    
-`[stem]+N+Pl:^s  #;`
+LEXICON Root
 
-`LEXICON Vinf`    
-`[stem]+V:0 #;`
+NumPref;
 
-`LEXICON Preposition`    
-`to   Pinf;`    
-`in   Pinf;`    
-`from Pinf;`    
+LEXICON Num
+zero	NumSuffix;
+one		NumSuffix;
+two		NumSuffix;
+three	NumSuffix;
+four	NumSuffix;
+five	NumSuffix;
+six		NumSuffix;
+seven	NumSuffix;
+eight	NumSuffix;
+nine	NumSuffix;
+NumSuffix;
 
-`LEXICON Pinf`    
-`[stem]+PREP:0 #;`
+LEXICON NumT
+one		NumSuffix;
+two		NumSuffix;
+three	NumSuffix;
+four	NumSuffix;
+five	NumSuffix;
+six		NumSuffix;
+seven	NumSuffix;
+eight	NumSuffix;
+nine	NumSuffix;
+first	NumSuffix;
+second	NumSuffix;
+third	NumSuffix;
+fifth	NumSuffix;
+eighth	NumSuffix;
+ninth	NumSuffix;
 
-`LEXICON Adverb`    
-`down Advinf;`
+LEXICON Num1
+ten 		Num1Suffix;
+one:eleven	Num1Suffix;
+two:twelve	Num1Suffix;
+three:thirteen	Num1Suffix;
+four:fourteen	Num1Suffix;
+five:fifteen	Num1Suffix;
+six:sixteen		Num1Suffix;
+seven:seventeen	Num1Suffix;
+eight:eighteen	Num1Suffix;
+nine:nineteen	Num1Suffix;
+Num1Suffix;
 
-`LEXICON Advinf`    
-`[stem]+ADV:0 #;`
+LEXICON Num2
+twenty 		Num1Suffix;
 
-`LEXICON Adjective`    
-`executable Adjinf;`
+LEXICON Num3
+thirty 		Num1Suffix;
 
-`LEXICON Adjinf`    
-`[stem]+A:0 #;`
+LEXICON Num4
+fourty 		Num1Suffix;
+
+LEXICON Num5
+fifty 		Num1Suffix;
+
+LEXICON Num6
+sixty 		Num1Suffix;
+
+LEXICON Num7
+seventy 	Num1Suffix;
+
+LEXICON Num8
+eighty 		Num1Suffix;
+
+LEXICON Num9
+ninety 		Num1Suffix;
+
+LEXICON NumPref
++Npref2n+:twenty NumT;
++Npref3n+:thirty NumT;
++Npref4n+:fourty NumT;
++Npref5n+:fifty NumT;
++Npref6n+:sixty NumT;
++Npref7n+:seventy NumT;
++Npref8n+:eighty NumT;
++Npref9n+:ninety NumT;
+Num;
++Npref1n+:0 Num1;
++Npref2n+:0 Num2;
++Npref3n+:0 Num3;
++Npref4n+:0 Num4;
++Npref5n+:0 Num5;
++Npref6n+:0 Num6;
++Npref7n+:0 Num7;
++Npref8n+:0 Num8;
++Npref9n+:0 Num9;
+
+Lexicon NumSuffix
+one[stem]+Num+Ord:first #;
+two[stem]+Num+Ord:second #;
+three[stem]+Num+Ord:third #;
+five[stem]+Num+Ord:fifth #;
+eight[stem]+Num+Ord:eighth #;
+nine[stem]+Num+Ord:ninth #;
+[stem]+Num:th Ord;
+[stem]+Num:0 Nom;
+
+Lexicon Num1Suffix
+two[stem]+Num+Ord:twelfth #;
+[stem]+Num:^th Ord;
+[stem]+Num:0 Nom;
+
+Lexicon Nom
++Nom:0 #;
+
+Lexicon Ord
++Ord:0 #;
+```
 
 ### Syntactic rules:
 
