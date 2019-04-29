@@ -964,8 +964,7 @@ Hint: check shift/reduce reduce/reduce conflicts!
 make shared_native_lib
 ```
 
-If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended
-example. The functor implementations are empty as earlier mentioned:
+If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. The functor implementations are empty as earlier mentioned:
 ```
 		"functors": [{
 			"functor id": "CONTACTENGN_1",
@@ -979,11 +978,189 @@ example. The functor implementations are empty as earlier mentioned:
 		}]
 ```
 
-The language of the functor implementation depends on the chosen target language in the functor_defs db table.
-Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide
-for desktop usage let's consider contacts being files with .vcf extension. This also means that the target
-language will be shell script as the client delivered for desktop usage can only generate shell script code.
-Nevertheless, any other language can be used but then the client, generating the code must be written for that
-as well.   
+The language of the functor implementation depends on the chosen target language in the functor_defs db table. Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide for desktop usage let's consider contacts being files with .vcf extension. This also means that the target language will be shell script as the client delivered for desktop usage can only generate shell script code. Nevertheless, any other language can be used but then the client, generating the code must be written for that as well.   
 
-Create a directory in build/hi_desktop called e.g. functors where the functor implementations will reside.
+Create a directory in build/hi_desktop called e.g. functors where the functor implementations will reside:
+```
+mkdir functors
+```
+
+To have an initial code to see what a functor gets as incoming parameters let's just put the same code in each functor implementation and save them in the functors directory using the file names e.g. listengv_1.sh, contactengn_1.sh and withengprep_1.sh (constants/concealed words do not have any functor so there's nothing to be done for words having the grammatical category CON):
+
+```
+echo "printing parameters and their contents for" $1;
+unset out;
+c=1;
+for i in $2;
+do 
+	p=$(($c+2));
+	eval v="\$$p";
+	echo name;
+	echo $i;
+	echo content;
+	echo "$v";
+	case "$i" in 
+		*_out) out="$v"; 
+		;;
+	esac;
+	c=$(($c+1));
+done;
+eval "$1"_out='"$out"';
+```
+
+The code used for functor implementations is always client specific. I wrote the desktop client according to the concept (see above) in a way that whenever a functor is called it gets its own name in the first parameter, then the list of incoming parameters in the second parameter and all subsequent parameters are the ones enumerated in the parameter list. The desktop client takes care of adding an extra parameter to the list which is called:
+
+`<functor>_morphology`
+
+which contains the current functor's morphology.
+
+This piece of code prints the first parameter then loops over the parameter list in the second parameter printing the name and content of each parameter in the list. The only extra logic in the loop is that when a parameter is found ending in "_out" then its value is stored in a variable called "out". According to the concept, a functor receives the output of the functor(s) it called as its input which could ideally be done via a return value of a shell function here. However, shell functions have only the exit status as their return value. So instead of returning a value the desktop client expects that a functor puts its output in a variable named like:
+
+`<functor>_out`
+
+So when a parameter ends in "_out" its value will be copied to another variable and a new outgoing parameter named according to the previously mentioned convention will get that value. This is sufficient here as there's no functor that has more than one dependecy that could lead to having more than one incoming parameters as the output of the corresponding dependencies. Copying the output of a previously called functor to the current functor's output makes sure that the caller of the current functor will receive it as well. This is just to demonstrate how values can be passed over from one functor to the other. Usually, there is also some data processing logic implemented in the functors.
+
+The fields of functor_defs are as follows:  
+
+functor_id:  
+tlid:  
+imp_counter:  
+definition: if content is in quotes then it is regarded as code, if not then it is regarded as filename  
+
+Instead of implementing the functors directly in the definition field of a functor record in db, I'd suggest implementing them in separate files. So let's update the db with our functor implementation file names:
+```
+echo update functor_defs set definition=\'listengv_1.sh\' where functor_id=\'LISTENGV_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'contactengn_1.sh\' where functor_id=\'CONTACTENGN_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'withengprep_1.sh\' where functor_id=\'WITHENGPREP_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+```
+
+In order that the functor implementations get copied to the db, we need to regenerate the bison parser source as well since the same tool (gensrc) is used for copying the grammar action snippets and the functor implementations. Depending on our choice of using action snippets or not we need to trigger one of the following commands:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+OR
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+
+```
+make desktop_parser
+```
+Hint: check shift/reduce reduce/reduce conflicts!
+
+```
+make shared_native_lib
+```
+
+If we execute the interpreter, type 'list contacts with peter' and check the output after the json analyses, we'll see that it starts with:
+```
+printing parameters and their contents for WITHENGPREP_1_4
+
+name
+
+CON_7_out
+
+content
+
+{"morpheme id":"4","word":"peter","stem":"peter","gcat":"CON"}
+
+name
+
+WITHENGPREP_1_4_morphology
+
+content
+
+{"morpheme id":"3","word":"with","stem":"with","gcat":"PREP","tags":["with[stem]","PREP"]}
+```
+
+If we check the semantics part in the json analyses:
+```
+		"semantics": [{
+			"id": "1",
+			"functor": "LISTENGV",
+			"d_key": "1",
+			"morpheme id": "1",
+			"tags": {
+				"type": "action"
+			},
+			"functor id": "LISTENGV_1",
+			"dependencies": [{
+				"id": "2",
+				"functor": "CONTACTENGN",
+				"d_key": "1",
+				"morpheme id": "2",
+				"functor id": "CONTACTENGN_1",
+				"dependencies": [{
+					"id": "4",
+					"functor": "WITHENGPREP",
+					"d_key": "1",
+					"morpheme id": "3",
+					"functor id": "WITHENGPREP_1",
+					"dependencies": [{
+						"id": "7",
+						"functor": "CON",
+						"d_key": "1",
+						"morpheme id": "4"
+					}]
+				}]
+			}]
+		}]
+```
+
+we'll find the WITHENGPREP functor as the last but one dependency before the end of the dependency chain, right before the constant dependency. That's because we've set up our dependency hierarchy as:
+
+`list(contact(with(constant)))`
+
+in the depolex table. But as constants/concealed words don't have a functor, the value of a constant is automatically
+passed over to its functor to which the constant belongs to as a dependency.
+
+To add some specific logic to each functor let's change the functor implementations:
+
+contactengn_1.sh:
+```
+echo "printing parameters and their contents for" $1;
+unset out;
+c=1;
+for i in $2;
+do 
+	p=$(($c+2));
+	eval v="\$$p";
+	echo name;
+	echo $i;
+	echo content;
+	echo "$v";
+	case "$i" in 
+		*_out) out=*"$(echo "$v"|grep -o '\"stem\"\:.*'|cut -f1 -d,|cut -f4 -d\")"*.vcf
+		;;
+	esac;
+	c=$(($c+1));
+done;
+eval "$1"_out='"$out"';
+```
+
+listengv_1.sh:
+```
+echo "printing parameters and their contents for" $1;
+unset out;
+c=1;
+for i in $2;
+do 
+	p=$(($c+2));
+	eval v="\$$p";
+	echo name;
+	echo $i;
+	echo content;
+	echo "$v";
+	case "$i" in 
+		*_out) if [ -z "$v" ];
+		then out="find . -name '*.vcf'";
+		else out="find . -name '"$v"'";
+		fi; 
+		;;
+	esac;
+	c=$(($c+1));
+done;
+echo "$out";
+eval "$out";
+```
+
