@@ -854,5 +854,74 @@ for LISTENGV in the semantics:
 		}]
 ```
 
-Also, if there's any linguistic feature that you want to add at a semantic level then tagging is the right
-way to do so.
+Also, if there's any linguistic feature that you want to add at a semantic level then tagging is the right way to do so.
+
+Let's extend our example to have a real life use case for functor implementation. If we execute the interpreter and type this sentence:
+
+```
+./hi
+list contacts with peter
+```
+
+it'll quit saying 'no main verb found':
+
+```
+human_input:list contacts with peter
+picking new token path
+lexer started
+interpreter started
+V->LISTENGV
+N->CONTACTENGN
+t_ENG_N_Pl->
+PREP->WITHENGPREP
+_2__2_6_2___2__2_6_3->_1_4 _2__2_6_3
+_2_6->_11_3 _2__2_6_2___2__2_6_3
+CON->peter
+_2_6___2_2->_2_6 _2_2
+_2_0->_10_1 _2_6___2_2
+S->_2_0
+runtime error:No main verb found.
+```
+
+That's because the grammar induced by the ML uses a different parser tree to validate this sentence and different grammar rule is used to combine the verb and noun phrases than earlier. Let's track back what the interpreter does:
+```
+_2_0->_10_1 _2_6___2_2
+
+ENG|_10_1|t_ENG_V_Stem|||
+
+ENG|_2_6___2_2|_2_6|_2_2||
+ENG|_2_6|_11_3|_2__2_6_2___2__2_6_3||
+
+ENG|_11_3|t_ENG_N_Stem|||
+
+ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
+
+ENG|_1_4|t_ENG_N_Pl|||
+
+ENG|_2__2_6_3|t_ENG_PREP_Stem|||
+
+ENG|_2_2|t_ENG_CON_Stem|||
+```
+
+This shows that even though the ML found a way to generate a grammar for this sentence but the training corpus was too small to generate a "correct" one. For me, the problematic rule is:
+```
+ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
+```
+
+Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first
+combining the noun with the plural morpheme, then the preposition with the constant and then combining these two
+combinations.
+
+So the entry where the main verb needs to be marked is:
+```
+_2_0->_10_1 _2_6___2_2
+```
+
+For which the corresponding action looks like:
+```
+"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"_2_0->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes("_2_0",main_node,dependent_node);"
+```
