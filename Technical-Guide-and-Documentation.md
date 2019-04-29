@@ -38,50 +38,50 @@ The first thing to create is a morphological analyser for the words used in our 
 
 list, contacts, call, one, first, second, third, ...  
 
-To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
+This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
 
 The phonological rules are as follows:
 
 `### english.foma ###`
 
-`# Vowels`
-`define V [ a | e | i | o | u ];`
-`# Consonants`
-`define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];`
+`# Vowels`  
+`define V [ a | e | i | o | u ];`  
+`# Consonants`  
+`define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];`  
 
-`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`
-`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`
+`# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)`  
+`define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;`  
 
-`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)`
-`define YReplacement y -> i e || _ "^" s ; `
+`# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)`  
+`define YReplacement y -> i e || _ "^" s ; `  
 
-`define YthReplacement y -> i e || _ "^" t h ;`
+`define YthReplacement y -> i e || _ "^" t h ;`  
 
-`# Cleanup: remove morpheme boundaries`
-`define Cleanup "^" -> 0;`
+`# Cleanup: remove morpheme boundaries`  
+`define Cleanup "^" -> 0;`  
 
-`read lexc numbers.lexc`
-`define	LexiconNum`
+`read lexc numbers.lexc`  
+`define	LexiconNum`  
 
-`define	GrammarNum LexiconNum .o.`
-`		YthReplacement        .o.`
-`		Cleanup;`
+`define	GrammarNum LexiconNum .o.`  
+`		YthReplacement        .o.`  
+`		Cleanup;`  
 
-`read lexc engnoun.lexc`
-`define LexiconN`
+`read lexc engnoun.lexc`  
+`define LexiconN`  
 
-`define GrammarN LexiconN         .o.`
-`               EInsertion        .o.`
-`               YReplacement      .o.`
-`               Cleanup;`
+`define GrammarN LexiconN         .o.`  
+`               EInsertion        .o.`  
+`               YReplacement      .o.`  
+`               Cleanup;`  
 
-`read lexc english.lexc`
-`define Lexicon`
+`read lexc english.lexc`  
+`define Lexicon`  
 
-`define Grammar Lexicon           .o.`
-`               Cleanup;`
+`define Grammar Lexicon           .o.`  
+`               Cleanup;`  
 
-`regex GrammarN | GrammarNum | Grammar;`
+`regex GrammarN | GrammarNum | Grammar;`  
 
 ### Morphology:
 
