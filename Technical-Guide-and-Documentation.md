@@ -810,3 +810,49 @@ transcripting:CONTACTENGN_1
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
+
+At this point we get back the analyses in json form, but if we need more as it may be the case in many nlp use cases like classification or triggering a semantic action, we need to add tagging and/or functor implementations as well.
+
+To add tags, we need some content in the functor_tags db table:  
+
+functor:  
+d_key:  
+trigger_tag: serves as condition: if such a tag was created during the interpretation it triggers taking into account (during transcription) the tag-value pairs of the entry e.g. grammatical mood of the verb (imperative, interrogative, indicative), since different tag-value pairs may belong to an indicative mood and an imperative mood as in case of "a directory lists files" and "list files"  
+counter:  
+tag: if the trigger_tag is empty, tag-value pairs are added unconditionally  
+value:  
+
+Such an entry like this:
+```
+insert into FUNCTOR_TAGS values('LISTENGV', '1', 'main_verb', '1', 'type', 'action');
+```
+
+will result in tagging 'LISTENGV'. Copy the entry to a file e.g. tag.sql and issue:
+```
+cat tag.sql|sqlite3 m1.db
+```
+
+If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags'
+for LISTENGV in the semantics:
+```
+		"semantics": [{
+			"id": "1",
+			"functor": "LISTENGV",
+			"d_key": "1",
+			"morpheme id": "1",
+			"tags": {
+				"type": "action"
+			},
+			"functor id": "LISTENGV_1",
+			"dependencies": [{
+				"id": "2",
+				"functor": "CONTACTENGN",
+				"d_key": "1",
+				"morpheme id": "2",
+				"functor id": "CONTACTENGN_1"
+			}]
+		}]
+```
+
+Also, if there's any linguistic feature that you want to add at a semantic level then tagging is the right
+way to do so.
