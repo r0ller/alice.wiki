@@ -26,7 +26,7 @@
 
 [Long term goals](#long-term-goals)
 
-[Technical documentation](https://github.com/r0ller/alice/wiki/Technical-documentation)
+[Technical Guide and Documentation](https://github.com/r0ller/alice/wiki/Technical-Guide-and-Documentation)
 
 ***
 ### What is this project about?
