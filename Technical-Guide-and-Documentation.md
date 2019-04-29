@@ -695,6 +695,7 @@ cat depolex.sql|sqlite3 m1.db
 ```
 
 The meaning of the fields are as follows:  
+
 lexeme: the lexeme you specified in the lexicon db table for a word  
 d_key: the dependency key determining one specific meaning  
 d_counter: just a counter that enables having more than one dependency  
@@ -704,3 +705,19 @@ d_successor: a successor dependency points to a d_counter greater than the curre
 manner: specifies how the dependency is taken into account: 0 - exactly once, 1 - at least once, 2 - more than once  
 semantic_dependency: specifies the dependency following this dependency together with the ref_d_key field  
 ref_d_key: d_key of the semantic_dependency  
+
+The depolex entries in the example therefore mean that the word 'contact' (with a certain meaning identified as CONTACTENGN_1) is a dependency of the word 'list' (with a certain meaning identified as LISTENGV_1). Similarly, the word 'with' is a dependency of the word 'contact' where not finding the dependency 'with' does not count as failure. This dependency hierarchy (or chain) is sufficient to interpret e.g. 'list contacts' or 'list contacts with Peter'.
+
+Based on the dependency hierarchy and the nodes combined in the syntax tree, the rule_to_rule_map entries can be set up. So we need to follow the path bottom up to the root in the syntax tree for the terminals to identify where two nodes get combined. This we can find out if we check the result of the previous execution of the interpreter for our example sentence.
+
+There are two combinations in the analysis as earlier mentioned:
+```
+_1_2->_11_3 _1_4
+_1_0->_10_1 _1_2
+```
+
+Out of these two we'd need to validate semantically if the combination of the verb and the noun makes sense
+which means we need to take this entry:
+```
+ENG|_1_0|_10_1|_1_2||
+```
