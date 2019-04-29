@@ -365,7 +365,86 @@ Combine_nodes() needs to be called always, when two nodes are combined i.e. when
 
 #### Option 2-3.
 
+Prepare a minimal content for modelling in db:
 
+```
+PRAGMA foreign_keys = ON;
+BEGIN;
+
+insert into ROOT_TYPE values('H');
+insert into ROOT_TYPE values('N');
+
+insert into PRECEDENCES values('L','%left');
+insert into PRECEDENCES values('R','%right');
+insert into PRECEDENCES values('P','%precedence');
+insert into PRECEDENCES values('N','%nonassoc');
+
+insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
+
+insert into SYMBOLS values('CON', 'ENG', 'Constant');
+insert into SYMBOLS values('DET', 'ENG', 'Determiner');
+insert into SYMBOLS values('N', 'ENG', 'Noun');
+insert into SYMBOLS values('Stem', 'ENG', 'Stem');
+insert into SYMBOLS values('Pl', 'ENG', 'Plural');
+insert into SYMBOLS values('Sg', 'ENG', 'Singular');
+insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
+insert into SYMBOLS values('V', 'ENG', 'Verb');
+insert into SYMBOLS values('S','ENG', NULL);
+insert into SYMBOLS values('Num','ENG',NULL);
+insert into SYMBOLS values('Ord','ENG',NULL);
+insert into SYMBOLS values('Npref1n','ENG',NULL);
+insert into SYMBOLS values('Npref2n','ENG',NULL);
+insert into SYMBOLS values('Npref3n','ENG',NULL);
+insert into SYMBOLS values('Npref4n','ENG',NULL);
+insert into SYMBOLS values('Npref5n','ENG',NULL);
+insert into SYMBOLS values('Npref6n','ENG',NULL);
+insert into SYMBOLS values('Npref7n','ENG',NULL);
+insert into SYMBOLS values('Npref8n','ENG',NULL);
+insert into SYMBOLS values('Npref9n','ENG',NULL);
+
+insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
+
+insert into FUNCTOR_DEFS values('CALLENGV_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('LISTENGV_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('Num_1', 'sh', '1', NULL);
+
+insert into FUNCTORS values('CALLENGV', '1', 'CALLENGV_1');
+insert into FUNCTORS values('LISTENGV', '1', 'LISTENGV_1');
+insert into FUNCTORS values('CONTACTENGN', '1', 'CONTACTENGN_1');
+insert into FUNCTORS values('FIRSTLASTENGN', '1', 'FIRSTLASTENGN_1');
+insert into FUNCTORS values('WITHENGPREP', '1', 'WITHENGPREP_1');
+insert into FUNCTORS values('Num', '1', 'Num_1');
+
+insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
+insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
+insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
+insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('one', 'ENG', 'N', NULL);
+insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
+
+COMMIT;
+```
 
 ### Semantic rules:
 
