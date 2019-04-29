@@ -721,3 +721,92 @@ which means we need to take this entry:
 ```
 ENG|_1_0|_10_1|_1_2||
 ```
+
+Before inserting anything in the rule_to_rule_map, here are the fields with their meaning:  
+
+parent_symbol:  
+head_root_symbol:  
+non_head_root_symbol:  
+step:  
+failover: smallest value: 1; NULL or 0 means end of rule chain. A failover step is only executed if the current step failed (e.g. either symbols or functors are not found)  
+successor: smallest value: 1; NULL or 0 means end of rule chain. A successor step is only executed if the current step succeeded  
+main_node_symbol:  
+main_node_lexeme:  
+main_lookup_root:  
+main_lookup_subtree_symbol:  
+main_set_op:  
+dependent_node_symbol:  
+dependent_node_lexeme:  
+dependency_lookup_root:  
+dependency_lookup_subtree_symbol:  
+dependent_set_op:  
+lid:  
+
+```
+insert into RULE_TO_RULE_MAP values( '_1_0', '_10_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+```
+
+Copy the entry to a file e.g. r2rm.sql and issue:
+```
+cat r2rm.sql|sqlite3 m1.db
+```
+
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/
+```
+OR
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+```
+
+Then:
+```
+make desktop_parser
+```
+
+Hint: check shift/reduce, reduce/reduce conflicts!
+
+Finally:
+```
+make shared_native_lib
+```
+
+Execute the interpreter:
+```
+./hi
+list contacts
+
+human_input:list contacts
+picking new token path
+lexer started
+interpreter started
+V->LISTENGV
+N->CONTACTENGN
+t_ENG_N_Pl->
+_1_2->_11_3 _1_4
+_1_0->_10_1 _1_2
+step:1 failover:0 successor:0
+inserting in dvm, dependent node functor CONTACTENGN for main node functor LISTENGV
+S->_1_0
+dependencies with longest match:
+functor LISTENGV d_key 1: 1 deps found out of the expected 1 deps to be found
+functor CONTACTENGN d_key 1: 0 deps found out of the expected 0 deps to be found
+Minimum number of dependencies to match:1
+Matching nr of dependencies found for functor LISTENGV with d_key 1:1
+Total number of dependencies:1
+TRUE
+picking new token path
+lexer started
+interpreter started
+V->LISTENGV
+picking new token path
+lexer started
+interpreter started
+There are 1 analyses.
+transcripting:LISTENGV_1
+transcripting:CONTACTENGN_1
+{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_11_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"1","functor id":"LISTENGV_1","dependencies":[{"id":"2","functor":"CONTACTENGN","d_key":"1","morpheme id":"2","functor id":"CONTACTENGN_1"}]}],"functors":[{"functor id":"CONTACTENGN_1","definition":""},{"functor id":"LISTENGV_1","definition":""}]}]}
+```
+
+Hint: check the json form of the analyses at jsonlint.com
