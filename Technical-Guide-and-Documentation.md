@@ -646,6 +646,7 @@ ENG|_1_0|_10_1|_1_2||
 ```
 
 The fields of the grammar table are as follows:  
+
 lid:  
 parent_symbol:  
 head_symbol:  
@@ -654,6 +655,26 @@ precedence:
 action: The last field in the grammar db table is called 'action'. In case it does not contain anything, the bison source generator tool called gensrc will generate a predefined action code for the grammar rule. If it's maintained, it may contain either specific implementation for the action or refer to an action snippet by a file name containing
 the implementation. If the content is in quotes then it is regarded as code, if not then it is regarded as filename.  
 
+For our example, the action code would look like:
+```
+"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"_1_0->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes("_1_0",main_node,dependent_node);"
+```
+
+We may either insert this content directly in the corresponding action field of the rule in the m1.db or create an action snippet file for it and put that file name as content in the action field. The first case: it's not easy to echo such a long text through a pipe to sqlite so I'd still recommend to save it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
+
+```
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+```
+
+The second case: Copy all .cpp files (except the gensrc.cpp itself) from the project subdirectory /gensrc to the build/hi_desktop directory. Save the action implementation (without the quotes in the beginning and in the end) as a file called e.g. main_verb in the build/hi_desktop directory. Then update the action field of the corresponding grammar rule with the action snippet file name:
+
+```
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+```
 
 ### Semantic rules:
 
