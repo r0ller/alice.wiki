@@ -309,7 +309,11 @@ Syntactic rules can be set up in the bison source of which some has been present
 
 I'll describe the 3. option in this guide which can also be used for option 2. concerning the bison source generation.
 
-However, if you are about to code your grammar manually, it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+However, if you are about to code your grammar manually, here you're:
+
+#### Option 1.
+
+So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
 
 ```
 ENG_N	:	ENG_N_Sg
@@ -335,6 +339,10 @@ ENG_Vbar1	:	ENG_V ENG_NP
 ```
 
 Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
+
+#### Option 2-3.
+
+
 
 ### Semantic rules:
 
