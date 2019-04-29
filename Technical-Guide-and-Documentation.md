@@ -319,9 +319,9 @@ So it's still possible but don't forget to copy the sections from the C_declarat
 ENG_N	:	ENG_N_Sg
 {
 
-				const node_info& ENG_N_Sg=sparser->get_node_info($1);
-				$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
-				std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
+		const node_info& ENG_N_Sg=sparser->get_node_info($1);
+		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
+		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
 };
 ```
 
@@ -331,10 +331,10 @@ Set_node_info() needs to be called whenever a symbol is transformed. This create
 ENG_Vbar1	:	ENG_V ENG_NP
 {
 
-				const node_info& ENG_V=sparser->get_node_info($1);
-				const node_info& ENG_NP=sparser->get_node_info($2);
-				$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
-				std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
+			const node_info& ENG_V=sparser->get_node_info($1);
+			const node_info& ENG_NP=sparser->get_node_info($2);
+			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
+			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
 };
 ```
 
