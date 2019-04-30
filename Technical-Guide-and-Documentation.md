@@ -1271,7 +1271,29 @@ echo test > build/hi_desktop/peter.vcf
 echo test > build/hi_desktop/test.vcf
 ```
 
-If we execute the interpreter and type 'list contacts', we'll get all .vcf files listed we have in any of the subdirectories. If we type 'list contacts with peter', only the files get listed that match the \*peter\*.vcf pattern.
+If we execute the interpreter and type 'list contacts', we'll get all .vcf files listed we have in any of the subdirectories.
+```
+find . -name '*.vcf'
+
+./hi_desktop/peter smith.vcf
+
+./hi_desktop/a peter.vcf
+
+./hi_desktop/peter.vcf
+
+./hi_desktop/test.vcf
+```
+
+If we type 'list contacts with peter', only the files get listed that match the \*peter\*.vcf pattern.
+```
+find . -name '*peter*.vcf'
+
+./hi_desktop/peter smith.vcf
+
+./hi_desktop/a peter.vcf
+
+./hi_desktop/peter.vcf
+```
 
 Adjusting this model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in shell script). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
 
