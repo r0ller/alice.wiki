@@ -452,9 +452,62 @@ Create the database:
 make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
 ```
 
-At this point you can build a library that's capable of carrying out a morphological analysis of a text input. TODO: Check if this is possible indeed with this minimal config as it may be necessary to have at least some grammar (really just 1 rule for nothing).
+At this point you can build a library that's capable of carrying out a morphological analysis of a text input. However, in order to do so, a grammar rule needs to be added as the source generator tool expects to have at least
+one rule in the grammar. It's on the TODO list to make it unnecessary to build the parser as well if only a morphological analyser is needed. But for now, what needs to be done is:
 
-Create your corpus file with the sentences you want to use for training:
+```
+echo "insert into grammar values('ENG','S','t_ENG_CON_Stem','','','');"|sqlite3 m1.db
+```
+
+This rule is just nonsense, so don't forget to remove it altogether later!
+
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+make desktop_parser
+make shared_native_lib
+```
+
+Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
+
+```
+toa=HI_MORPHOLOGY;
+```
+
+and change hi.db to m1.db when the hi() function is called so that it looks like:
+
+```
+analyses=hi(text.c_str(),"ENG",toa,"sh","hi_desktop/m1.db");
+```
+
+Then build the desktop client:
+
+```
+make desktop_client
+```
+
+Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
+
+```
+./hi
+list contacts
+human_input:list contacts
+
+picking new token path
+lexer started
+interpreter started
+There are 0 analyses.
+{"analyses":[{"morphology":[{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}]}
+```
+
+Though, the interpreter reports that there are 0 analyses (as it was originally prepared to count only syntactic and semantic analyses), you'll see that the "analyses" section is not entirely empty:)
+
+Now, let's delete everything from the grammar table to get rid of that nonsense grammar rule:
+
+```
+echo delete from grammar\;|sqlite3 m1.db
+```
+
+Let's go on and create a corpus file with the sentences you want to use for training:
 
 ```
 list contacts
@@ -514,13 +567,13 @@ make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
 make desktop_parser
 ```
 
-Hint: Check shift/reduce, reduce/reduce conflicts.
+Hint: Check shift/reduce, reduce/reduce conflicts!
 
 ```
 make shared_native_lib
 ```
 
-Modify hi.cpp: delete HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
+Modify hi.cpp: in the main function, at the line where the 'toa' variable is set, change it so that it looks like:
 
 ```
 toa=HI_MORPHOLOGY|HI_SYNTAX;
@@ -761,16 +814,28 @@ OR
 make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
 ```
 
-Then:
+Then the next step:
 ```
 make desktop_parser
 ```
 
 Hint: check shift/reduce, reduce/reduce conflicts!
 
-Finally:
+Build the shared library:
 ```
 make shared_native_lib
+```
+
+Modify hi.cpp: in the main function, at the line where the 'toa' variable is set, change it so that it looks like:
+
+```
+toa=HI_MORPHOLOGY|HI_SYNTAX|HI_SEMANTICS;
+```
+
+Then build the desktop client:
+
+```
+make desktop_client
 ```
 
 Execute the interpreter:
