@@ -35,7 +35,7 @@ Or: list(contact(with(constant)))
 
 ### Finding a use case
 
-The first thing to do is to think over what do we need this model for. So let's identify a few sentences for our use case:
+The first thing to do is to think over what do we need this model for. So let's identify a few sentences for an example use case:
 
 list contacts  
 list contacts with peter  
@@ -47,7 +47,7 @@ It's not only Peter who we want to call or whose contacts we want to list and th
 
 ### Prepare a target
 
-Please, note that this guide does not provide any details (yet) what you need to install and how. However, if you issue:
+Please, note that this guide is about desktop targets and does not provide any details (yet) what you need to install and how. However, if you issue:
 
 ```
 make help
