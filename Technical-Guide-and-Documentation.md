@@ -34,7 +34,29 @@ It's not only Peter who we want to call or whose contacts we want to list and th
 
 ### Prepare a build directory:
 
-In the project directory (where the Makefile resides) issue:
+Please, note that this guide does not provide any details (yet) what you need to install and how. However, if you issue:
+
+```
+make help
+```
+
+you'll get something like this, describing the minimal requirements for the targets:
+```
+No dependencies are checked currently. Please, make sure that you have the followings for your targets at least with the versions specified:
+desktop_client: rapidjson-1.1.0
+desktop_fst, android_fst, js_fst: foma-0.9.17
+desktop_parser_db, android_parser_db, js_parser_db: sqlite3-3.8.11
+desktop_parser, android_parser, js_parser: bison-3.0.4
+shared_native_lib: foma-0.9.17, sqlite3-3.8.11, bison-3.0.4
+arm32_lib, arm64_lib: Android NDK r16b
+embedded_js_lib, node_js_lib: emscripten-1.36.0
+test_tools: sqlite3-3.8.11, foma-0.9.17, python-3.6, nltk-3.3
+ml_tools: ABL-1.2 (Alignment-Based Learning framework)
+```
+
+You'll find a link to most of these on the Home wiki page -though, not as a collection but rather scattered.  
+
+If you're good to go then in the project directory (where the Makefile resides) issue:
 
 ```
 make parser_generator test_tools ml_tools
