@@ -45,7 +45,7 @@ The hi_desktop directory will be the place where we put all files we need during
 
 shell script commands: usually in build/hi_desktop unless otherwise indicated  
 
-except:
+except:  
 make: always needs to be executed in the project directory (where the Makefile resides)  
 hi: this is the interpreter executable, which is always built in the build/ subdirectory of the project directory (as all other executables actually) and needs to be executed within that directory  
 
