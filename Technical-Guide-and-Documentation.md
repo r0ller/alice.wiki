@@ -2,7 +2,20 @@ This page contains the technical documentation about how to set up/customize a m
 
 NOTE: This page is under construction. Lots of explanation and examples are missing.
 
-### The concept:
+[The concept](#The-concept)  
+[Finding a use case](#Finding-a-use-case)  
+[Prepare a target](#Prepare-a-target)  
+[Lexical analysis](#Lexical-analysis)  
+[Morphology](#Morphology)  
+[Syntactic rules](#Syntactic-rules)  
+[Coding syntactic rules manually](#Option-1)  
+[Generating syntactic rules and machine learning](#Option-2-3)  
+[Semantic rules](#Semantic-rules)  
+[Tagging](#Tagging)  
+[Triggering semantic action](#Triggering-semantic-action)  
+[Targeting Android](#Targeting-Android)  
+
+### The concept
 
 To put it fairly simple, using the techniques of formal semantics I'm trying to treat verbs as functions (command like 'ls'), adverbs as modifiers of verbs (options to the command like 'ls -l'), nouns as arguments on which the function operates (e.g. file A) and adjectives as modifiers of the noun (e.g. executable). This is somewhat similar to what dependency grammars/semantics do. The difference here is that I describe the grammar by means of a mixture of categorial grammar and [distributed morphology](http://www.ling.upenn.edu/~rnoyer/dm) and map each syntactic rule (if applicable) to a semantic rule. Based on the semantic rule, the so called main (or head) functors and their dependent functors (arguments) are looked up in the parse tree. Each word has a functor which is almost treated like a function. Therefore, technically speaking they have their own signatures which I call in the framework dependencies. Each functor has zero or more dependencies, which are stored in the table depolex -even zero dependencies must be explicitly entered for a functor. The dependencies of a functor consist of other functors so that they're typed. This means that a functor expects as input parameters zero or more functors and its output is typed by the functor name itself. For example, here are two functors where one depends on the other:
 
@@ -32,7 +45,7 @@ call the first/second/third/fourth/.../last one
 
 It's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
 
-### Prepare a build directory:
+### Prepare a target
 
 Please, note that this guide does not provide any details (yet) what you need to install and how. However, if you issue:
 
@@ -71,7 +84,7 @@ except:
 make: always needs to be executed in the project directory (where the Makefile resides)  
 hi: this is the interpreter executable, which is always built in the build/ subdirectory of the project directory (as all other executables actually) and needs to be executed within that directory  
 
-### Lexical analysis:
+### Lexical analysis
 
 The first thing to create is a morphological analyser for the words used in our use case:
 
@@ -125,7 +138,7 @@ regex GrammarN | GrammarNum | Grammar;
 
 Save this as english.foma in build/hi_desktop.
 
-### Morphology:
+### Morphology
 
 The best way to set up morphological rules is to split the words into different lexicons according to their grammatical category. Though, in case of such a small example some may be kept together in one lexicon if it's not confusing. Please, refer to the [foma documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems if you want to have morphosyntactic rules in the bison source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
 
@@ -348,7 +361,7 @@ first   first[stem]+N+Sg
 first   one[stem]+Num+Ord
 ```
 
-### Syntactic rules:
+### Syntactic rules
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
 
@@ -757,7 +770,7 @@ The second case: Copy all .cpp files (except the gensrc.cpp itself) from the pro
 echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
 ```
 
-### Semantic rules:
+### Semantic rules
 
 The semantic modelling part is about mapping the syntactic rules to semantic ones and setting up the dependency of lexemes. Semantic rules are stored in the rule_to_rule_map table while dependencies are stored in the depolex table. In the rule_to_rule_map table each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument. At least, usually that makes sense to set up the dependencies in a way in the depolex table that e.g. 'contacts' is an argument of 'list'. The depolex table stores the dependencies of lexemes. This is the content which in the future could be extracted from dependency graphs generated by ML/AI.
 
@@ -906,6 +919,8 @@ transcripting:CONTACTENGN_1
 Hint: check the json form of the analyses at jsonlint.com
 
 At this point we get back the analyses in json form, but if we need more as it may be the case in many nlp use cases like classification or triggering a semantic action, we need to add tagging and/or functor implementations as well.
+
+#### Tagging
 
 To add tags, we need some content in the functor_tags db table:  
 
@@ -1058,7 +1073,7 @@ Hint: check shift/reduce reduce/reduce conflicts!
 make shared_native_lib
 ```
 
-If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. The functor implementations are empty as earlier mentioned:
+If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations are empty as earlier mentioned:
 ```
 		"functors": [{
 			"functor id": "CONTACTENGN_1",
@@ -1071,6 +1086,8 @@ If we execute now the interpreter and type 'list contacts with peter' it will pr
 			"definition": ""
 		}]
 ```
+
+#### Triggering semantic action
 
 The language of the functor implementation depends on the chosen target language in the functor_defs db table. Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide for desktop usage let's consider contacts being files with .vcf extension. This also means that the target language will be shell script as the client delivered for desktop usage can only generate shell script code. Nevertheless, any other language can be used but then the client, generating the code must be written for that as well.   
 
@@ -1316,6 +1333,8 @@ find . -name '*peter*.vcf'
 
 ./hi_desktop/peter.vcf
 ```
+
+#### Targeting Android
 
 Adjusting this model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in shell script). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
 
