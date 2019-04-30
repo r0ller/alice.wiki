@@ -1271,7 +1271,7 @@ echo test > build/hi_desktop/peter.vcf
 echo test > build/hi_desktop/test.vcf
 ```
 
-If we execute the interpreter and type 'list contacts', we'll get all .vcf files listed we have in any of the subdirectories since the desktop client generates the a script from the functor implementations which is triggered as the semantic action:
+If we execute the interpreter and type 'list contacts', we'll get all .vcf files listed we have in any of the subdirectories since the desktop client generates a script from the functor implementations which is triggered as the semantic action:
 ```
 find . -name '*.vcf'
 
