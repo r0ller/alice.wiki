@@ -564,7 +564,7 @@ call the second one
 
 Save it as corpus.txt in build/hi_desktop and stay in that directory.
 
-Prepare a stemmed corpus for ABL and check its content:
+Prepare a stemmed corpus for the integrated machine learning tool called [ABL](#https://github.com/jerogee/alignment-based-learning) and check its content:
 
 ```
 ../prep_abl m1.db corpus.txt ENG stemmed_corpus.txt
