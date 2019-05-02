@@ -493,15 +493,9 @@ Create the database:
 make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
 ```
 
-At this point you can build a library that's capable of carrying out a morphological analysis of a text input. However, in order to do so, a grammar rule needs to be added as the source generator tool expects to have at least
-one rule in the grammar. It's on the TODO list to make it unnecessary to build the parser as well if only a morphological analyser is needed. But for now, what needs to be done is:
+At this point you can build a library that's capable of carrying out a morphological analysis of a text input.
 
-```
-echo "insert into grammar values('ENG','S','t_ENG_CON_Stem','','','');"|sqlite3 m1.db
-```
-
-This rule is just nonsense, so don't forget to remove it altogether later!
-
+If you wish to do so:
 ```
 make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
 make desktop_parser
@@ -536,17 +530,11 @@ human_input:list contacts
 picking new token path
 lexer started
 interpreter started
-There are 0 analyses.
+There is 1 analysis.
 {"analyses":[{"morphology":[{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}]}
 ```
 
-Though, the interpreter reports that there are 0 analyses (as it was originally prepared to count only syntactic and semantic analyses), you'll see that the "analyses" section is not entirely empty:)
-
-Now, let's delete everything from the grammar table to get rid of that nonsense grammar rule:
-
-```
-echo delete from grammar\;|sqlite3 m1.db
-```
+Hint: check the json form of the analyses at jsonlint.com
 
 Let's go on and create a corpus file with the sentences you want to use for training:
 
