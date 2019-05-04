@@ -44,8 +44,8 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 > _keress névjegyeket Péterrel_
 
-[Check it out in Play Store in english](https://play.google.com/store/apps/details?id=com.bitroller.hi&hl=en)  
-[Check it out in Play Store in english](https://play.google.com/store/apps/details?id=com.bitroller.hi&hl=hu)
+[Check it out in Play Store in English](https://play.google.com/store/apps/details?id=com.bitroller.hi&hl=en)  
+[Check it out in Play Store in Hungarian](https://play.google.com/store/apps/details?id=com.bitroller.hi&hl=hu)
 
 **Javascript (browsers or Node.js)**: You can find an example on embedding the compiled js lib into a website which demonstrates how sentences about searching for a location on a map could be interpreted like: 
 
