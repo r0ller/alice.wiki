@@ -742,8 +742,9 @@ For our example, the action code would look like:
 "const node_info& main_node=sparser->get_node_info($1);
 const node_info& dependent_node=sparser->get_node_info($2);
 sparser->add_feature_to_leaf(main_node,"main_verb");
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"_1_0->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes("_1_0",main_node,dependent_node);"
+std::string parent_symbol=yytname_[yylhs.type_get()];
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 ```
 
 We may either insert this content directly in the corresponding action field of the rule in the m1.db or create an action snippet file for it and put that file name as content in the action field. The first case: it's not easy to echo such a long text through a pipe to sqlite so I'd still recommend to save it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
@@ -1012,22 +1013,23 @@ So the entry where the main verb needs to be marked is:
 _2_0->_10_1 _2_6___2_2
 ```
 
-For which the corresponding action looks like:
+For which the action implementation that marks a verb as main verb needs to be added as well:
 ```
 "const node_info& main_node=sparser->get_node_info($1);
 const node_info& dependent_node=sparser->get_node_info($2);
 sparser->add_feature_to_leaf(main_node,"main_verb");
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"_2_0->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes("_2_0",main_node,dependent_node);"
+std::string parent_symbol=yytname_[yylhs.type_get()];
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 ```
 
-Save it in a file called main_verb2. Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
 ```
-action=`cat main_verb2`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
 ```
 OR
 ```
-echo update grammar set action=\'main_verb2\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
 ```
 
 Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
