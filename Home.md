@@ -247,10 +247,9 @@ The rules for phonology and morphology belong to foma, so please check the techn
 
 The grammar rules can be either coded manually in a bison file as shown in the corresponding section of the technical documentation or you can just enter your syntactic rules in the grammar db table in your content sql file entering the language id for which the rule is relevant, the parent symbol, the head symbol and the non-head symbol as if it was a bison rule like: A->B C. However, in order to add a linguistic feature to a node (like main_verb), you have to put the corresponding code snippet of the action in the action field of the grammar table entry of the rule.
 
-After you've created your content sql file with the lexicon, grammar, semantic rules, etc. you have to create a db file from it as follows:
+After you've created your content sql file with the lexicon, grammar, semantic rules, etc. you have to create a db file from it as follows (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_desktop):
 
-`cat hi_db.sql|sqlite3 mymodel.db`  
-`cat mycontent.sql|sqlite3 mymodel.db`
+`make desktop_parser_db NATIVEPARSERDBNAME=mymodel.db NATIVEPARSERDBCONTENT=build/hi_desktop/mycontent.sql`
 
 Now, you can generate the bison source from your db file using the gensrc program providing absolute paths for all arguments like:
 
