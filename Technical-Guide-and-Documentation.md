@@ -146,26 +146,25 @@ Let's see the lexicons included:
 
 The lexicon for numbers was created to have a common denominator when it comes to interpreting numbers. At least, I chose to do it in a way because you may either need to interpret numbers in different forms like roman, arabic and of course written. So I usually convert roman and arabic numbers in texts to their written english forms.
 
-Notes:
-1) This implementation for numbers is a development version and covers only numbers from 0-99.
-2) I didn't implement the usage of hyphens in compound numbers between 21-99.
-3) It also generates incorrect forms.
+Please, note that the implementation for numbers is a development version and covers only numbers from 0-99.
 
 Lexicon for numbers (numbers.lexc):
 ```
-!!!numbers.lexc!!!
+!!!engnum.lexc!!!
 
-Multichar_Symbols [stem] +Num
+Multichar_Symbols [stem] +Num +Npref+
++Npref1+ +Npref2+ +Npref3+ +Npref4+
++Npref5+ +Npref6+ +Npref7+ +Npref8+
++Npref9+ +Npref1nn+ +Npref1nnn+
 +Npref1n+ +Npref2n+ +Npref3n+ +Npref4n+
 +Npref5n+ +Npref6n+ +Npref7n+ +Npref8n+
-+Npref9n+
++Npref9n+ +Nom +Ord
 
 LEXICON Root
 
 NumPref;
 
 LEXICON Num
-zero	NumSuffix;
 one	NumSuffix;
 two	NumSuffix;
 three	NumSuffix;
@@ -175,24 +174,15 @@ six	NumSuffix;
 seven	NumSuffix;
 eight	NumSuffix;
 nine	NumSuffix;
-NumSuffix;
-
-LEXICON NumT
-one	NumSuffix;
-two	NumSuffix;
-three	NumSuffix;
-four	NumSuffix;
-five	NumSuffix;
-six	NumSuffix;
-seven	NumSuffix;
-eight	NumSuffix;
-nine	NumSuffix;
-first	NumSuffix;
-second	NumSuffix;
-third	NumSuffix;
-fifth	NumSuffix;
-eighth	NumSuffix;
-ninth	NumSuffix;
+one[stem]+Num+Ord:first #;
+two[stem]+Num+Ord:second #;
+three[stem]+Num+Ord:third #;
+four[stem]+Num+Ord:fourth #;
+five[stem]+Num+Ord:fifth #;
+six[stem]+Num+Ord:sixth #;
+seven[stem]+Num+Ord:seventh #;
+eight[stem]+Num+Ord:eighth #;
+nine[stem]+Num+Ord:ninth #;
 
 LEXICON Num1
 ten 		Num1Suffix;
@@ -207,58 +197,29 @@ eight:eighteen	Num1Suffix;
 nine:nineteen	Num1Suffix;
 Num1Suffix;
 
-LEXICON Num2
-twenty 		Num1Suffix;
-
-LEXICON Num3
-thirty 		Num1Suffix;
-
-LEXICON Num4
-fourty 		Num1Suffix;
-
-LEXICON Num5
-fifty 		Num1Suffix;
-
-LEXICON Num6
-sixty 		Num1Suffix;
-
-LEXICON Num7
-seventy 	Num1Suffix;
-
-LEXICON Num8
-eighty 		Num1Suffix;
-
-LEXICON Num9
-ninety 		Num1Suffix;
-
 LEXICON NumPref
-+Npref2n+:twenty NumT;
-+Npref3n+:thirty NumT;
-+Npref4n+:fourty NumT;
-+Npref5n+:fifty NumT;
-+Npref6n+:sixty NumT;
-+Npref7n+:seventy NumT;
-+Npref8n+:eighty NumT;
-+Npref9n+:ninety NumT;
+
+zero:zero Num1Suffix;
 Num;
 +Npref1n+:0 Num1;
-+Npref2n+:0 Num2;
-+Npref3n+:0 Num3;
-+Npref4n+:0 Num4;
-+Npref5n+:0 Num5;
-+Npref6n+:0 Num6;
-+Npref7n+:0 Num7;
-+Npref8n+:0 Num8;
-+Npref9n+:0 Num9;
++Npref2n+:twenty- Num;
++Npref3n+:thirty- Num;
++Npref4n+:fourty Num;
++Npref5n+:fifty- Num;
++Npref6n+:sixty- Num;
++Npref7n+:seventy- Num;
++Npref8n+:eighty- Num;
++Npref9n+:ninety- Num;
++Npref2n+twenty:twenty Num1Suffix;
++Npref3n+thirty:thirty Num1Suffix;
++Npref4n+fourty:fourty Num1Suffix;
++Npref5n+fifty:fifty Num1Suffix;
++Npref6n+sixty:sixty Num1Suffix;
++Npref7n+seventy:seventy Num1Suffix;
++Npref8n+eighty:eighty Num1Suffix;
++Npref9n+ninety:ninety Num1Suffix;
 
 Lexicon NumSuffix
-one[stem]+Num+Ord:first #;
-two[stem]+Num+Ord:second #;
-three[stem]+Num+Ord:third #;
-five[stem]+Num+Ord:fifth #;
-eight[stem]+Num+Ord:eighth #;
-nine[stem]+Num+Ord:ninth #;
-[stem]+Num:th Ord;
 [stem]+Num:0 Nom;
 
 Lexicon Num1Suffix
