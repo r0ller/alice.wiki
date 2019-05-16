@@ -243,7 +243,26 @@ If you'd like to create your own model for a language, you'll need to think over
 
 You have the possibility to maintain your own rules for all those. Unfortunately, documentation is lagging behind but you can ask for help either per email or by creating an issue describing your problem and I'll try to help. Some technical help you can find in the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-Guide-and-Documentation) but it's also not always up to date so as usual, the best way is to browse the source, especially the hi_db.sql file and the content sql files created for different platforms in case of modelling.
 
-The rules for phonology and morphology belong to foma, so please check the technical documentation for some examples and links pointing to the original documentation of foma.
+The rules for phonology and morphology belong to foma, so please check the technical documentation for some examples and links pointing to the original documentation of foma. Depending on the target, the morphological analyser can be built as:
+
+desktop:
+
+```
+make desktop_fst DESKTOPFOMAPATH=/path/to/your/foma/file DESKTOPLEXCFILES=/your/lexc/files/directory
+```
+
+Android:
+
+```
+make android_fst ANDROIDFOMAPATH=/path/to/your/foma/file ANDROIDLEXCFILES=/your/lexc/files/directory
+```
+
+javascript:
+
+```
+make js_fst JSFOMAPATH=/path/to/your/foma/file JSLEXCFILES=/your/lexc/files/directory
+```
+
 
 The grammar rules can be either coded manually in a bison file as shown in the corresponding section of the technical documentation or you can just enter your syntactic rules in the grammar db table in your content sql file entering the language id for which the rule is relevant, the parent symbol, the head symbol and the non-head symbol as if it was a bison rule like: A->B C. However, in order to add a linguistic feature to a node (like main_verb), you have to put the corresponding code snippet of the action in the action field of the grammar table entry of the rule.
 
@@ -251,30 +270,42 @@ After you've created your content sql file with the lexicon, grammar, semantic r
 
 desktop (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_desktop):
 
-`make desktop_parser_db NATIVEPARSERDBNAME=mymodel.db NATIVEPARSERDBCONTENT=build/hi_desktop/mycontent.sql`
+```
+make desktop_parser_db NATIVEPARSERDBNAME=mymodel.db NATIVEPARSERDBCONTENT=build/hi_desktop/mycontent.sql
+```
 
 Android (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_android):
 
-`make android_parser_db ANDROIDPARSERDBNAME=mymodel.db ANDROIDPARSERDBCONTENT=build/hi_android/mycontent.sql`
+```
+make android_parser_db ANDROIDPARSERDBNAME=mymodel.db ANDROIDPARSERDBCONTENT=build/hi_android/mycontent.sql
+```
 
 javascript (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_js):
 
-`make js_parser_db JSPARSERDBNAME=mymodel.db JSPARSERDBCONTENT=build/hi_js/mycontent.sql`
+```
+make js_parser_db JSPARSERDBNAME=mymodel.db JSPARSERDBCONTENT=build/hi_js/mycontent.sql
+```
 
 
 Now, you can generate the bison source from your db file:
 
 desktop (with mymodel.db in build/hi_desktop):
 
-`make desktop_bison_parser NATIVEPARSERDBNAME=mymodel.db`
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=mymodel.db
+```
 
 Android (with mymodel.db in build/hi_android):
 
-`make android_bison_parser ANDROIDPARSERDBNAME=mymodel.db`
+```
+make android_bison_parser ANDROIDPARSERDBNAME=mymodel.db
+```
 
 javascript (with mymodel.db in build/hi_js):
 
-`make js_bison_parser JSPARSERDBNAME=mymodel.db`
+```
+make js_bison_parser JSPARSERDBNAME=mymodel.db
+```
 
 If you have action snippets and functor implementations you can also pass their location in the following parameters for the corresponding target:
 
