@@ -247,60 +247,83 @@ The rules for phonology and morphology belong to foma, so please check the techn
 
 The grammar rules can be either coded manually in a bison file as shown in the corresponding section of the technical documentation or you can just enter your syntactic rules in the grammar db table in your content sql file entering the language id for which the rule is relevant, the parent symbol, the head symbol and the non-head symbol as if it was a bison rule like: A->B C. However, in order to add a linguistic feature to a node (like main_verb), you have to put the corresponding code snippet of the action in the action field of the grammar table entry of the rule.
 
-After you've created your content sql file with the lexicon, grammar, semantic rules, etc. you have to create a db file from it as follows (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_desktop):
+After you've created your content sql file with the lexicon, grammar, semantic rules, etc. you have to create a db file from it as follows:
+
+desktop (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_desktop):
 
 `make desktop_parser_db NATIVEPARSERDBNAME=mymodel.db NATIVEPARSERDBCONTENT=build/hi_desktop/mycontent.sql`
 
-Now, you can generate the bison source from your db file using the gensrc program providing absolute paths for all arguments like:
+Android (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_android):
 
-`gensrc /path/to/your/db/file /project/directory/gensrc /path/and/file/name/of/output.y /path/to/functor/definitions`
+`make android_parser_db ANDROIDPARSERDBNAME=mymodel.db ANDROIDPARSERDBCONTENT=build/hi_android/mycontent.sql`
 
-The fourth parameter is the directory where your functor implementation files reside with the file names specified in the FUNCTOR_DEFS table in your model db. Once you have your foma fst file, db file and bison source, you can build your own interpreter out of these.
+javascript (supposing you have your mycontent.sql in the subdirectory of the project directory build/hi_js):
+
+`make js_parser_db JSPARSERDBNAME=mymodel.db JSPARSERDBCONTENT=build/hi_js/mycontent.sql`
+
+
+Now, you can generate the bison source from your db file:
+
+desktop (with mymodel.db in build/hi_desktop):
+
+`make desktop_bison_parser NATIVEPARSERDBNAME=mymodel.db`
+
+Android (with mymodel.db in build/hi_android):
+
+`make android_bison_parser ANDROIDPARSERDBNAME=mymodel.db`
+
+javascript (with mymodel.db in build/hi_js):
+
+`make js_bison_parser JSPARSERDBNAME=mymodel.db`
+
+If you have action snippets and functor implementations you can also pass their location in the following parameters for the corresponding target:
+
+```
+DESKTOPACTIONSNIPPETS, DESKTOPFUNCTORPATH
+ANDROIDACTIONSNIPPETS, ANDROIDFUNCTORPATH
+JSACTIONSNIPPETS, JSFUNCTORPATH
+```
+
+Once you have your foma fst file, db file and bison source, you can build your own interpreter out of these.
 
 ***
 ### How to build
 
-<del>Unfortunately, I didn't have time to create configure and make files so the whole project is a bit handicapped from this aspect.</del>
+A makefile is now available but it's pretty bare bones with no external dependency checks and a minimal target dependency setup. Until further documentation here, use the help target to find out more, simply typing:
 
-A makefile is now available but it's pretty bare bones with no external dependency checks and a minimal target dependency setup. Until further documentation here, use the help target to find out more, simply typing: make help
-
-Nevertheless, the build scripts remain there till the makefile proves to work well for all scenarios. There are only two steps to get it up and running if foma, bison (has replaced yacc), SQLite3 and clang (or any other C++ compiler) are available on the target system:
+```
+make help
+```
+That will give you all the parameters that can be used for each target and the dependencies in the end. There are only a few steps to get it up and running if the dependencies are installed on the target system:
 
 Desktop:
-* Execute the createlib.sh (or createlib_dbg.sh) script in the project directory providing a bison source file with its absolute path like:
 
-    `./createlib.sh /path/to/bison/source`  
+```
+make desktop_parser
+make shared_native_lib
+make desktop_client
+```
 
-    That produces the libhilib.so file.
-
-* To build the desktop client, you'll need the [rapidjson](http://rapidjson.org/index.html) library as well now. Execute the buildhi.sh (or buildhi_dbg.sh) script as well. That produces the hi executable.  
-NOTE: in case of using a different development environment (os, compiler, etc.), you need to adjust the scripts as a corollary of not having a makefile:(
+* Now you have an executable by default in build/hi_desktop called 'hi' which interprets the text input entered.
 
 Android (requires Android NDK):
-* Execute the hi_android/createlib.sh script in the project directory providing a bison source file with its absolute path like:
 
-    `./hi_android/createlib.sh /path/to/bison/source`  
-
-    or
-
-    `./hi_android/createlib64.sh /path/to/bison/source`  
-
-    That produces the libhilib.so file.
+```
+make android_parser
+make arm32_lib NDK32BITTOOLCHAINDIR=/your/32bit/android/NDK/toolchain/directory
+make arm64_lib NDK64BITTOOLCHAINDIR=/your/64bit/android/NDK/toolchain/directory
+```
 
 * Build your android project that links the library file. Please, refer to the hi_android directory containing an example project which you can directly import using Android Studio. If you'd like to replace the library file in the example with the one you compiled, you need to copy yours in the hi_android/hi/app/src/main/jniLibs/arm64-v8a or hi_android/hi/app/src/main/jniLibs/armeabi-v7a directory.
 
 Javascript (requires Emscripten):
-* Execute the hi_js/createlib_js.sh script in the hi_js subdirectory of the project directory providing a bison source file (having an extension, like .y, is a must) and an include path with their absolute paths like:
 
-    `./createlib_js.sh /path/to/bison/source.y /path/to/project/directory`
+```
+make js_parser
+make embedded_js_lib EMSCRIPTENDIR=/your/emscripten/directory
+```
 
-    That produces the bitcode file with .bc extension.
-
-* Execute the hi_js/build_js.sh script as well, providing a bitcode file (having an extension, like .bc, is a must), a library path, a database file path and a foma fst file path with their absolute paths like:
-
-    `./build_js.sh /path/to/bc/file.bc /path/to/project/directory/hi_js /path/to/your/db/file /path/to/your/foma/fst/file`  
-
-    That produces the javascript file with a .js extension.
+* Now you have a js file by default in build/hi_js/embedded/ which you can use in the index.html file after modifying it according to your needs.
 
 ***
 ### Tests (NLTK based)
