@@ -243,7 +243,7 @@ If you'd like to create your own model for a language, you'll need to think over
 
 You have the possibility to maintain your own rules for all those. Unfortunately, documentation is lagging behind but you can ask for help either per email or by creating an issue describing your problem and I'll try to help. Some technical help you can find in the [technical documentation](https://github.com/r0ller/alice/wiki/Technical-Guide-and-Documentation) but it's also not always up to date so as usual, the best way is to browse the source, especially the hi_db.sql file and the content sql files created for different platforms in case of modelling.
 
-The rules for phonology and morphology belong to foma, so please check the technical documentation for some examples and links pointing to the original documentation of foma to be able to create your own morphological analyser. There are two analysers in development I use usually: [a Hungarian]((https://github.com/r0ller/hi-hunmorph-foma) and [an English](https://github.com/r0ller/hi-engmorph-foma)  Depending on the target, the morphological analyser can be built as:
+The rules for phonology and morphology belong to foma, so please check the technical documentation for some examples and links pointing to the original documentation of foma to be able to create your own morphological analyser. There are two analysers in development I use usually: [a Hungarian](https://github.com/r0ller/hi-hunmorph-foma) and [an English](https://github.com/r0ller/hi-engmorph-foma).  Depending on the target, the morphological analyser can be built as:
 
 desktop:
 
