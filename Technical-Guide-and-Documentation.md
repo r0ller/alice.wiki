@@ -112,7 +112,7 @@ define YthReplacement y -> i e || _ "^" t h ;
 # Cleanup: remove morpheme boundaries
 define Cleanup "^" -> 0;
 
-read lexc numbers.lexc 
+read lexc engnum.lexc 
 define	LexiconNum
 
 define	GrammarNum LexiconNum .o.
@@ -148,7 +148,7 @@ The lexicon for numbers was created to have a common denominator when it comes t
 
 Please, note that the implementation for numbers is a development version and covers only numbers from 0-99.
 
-Lexicon for numbers (numbers.lexc):
+Lexicon for numbers (engnum.lexc):
 ```
 !!!engnum.lexc!!!
 
@@ -365,7 +365,12 @@ Combine_nodes() needs to be called always, when two nodes are combined i.e. when
 
 #### Option 2-3.
 
-Prepare a minimal content for modelling in db:
+Prepare a minimal content for modelling in db:  
+
+-collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.
+-set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.
+
+There are some more entries in other db tables that are technically required but I would  not go into technical details now so just take them as they are.
 
 ```
 PRAGMA foreign_keys = ON;
@@ -373,11 +378,6 @@ BEGIN;
 
 insert into ROOT_TYPE values('H');
 insert into ROOT_TYPE values('N');
-
-insert into PRECEDENCES values('L','%left');
-insert into PRECEDENCES values('R','%right');
-insert into PRECEDENCES values('P','%precedence');
-insert into PRECEDENCES values('N','%nonassoc');
 
 insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
 
@@ -391,6 +391,7 @@ insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
 insert into SYMBOLS values('V', 'ENG', 'Verb');
 insert into SYMBOLS values('S','ENG', NULL);
 insert into SYMBOLS values('Num','ENG',NULL);
+insert into SYMBOLS values('Nom','ENG',NULL);
 insert into SYMBOLS values('Ord','ENG',NULL);
 insert into SYMBOLS values('Npref1n','ENG',NULL);
 insert into SYMBOLS values('Npref2n','ENG',NULL);
@@ -410,6 +411,7 @@ insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
@@ -420,28 +422,6 @@ insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
-
-insert into FUNCTOR_DEFS values('CALLENGV_1', 'sh', '1', NULL);
-insert into FUNCTOR_DEFS values('LISTENGV_1', 'sh', '1', NULL);
-insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'sh', '1', NULL);
-insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'sh', '1', NULL);
-insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'sh', '1', NULL);
-insert into FUNCTOR_DEFS values('Num_1', 'sh', '1', NULL);
-
-insert into FUNCTORS values('CALLENGV', '1', 'CALLENGV_1');
-insert into FUNCTORS values('LISTENGV', '1', 'LISTENGV_1');
-insert into FUNCTORS values('CONTACTENGN', '1', 'CONTACTENGN_1');
-insert into FUNCTORS values('FIRSTLASTENGN', '1', 'FIRSTLASTENGN_1');
-insert into FUNCTORS values('WITHENGPREP', '1', 'WITHENGPREP_1');
-insert into FUNCTORS values('Num', '1', 'Num_1');
-
-insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
-insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
-insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
-insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('one', 'ENG', 'N', NULL);
-insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
 
 COMMIT;
 ```
@@ -458,7 +438,7 @@ At this point you can build a library that's capable of carrying out a morpholog
 
 If you wish to do so:
 ```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
 make desktop_parser
 make shared_native_lib
 ```
@@ -513,13 +493,58 @@ call the second one
 
 Save it as corpus.txt in build/hi_desktop and stay in that directory.
 
-Prepare a stemmed corpus for the integrated machine learning tool called [ABL](https://github.com/jerogee/alignment-based-learning) and check its content:
+To prepare a stemmed corpus for the integrated machine learning tool called [ABL](https://github.com/jerogee/alignment-based-learning) and add the stems of the words in the corpus to the lexicon issue:
 
 ```
-../prep_abl m1.db corpus.txt ENG stemmed_corpus.txt
+../prep_abl m1.db corpus.txt ENG stemmed_corpus.txt nopun -d lex
 ```
 
-Let's induce a grammar using ABL:
+The option 'nopun' indicates that punctuation shall be ignored, '-d' lets the default delimiter be used which is the new line character while 'lex' means that the words in the corpus need to be lexicalized i.e. their stem will be written in the lexicon db table and a default lexeme will be generated for them that will as well be used as functor name.
+
+The lexicon table contains now the followings:
+
+```
+call|ENG|V|call_ENG_V
+contact|ENG|N|contact_ENG_N
+first|ENG|N|first_ENG_N
+last|ENG|N|last_ENG_N
+list|ENG|V|list_ENG_V
+one|ENG|N|one_ENG_N
+one|ENG|Num|one_ENG_Num
+the|ENG|DET|the_ENG_DET
+two|ENG|Num|two_ENG_Num
+with|ENG|PREP|with_ENG_PREP
+```
+
+The functor table content is like this:
+
+```
+call_ENG_V|1|
+contact_ENG_N|1|
+first_ENG_N|1|
+last_ENG_N|1|
+list_ENG_V|1|
+one_ENG_N|1|
+one_ENG_Num|1|
+the_ENG_DET|1|
+two_ENG_Num|1|
+with_ENG_PREP|1|
+```
+
+As numbers shall be treated differently not by enumerating those we need, delete them from the lexicon and from the functor table by:
+
+```
+echo "delete from lexicon where gcat='Num';"|sqlite3 m1.db
+echo "delete from functors where functor like '%_Num';"|sqlite3 m1.db
+```
+
+Technically, it's required for constants/concealed words as well to have a functor (with no implementation though) so let's add it:
+
+```
+echo "insert into FUNCTORS values('CON', '1', NULL);"|sqlite3 m1.db
+```
+
+Now let's induce a grammar using ABL:
 ```
 abl_align -a a -p b -e -i stemmed_corpus.txt -o m1_aligned.txt
 abl_cluster -i m1_aligned.txt -o m1_clustered.txt
@@ -553,7 +578,7 @@ In case you'd start over the ML, you'll need to delete the files created after t
 At this point you can build a library that's capable of carrying out morphological and syntactic analysis of a text input like:
 
 ```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
 make desktop_parser
 ```
 
@@ -594,7 +619,7 @@ interpreter started
 V->LISTENGV
 N->CONTACTENGN
 t_ENG_N_Pl->
-_1_2->_11_3 _1_4
+_1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
 S->_1_0
 picking new token path
@@ -605,7 +630,7 @@ picking new token path
 lexer started
 interpreter started
 There are 1 analyses.
-{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_11_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}]}]}
+{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_10_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}]}]}
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
@@ -615,48 +640,55 @@ If there's any linguistic feature that you want to add at a syntactic level then
 ```
 echo "select * from grammar;"|sqlite build/hi_desktop/m1.db
 
+ENG|S|_4_0|||
+ENG|S|_6_0|||
+ENG|S|_12_0|||
 ENG|S|_5_0|||
-ENG|S|_11_0|||
+ENG|S|_14_0|||
+ENG|S|_15_0|||
 ENG|S|_1_0|||
 ENG|S|_2_0|||
 ENG|S|_3_0|||
-ENG|S|_8_0|||
-ENG|S|_9_0|||
-ENG|S|_7_0|||
 ENG|_10_1|t_ENG_V_Stem|||
-ENG|_10_8|_10_1|_10__10_8_1||
-ENG|_10_9|_10__10_9_2|_10__10_9_3||
-ENG|_10__10_8_1|t_ENG_DET_Stem|||
-ENG|_10__10_9_2|t_ENG_Num_Stem|||
-ENG|_10__10_9_3|t_ENG_Num_Ord|||
-ENG|_11_0|_10_8|_11_14___11_9||
-ENG|_11_14___11_9|_10_9|_11_9||
-ENG|_11_3|t_ENG_N_Stem|||
-ENG|_11_4|t_ENG_N_Sg|||
-ENG|_11_9|_11_3|_11_4||
+ENG|_10_20|t_ENG_DET_Stem|||
+ENG|_10_3|t_ENG_N_Stem|||
+ENG|_10_4|t_ENG_N_Sg|||
+ENG|_10_8|_10_1|_10_20||
+ENG|_11_10|_10_8|_10_3||
+ENG|_11_23|_10_4|_10_3||
+ENG|_11_23___11__11_0_5|_11_23|_10_4||
+ENG|_12_0|_11_10|_7_4___7_9||
+ENG|_12_11|t_ENG_Num_Stem|||
+ENG|_12_12|t_ENG_Num_Nom|||
+ENG|_12_9|_12_11|_12_12||
+ENG|_13_12|t_ENG_Num_Ord|||
+ENG|_13_9|_12_11|_13_12||
+ENG|_14_0|_10_8|_8_11___8__8_0_3___8_9||
+ENG|_14_9|_10_3|_10_4||
+ENG|_14__14_0_3___14_9|_13_12|_14_9||
+ENG|_15_0|_10_8|_9_11___9_19___9_12||
+ENG|_15_26|_13_12|_12_11||
+ENG|_15_26___15_12|_15_26|_12_12||
 ENG|_1_0|_10_1|_1_2||
-ENG|_1_2|_11_3|_1_4||
+ENG|_1_2|_10_3|_1_4||
 ENG|_1_4|t_ENG_N_Pl|||
 ENG|_2_0|_10_1|_2_6___2_2||
 ENG|_2_2|t_ENG_CON_Stem|||
-ENG|_2_6|_11_3|_2__2_6_2___2__2_6_3||
+ENG|_2_6|_10_3|_2__2_6_2___2__2_6_3||
 ENG|_2_6___2_2|_2_6|_2_2||
 ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
 ENG|_2__2_6_3|t_ENG_PREP_Stem|||
 ENG|_3_0|_10_1|_2_2||
-ENG|_4_10|_10_8|_11_3||
-ENG|_5_0|_10_8|_10_9||
-ENG|_6_13|_11_4|_11_3||
-ENG|_6_13___6__6_0_5|_6_13|_11_4||
-ENG|_7_0|_10_1|_7_15___7_9||
-ENG|_7_15|_10__10_8_1|_10_9||
-ENG|_7_15___7_9|_7_15|_11_9||
-ENG|_8_0|_4_10|_11_4||
-ENG|_9_0|_4_10|_6_13___6__6_0_5||
+ENG|_4_0|_11_10|_10_4||
+ENG|_5_0|_10_8|_13_9||
+ENG|_6_0|_11_10|_11_23___11__11_0_5||
+ENG|_7_4___7_9|_10_4|_12_9||
+ENG|_8_11___8__8_0_3___8_9|_12_11|_14__14_0_3___14_9||
+ENG|_9_11___9_19___9_12|_12_11|_15_26___15_12||
 ```
 
 Latest by this point one needs to decide either to keep living in the matrix or replace the generated symbols with something meaningful like:  
-_11_3=ENG_N_Stem  
+_10_3=ENG_N_Stem  
 _1_4=ENG_N_Pl  
 _1_2=ENG_N  
 _10_1=ENG_V  
@@ -666,20 +698,20 @@ Here, I'll stick to the generated symbols.
 
 There are two combinations in the analysis:
 ```
-_1_2->_11_3 _1_4
+_1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
 ```
 Let's track back the first one:
 ```
-_1_2->_11_3 _1_4
-ENG|_11_3|t_ENG_N_Stem|||
+_1_2->_10_3 _1_4
+ENG|_10_3|t_ENG_N_Stem|||
 ENG|_1_4|t_ENG_N_Pl|||
 ```
 and the second one:
 ```
 _1_0->_10_1 _1_2
 ENG|_10_1|t_ENG_V_Stem|||
-ENG|_1_2|_11_3|_1_4||
+ENG|_1_2|_10_3|_1_4||
 ENG|_1_0|_10_1|_1_2||
 ```
 
@@ -727,9 +759,9 @@ The semantic modelling part is about mapping the syntactic rules to semantic one
 To stick to the example of 'list contacts' where 'contacts' is the argument of 'list', such an entry would look
 like:
 ```
-insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACTENGN', '1');
-insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, '1', NULL, '0', 'WITHENGPREP', '1');
-insert into DEPOLEX values('WITHENGPREP', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
+insert into DEPOLEX values('list_ENG_V', '1', '1', NULL, NULL, NULL, '0', 'contact_ENG_N', '1');
+insert into DEPOLEX values('contact_ENG_N', '1', '1', NULL, '1', NULL, '0', 'with_ENG_PREP', '1');
+insert into DEPOLEX values('with_ENG_PREP', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
 insert into DEPOLEX values('CON', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
 ```
 
@@ -756,7 +788,7 @@ Based on the dependency hierarchy and the nodes combined in the syntax tree, the
 
 There are two combinations in the analysis as earlier mentioned:
 ```
-_1_2->_11_3 _1_4
+_1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
 ```
 
@@ -798,11 +830,11 @@ cat r2rm.sql|sqlite3 m1.db
 
 Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
 ```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=""
 ```
 OR
 ```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
 ```
 
 Then the next step:
@@ -841,7 +873,7 @@ interpreter started
 V->LISTENGV
 N->CONTACTENGN
 t_ENG_N_Pl->
-_1_2->_11_3 _1_4
+_1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
 step:1 failover:0 successor:0
 inserting in dvm, dependent node functor CONTACTENGN for main node functor LISTENGV
@@ -863,7 +895,7 @@ interpreter started
 There are 1 analyses.
 transcripting:LISTENGV_1
 transcripting:CONTACTENGN_1
-{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_11_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"1","functor id":"LISTENGV_1","dependencies":[{"id":"2","functor":"CONTACTENGN","d_key":"1","morpheme id":"2","functor id":"CONTACTENGN_1"}]}],"functors":[{"functor id":"CONTACTENGN_1","definition":""},{"functor id":"LISTENGV_1","definition":""}]}]}
+{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_10_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"1","functor id":"LISTENGV_1","dependencies":[{"id":"2","functor":"CONTACTENGN","d_key":"1","morpheme id":"2","functor id":"CONTACTENGN_1"}]}],"functors":[{"functor id":"CONTACTENGN_1","definition":""},{"functor id":"LISTENGV_1","definition":""}]}]}
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
@@ -883,10 +915,10 @@ value:
 
 Such an entry like this:
 ```
-insert into FUNCTOR_TAGS values('LISTENGV', '1', 'main_verb', '1', 'type', 'action');
+insert into FUNCTOR_TAGS values('list_ENG_V', '1', 'main_verb', '1', 'type', 'action');
 ```
 
-will result in tagging 'LISTENGV'. Copy the entry to a file e.g. tag.sql and issue:
+will result in tagging 'list_ENG_V'. Copy the entry to a file e.g. tag.sql and issue:
 ```
 cat tag.sql|sqlite3 m1.db
 ```
@@ -949,9 +981,9 @@ _2_0->_10_1 _2_6___2_2
 ENG|_10_1|t_ENG_V_Stem|||
 
 ENG|_2_6___2_2|_2_6|_2_2||
-ENG|_2_6|_11_3|_2__2_6_2___2__2_6_3||
+ENG|_2_6|_10_3|_2__2_6_2___2__2_6_3||
 
-ENG|_11_3|t_ENG_N_Stem|||
+ENG|_10_3|t_ENG_N_Stem|||
 
 ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
 
@@ -996,7 +1028,7 @@ echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol
 Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
 ```
 insert into RULE_TO_RULE_MAP values( '_2_0', '_10_1', '_2_6___2_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( '_2_6', '_11_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6', '_10_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( '_2_6___2_2', '_2_6', '_2_2', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
@@ -1007,11 +1039,11 @@ cat r2rm2.sql|sqlite3 m1.db
 
 Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
 ```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=""
 ```
 OR
 ```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
 ```
 
 ```
@@ -1024,23 +1056,31 @@ Hint: check shift/reduce reduce/reduce conflicts!
 make shared_native_lib
 ```
 
-If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations are empty as earlier mentioned:
+If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations in the end are empty:
 ```
-		"functors": [{
-			"functor id": "CONTACTENGN_1",
-			"definition": ""
-		}, {
-			"functor id": "LISTENGV_1",
-			"definition": ""
-		}, {
-			"functor id": "WITHENGPREP_1",
-			"definition": ""
-		}]
+		"functors": []
 ```
 
 #### Triggering semantic action
 
 The language of the functor implementation depends on the chosen target language in the functor_defs db table. Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide for desktop usage let's consider contacts being files with .vcf extension. This also means that the target language will be shell script as the client delivered for desktop usage can only generate shell script code. Nevertheless, any other language can be used but then the client, generating the code must be written for that as well.   
+
+Let's prepare the functor definitions we'll implement in this example in the db. Create a file called functors.sql in build/hi_desktop with the following content:
+
+```
+insert into FUNCTOR_DEFS values('list_ENG_V_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('contact_ENG_N_1', 'sh', '1', NULL);
+insert into FUNCTOR_DEFS values('with_ENG_PREP_1', 'sh', '1', NULL);
+
+update FUNCTORS set functor_id='list_ENG_V_1' where functor='list_ENG_V' and d_key='1';
+update FUNCTORS set functor_id='contact_ENG_N_1' where functor='contact_ENG_N' and d_key='1';
+update FUNCTORS set functor_id='with_ENG_PREP_1' where functor='with_ENG_PREP' and d_key='1';
+```
+
+Then put it in the db:
+```
+cat functors.sql|sqlite3 m1.db
+```
 
 Create a directory in build/hi_desktop called e.g. functors where the functor implementations will reside:
 ```
