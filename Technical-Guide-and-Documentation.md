@@ -928,19 +928,16 @@ for LISTENGV in the semantics:
 ```
 		"semantics": [{
 			"id": "1",
-			"functor": "LISTENGV",
+			"functor": "list_ENG_V",
 			"d_key": "1",
 			"morpheme id": "1",
-			"tags": {
-				"type": "action"
-			},
-			"functor id": "LISTENGV_1",
+			"functor id": "",
 			"dependencies": [{
 				"id": "2",
-				"functor": "CONTACTENGN",
+				"functor": "contact_ENG_N",
 				"d_key": "1",
 				"morpheme id": "2",
-				"functor id": "CONTACTENGN_1"
+				"functor id": ""
 			}]
 		}]
 ```
