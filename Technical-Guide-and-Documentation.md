@@ -870,32 +870,32 @@ human_input:list contacts
 picking new token path
 lexer started
 interpreter started
-V->LISTENGV
-N->CONTACTENGN
+V->list_ENG_V
+N->contact_ENG_N
 t_ENG_N_Pl->
 _1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
 step:1 failover:0 successor:0
-inserting in dvm, dependent node functor CONTACTENGN for main node functor LISTENGV
+inserting in dvm, dependent node functor contact_ENG_N for main node functor list_ENG_V
 S->_1_0
 dependencies with longest match:
-functor LISTENGV d_key 1: 1 deps found out of the expected 1 deps to be found
-functor CONTACTENGN d_key 1: 0 deps found out of the expected 0 deps to be found
+functor list_ENG_V d_key 1: 1 deps found out of the expected 1 deps to be found
+functor contact_ENG_N d_key 1: 0 deps found out of the expected 0 deps to be found
 Minimum number of dependencies to match:1
-Matching nr of dependencies found for functor LISTENGV with d_key 1:1
+Matching nr of dependencies found for functor list_ENG_V with d_key 1:1
 Total number of dependencies:1
 TRUE
 picking new token path
 lexer started
 interpreter started
-V->LISTENGV
+V->list_ENG_V
 picking new token path
 lexer started
 interpreter started
 There are 1 analyses.
-transcripting:LISTENGV_1
-transcripting:CONTACTENGN_1
-{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_10_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"1","functor id":"LISTENGV_1","dependencies":[{"id":"2","functor":"CONTACTENGN","d_key":"1","morpheme id":"2","functor id":"CONTACTENGN_1"}]}],"functors":[{"functor id":"CONTACTENGN_1","definition":""},{"functor id":"LISTENGV_1","definition":""}]}]}
+transcripting:list_ENG_V_1
+transcripting:contact_ENG_N_1
+{"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_10_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}],"semantics":[{"id":"1","functor":"list_ENG_V","d_key":"1","morpheme id":"1","functor id":"","dependencies":[{"id":"2","functor":"contact_ENG_N","d_key":"1","morpheme id":"2","functor id":""}]}],"functors":[]}]}
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
