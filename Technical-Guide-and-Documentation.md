@@ -367,8 +367,8 @@ Combine_nodes() needs to be called always, when two nodes are combined i.e. when
 
 Prepare a minimal content for modelling in db:  
 
--collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.
--set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.
+-collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.  
+-set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.  
 
 There are some more entries in other db tables that are technically required but I would  not go into technical details now so just take them as they are.
 
@@ -616,8 +616,8 @@ human_input:list contacts
 picking new token path
 lexer started
 interpreter started
-V->LISTENGV
-N->CONTACTENGN
+V->list_ENG_V
+N->contact_ENG_N
 t_ENG_N_Pl->
 _1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
@@ -625,7 +625,7 @@ S->_1_0
 picking new token path
 lexer started
 interpreter started
-V->LISTENGV
+V->list_ENG_V
 picking new token path
 lexer started
 interpreter started
