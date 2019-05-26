@@ -1156,7 +1156,7 @@ make shared_native_lib
 
 If we execute the interpreter, type 'list contacts with peter' and check the output after the json analyses, we'll see that it starts with:
 ```
-printing parameters and their contents for WITHENGPREP_1_4
+printing parameters and their contents for with_ENG_PREP_1_4
 
 name
 
@@ -1168,7 +1168,7 @@ content
 
 name
 
-WITHENGPREP_1_4_morphology
+with_ENG_PREP_1_4_morphology
 
 content
 
@@ -1179,25 +1179,25 @@ If we check the semantics part in the json analyses:
 ```
 		"semantics": [{
 			"id": "1",
-			"functor": "LISTENGV",
+			"functor": "list_ENG_V",
 			"d_key": "1",
 			"morpheme id": "1",
 			"tags": {
 				"type": "action"
 			},
-			"functor id": "LISTENGV_1",
+			"functor id": "list_ENG_V_1",
 			"dependencies": [{
 				"id": "2",
-				"functor": "CONTACTENGN",
+				"functor": "contact_ENG_N",
 				"d_key": "1",
 				"morpheme id": "2",
-				"functor id": "CONTACTENGN_1",
+				"functor id": "contact_ENG_N_1",
 				"dependencies": [{
 					"id": "4",
-					"functor": "WITHENGPREP",
+					"functor": "with_ENG_PREP",
 					"d_key": "1",
 					"morpheme id": "3",
-					"functor id": "WITHENGPREP_1",
+					"functor id": "with_ENG_PREP_1",
 					"dependencies": [{
 						"id": "7",
 						"functor": "CON",
@@ -1209,7 +1209,7 @@ If we check the semantics part in the json analyses:
 		}]
 ```
 
-we'll find the WITHENGPREP functor as the last but one dependency before the end of the dependency chain, right before the constant dependency. That's because we've set up our dependency hierarchy as:
+we'll find the with_ENG_PREP functor as the last but one dependency before the end of the dependency chain, right before the constant dependency. That's because we've set up our dependency hierarchy as:
 
 `list(contact(with(constant)))`
 
