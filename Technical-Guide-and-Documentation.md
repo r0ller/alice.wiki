@@ -961,10 +961,10 @@ human_input:list contacts with peter
 picking new token path
 lexer started
 interpreter started
-V->LISTENGV
-N->CONTACTENGN
+V->list_ENG_V
+N->contact_ENG_N
 t_ENG_N_Pl->
-PREP->WITHENGPREP
+PREP->with_ENG_PREP
 _2__2_6_2___2__2_6_3->_1_4 _2__2_6_3
 _2_6->_11_3 _2__2_6_2___2__2_6_3
 CON->peter
