@@ -1270,9 +1270,9 @@ The functor implementation of 'with' does not need to be changed as there's no s
 
 During source generation the file names referring to functor implementations are overwritten by the actual code the files contain, so we have to put the file names back and regenerate the source:
 ```
-echo update functor_defs set definition=\'listengv_1.sh\' where functor_id=\'LISTENGV_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
-echo update functor_defs set definition=\'contactengn_1.sh\' where functor_id=\'CONTACTENGN_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
-echo update functor_defs set definition=\'withengprep_1.sh\' where functor_id=\'WITHENGPREP_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'listengv_1.sh\' where functor_id=\'list_ENG_V_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'contactengn_1.sh\' where functor_id=\'contact_ENG_N_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'withengprep_1.sh\' where functor_id=\'with_ENG_PREP_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
 ```
 
 ```
