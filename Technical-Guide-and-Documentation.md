@@ -924,13 +924,16 @@ cat tag.sql|sqlite3 m1.db
 ```
 
 If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags'
-for LISTENGV in the semantics:
+for list_ENG_V in the semantics:
 ```
 		"semantics": [{
 			"id": "1",
 			"functor": "list_ENG_V",
 			"d_key": "1",
 			"morpheme id": "1",
+			"tags": {
+				"type": "action"
+			},
 			"functor id": "",
 			"dependencies": [{
 				"id": "2",
