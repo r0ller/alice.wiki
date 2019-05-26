@@ -1131,9 +1131,9 @@ definition: if content is in quotes then it is regarded as code, if not then it 
 
 Instead of implementing the functors directly in the definition field of a functor record in db, I'd suggest implementing them in separate files. So let's update the db with our functor implementation file names:
 ```
-echo update functor_defs set definition=\'listengv_1.sh\' where functor_id=\'LISTENGV_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
-echo update functor_defs set definition=\'contactengn_1.sh\' where functor_id=\'CONTACTENGN_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
-echo update functor_defs set definition=\'withengprep_1.sh\' where functor_id=\'WITHENGPREP_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'listengv_1.sh\' where functor_id=\'list_ENG_V_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'contactengn_1.sh\' where functor_id=\'contact_ENG_N_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
+echo update functor_defs set definition=\'withengprep_1.sh\' where functor_id=\'with_ENG_PREP_1\' and tlid=\'sh\' and imp_counter=\'1\'\;|sqlite3 m1.db
 ```
 
 In order that the functor implementations get copied to the db, we need to regenerate the bison parser source as well since the same tool (gensrc) is used for copying the grammar action snippets and the functor implementations. Depending on our choice of using action snippets or not we need to trigger one of the following commands:
