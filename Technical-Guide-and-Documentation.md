@@ -622,13 +622,6 @@ t_ENG_N_Pl->
 _1_2->_10_3 _1_4
 _1_0->_10_1 _1_2
 S->_1_0
-picking new token path
-lexer started
-interpreter started
-V->list_ENG_V
-picking new token path
-lexer started
-interpreter started
 There are 1 analyses.
 {"analyses":[{"morphology":[{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_10_1","morpheme id":"1"},"right child":{"symbol":"_1_2","left child":{"symbol":"_10_3","morpheme id":"2"},"right child":{"symbol":"_1_4"}}}}]}]}
 ```
