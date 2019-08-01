@@ -878,13 +878,6 @@ Minimum number of dependencies to match:1
 Matching nr of dependencies found for functor list_ENG_V with d_key 1:1
 Total number of dependencies:1
 TRUE
-picking new token path
-lexer started
-interpreter started
-V->list_ENG_V
-picking new token path
-lexer started
-interpreter started
 There are 1 analyses.
 transcripting:list_ENG_V_1
 transcripting:contact_ENG_N_1
