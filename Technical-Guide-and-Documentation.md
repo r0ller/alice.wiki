@@ -14,7 +14,6 @@ NOTE: This page is under construction. Lots of explanation and examples are miss
 [Tagging](#Tagging)  
 [Triggering semantic action](#Triggering-semantic-action)  
 [Targeting Android](#Targeting-Android)  
-[Advanced Tips](#Advanced-Tips)  
 
 ### The concept
 
@@ -1359,29 +1358,3 @@ else Android.fetchContacts("");
 ```
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
-
-### Advanced Tips 
-
-Some notes on experimental use the framework...
-
-#### Handling Ellipsis
-
-Adding two entries to the symbol table like:
-
-```
-INSERT INTO SYMBOLS VALUES('%empty','ENG',NULL);
-INSERT INTO SYMBOLS VALUES('ENG_Empty','ENG',NULL);
-```
-makes it possible to handle missing terminals.
-
-In the grammar table it's possible to add a minimalistic or a fully mocked terminal:
-
-```
-INSERT INTO GRAMMAR VALUES('%empty','ENG',NULL);
-
-```
-
-
-
-
-
