@@ -1,6 +1,6 @@
 This page contains the technical documentation about how to set up/customize a model in the framework.
 
-NOTE: This page is under construction. Lots of explanation and examples are missing.
+NOTE: This page is under construction.
 
 [The concept](#The-concept)  
 [Finding a use case](#Finding-a-use-case)  
