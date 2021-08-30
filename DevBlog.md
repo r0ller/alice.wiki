@@ -1,6 +1,3 @@
-***
-### Project history
-
 #### 14.02.2020:
 During machine learning integration I managed to introduce a bug in the interpreter due to which it took only one morphological analysis of a constant into account. But in the commit yesterday it got fixed. Besides that I changed the db schema again a bit which should not interfere with any existing db as I only replaced the partial db indices used to enforce integrity via foreign keys which affects only newly created dbs. I decided to do so as I realized that partial indices do not really fulfill my expectations so I added some key only tables filled by triggers so that they don't need to be filled manually.
 
