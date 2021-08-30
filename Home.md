@@ -2,8 +2,6 @@
 
 [Platform and use case examples](#platform-and-use-case-examples)
 
-[Project history](#project-history)
-
 [Disclaimer](#disclaimer)
 
 [User Data Privacy](#user-data-privacy)
