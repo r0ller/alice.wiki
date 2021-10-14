@@ -1,3 +1,5 @@
+[For the impatient: how does text to code work? ](#for-the-impatient)
+
 [What is this project about?](#what-is-this-project-about)
 
 [Platform and use case examples](#platform-and-use-case-examples)
@@ -25,6 +27,10 @@
 [Technical Guide and Documentation](https://github.com/r0ller/alice/wiki/Technical-Guide-and-Documentation)
 
 ***
+### For the impatient
+
+How does text to code work? It won't be short but you can jump straight to the [tutorial](https://github.com/r0ller/alice/wiki/Technical-Guide-and-Documentation).
+
 ### What is this project about?
 
 In a nutshell, it is about natural language processing. Alice stands for 'A Language Interpreter as semantiC Experiment'. As it's stated in the [abstract of Yacc](http://dinosaur.compilertools.net/yacc/index.html): "Computer program input generally has some structure; in fact, every computer program that does input can be thought of as defining an input language which it accepts. An input language may be as complex as a programming language, or as simple as a sequence of numbers."
