@@ -98,6 +98,8 @@ when is peter's birthday ?
 
 As mentioned, the MN modelling will explain more advanced topics like handling not only imperative but indicative and interrogative sentences as well. You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
 
+## Machine Learning aided modelling
+
 ### Lexical analysis
 
 The first thing to create is a morphological analyser for the words used in our use case:
@@ -1372,3 +1374,5 @@ else Android.fetchContacts("");
 ```
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
+
+## Manual modelling
