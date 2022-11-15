@@ -33,18 +33,6 @@ constant(null);
 
 Or: list(contact(with(constant)))  
 
-### Finding a use case
-
-The first thing to do is to think over what do we need this model for. So let's identify a few sentences for an example use case:
-
-list contacts  
-list contacts with peter  
-call peter  
-call the first/second/third/fourth/.../last  
-call the first/second/third/fourth/.../last one  
-
-It's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
-
 ### Prepare a target
 
 Please, note that this guide is about desktop targets and does not provide any details (yet) what you need to install and how. However, if you issue:
@@ -83,6 +71,18 @@ shell script commands: usually in build/hi_desktop unless otherwise indicated
 except:  
 make: always needs to be executed in the project directory (where the Makefile resides)  
 hi: this is the interpreter executable, which is always built in the build/ subdirectory of the project directory (as all other executables actually) and needs to be executed within that directory  
+
+### Finding a use case
+
+The first thing to do is to think over what do we need this model for. So let's identify a few sentences for an example use case:
+
+list contacts  
+list contacts with peter  
+call peter  
+call the first/second/third/fourth/.../last  
+call the first/second/third/fourth/.../last one  
+
+It's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
 
 ### Lexical analysis
 
