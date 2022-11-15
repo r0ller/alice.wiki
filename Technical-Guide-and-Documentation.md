@@ -1376,3 +1376,262 @@ else Android.fetchContacts("");
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
 
 ## Manual modelling
+
+### Lexical analysis
+
+The first thing to create is a morphological analyser for the words used in our use case:
+
+list, contacts, call, today, when, is, peter's, birthday, today, is, one, first, second, third, ...  
+
+This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
+
+The phonological rules are as follows (english.foma):
+```
+### english.foma ###
+
+# Vowels
+define V [ a | e | i | o | u ];
+# Consonants
+define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];
+
+define PotentialWord [C|V]+;
+
+# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)
+define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;
+
+# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)
+define YReplacement y -> i e || _ "^" s ;
+
+define YthReplacement y -> i e || _ "^" t h ;
+
+# Cleanup: remove morpheme boundaries
+define Cleanup "^" -> 0;
+
+read lexc engnum.lexc 
+define	LexiconNum
+
+define	GrammarNum LexiconNum .o.
+		YthReplacement        .o.
+		Cleanup;
+
+read lexc engnoun.lexc 
+substitute defined PotentialWord for "[Guess]"
+define LexiconN
+
+define GrammarN LexiconN         .o.
+               EInsertion        .o.
+               YReplacement      .o.
+               Cleanup;
+
+read lexc english.lexc
+define Lexicon
+
+define Grammar Lexicon           .o.
+               Cleanup;
+
+read lexc engpunct.lexc
+define LexiconPunct
+
+define GrammarPunct LexiconPunct      .o. 
+                Cleanup;
+
+regex GrammarN | GrammarNum | Grammar | GrammarPunct;
+```
+
+Save this as english.foma in build/hi_desktop.
+
+### Morphology
+
+The best way to set up morphological rules is to split the words into different lexicons according to their grammatical category. Though, in case of such a small example some may be kept together in one lexicon if it's not confusing. Please, refer to the [foma documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems if you want to have morphosyntactic rules in the bison source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
+
+Let's see the lexicons included:
+
+The lexicon for numbers was created to have a common denominator when it comes to interpreting numbers. At least, I chose to do it in a way because you may either need to interpret numbers in different forms like roman, arabic and of course written. So I usually convert roman and arabic numbers in texts to their written english forms.
+
+Please, note that the implementation for numbers is a development version and covers only numbers from 0-99.
+
+Lexicon for numbers (engnum.lexc):
+```
+!!!engnum.lexc!!!
+
+Multichar_Symbols [stem] +Num +Npref+
++Npref1+ +Npref2+ +Npref3+ +Npref4+
++Npref5+ +Npref6+ +Npref7+ +Npref8+
++Npref9+ +Npref1nn+ +Npref1nnn+
++Npref1n+ +Npref2n+ +Npref3n+ +Npref4n+
++Npref5n+ +Npref6n+ +Npref7n+ +Npref8n+
++Npref9n+ +Nom +Ord
+
+LEXICON Root
+
+NumPref;
+
+LEXICON Num
+one	NumSuffix;
+two	NumSuffix;
+three	NumSuffix;
+four	NumSuffix;
+five	NumSuffix;
+six	NumSuffix;
+seven	NumSuffix;
+eight	NumSuffix;
+nine	NumSuffix;
+one[stem]+Num+Ord:first #;
+two[stem]+Num+Ord:second #;
+three[stem]+Num+Ord:third #;
+four[stem]+Num+Ord:fourth #;
+five[stem]+Num+Ord:fifth #;
+six[stem]+Num+Ord:sixth #;
+seven[stem]+Num+Ord:seventh #;
+eight[stem]+Num+Ord:eighth #;
+nine[stem]+Num+Ord:ninth #;
+
+LEXICON Num1
+ten 		Num1Suffix;
+one:eleven	Num1Suffix;
+two:twelve	Num1Suffix;
+three:thirteen	Num1Suffix;
+four:fourteen	Num1Suffix;
+five:fifteen	Num1Suffix;
+six:sixteen	Num1Suffix;
+seven:seventeen	Num1Suffix;
+eight:eighteen	Num1Suffix;
+nine:nineteen	Num1Suffix;
+Num1Suffix;
+
+LEXICON NumPref
+
+zero:zero Num1Suffix;
+Num;
++Npref1n+:0 Num1;
++Npref2n+:twenty- Num;
++Npref3n+:thirty- Num;
++Npref4n+:fourty Num;
++Npref5n+:fifty- Num;
++Npref6n+:sixty- Num;
++Npref7n+:seventy- Num;
++Npref8n+:eighty- Num;
++Npref9n+:ninety- Num;
++Npref2n+twenty:twenty Num1Suffix;
++Npref3n+thirty:thirty Num1Suffix;
++Npref4n+fourty:fourty Num1Suffix;
++Npref5n+fifty:fifty Num1Suffix;
++Npref6n+sixty:sixty Num1Suffix;
++Npref7n+seventy:seventy Num1Suffix;
++Npref8n+eighty:eighty Num1Suffix;
++Npref9n+ninety:ninety Num1Suffix;
+
+Lexicon NumSuffix
+[stem]+Num:0 Nom;
+
+Lexicon Num1Suffix
+two[stem]+Num+Ord:twelfth #;
+[stem]+Num:^th Ord;
+[stem]+Num:0 Nom;
+
+Lexicon Nom
++Nom:0 #;
+
+Lexicon Ord
++Ord:0 #;
+```
+
+Lexicon for nouns (engnoun.lexc):
+
+```
+!!!engnoun.lexc!!!
+
+Multichar_Symbols [stem] [Guess] +N +Sg +Pl +CON +3sg +GEN
+
+LEXICON Root
+
+Noun ;
+
+LEXICON Noun
+[Guess] Constant;
+contact Ninf;
+name Ninf;
+first Ninf;
+last Ninf;
+one Ninf;
+birthday Ninf;
+today Ninf;
+
+LEXICON Constant
+[stem]+CON:0	#;
+[stem]+CON+3sg+GEN:^'s	#;
+
+LEXICON Ninf
+[stem]+N+Sg:0   #;
+[stem]+N+Pl:^s  #;
+```
+
+Lexicon for the rest (english.lexc):
+
+```
+!!!english.lexc!!!
+
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +3sg +Aux +wh
+
+LEXICON Root
+
+Verb ;
+Preposition ;
+Determiner ;
+Pronoun ;
+
+LEXICON Verb
+
+call Vinf;
+list Vinf;
+be[stem]+V+3sg+Aux:is #;
+
+LEXICON Vinf
+
+[stem]+V:0 #;
+
+LEXICON Preposition
+
+with Pinf;
+
+LEXICON Pinf
+
+[stem]+PREP:0 #;
+
+LEXICON Determiner
+
+the[stem]+DET:the #;
+
+LEXICON Pronoun
+
+when Pron;
+
+LEXICON Pron
+
+[stem]+PRON+wh:0 #;
+```
+
+Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
+
+Now, let's create the morphological analyser:
+
+```
+make desktop_fst DESKTOPFOMAPATH=build/hi_desktop/english.foma DESKTOPLEXCFILES=build/hi_desktop DESKTOPFSTNAME=english.fst
+```
+
+Test your fst by checking if the correct analysis is returned for each word e.g.:
+
+```
+echo contacts|flookup build/hi_desktop/english.fst
+contacts        contact[stem]+N+Pl
+
+echo last|flookup build/hi_desktop/english.fst
+last    last[stem]+N+Sg
+
+echo call|flookup build/hi_desktop/english.fst
+call    call[stem]+V
+
+echo first|flookup build/hi_desktop/english.fst
+first   first[stem]+N+Sg
+first   one[stem]+Num+Ord
+```
