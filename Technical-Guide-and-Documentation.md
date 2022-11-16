@@ -342,42 +342,13 @@ first   one[stem]+Num+Ord
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
 
-1. Code your grammar manually.
+1. Code your grammar manually. See the [Manual Modelling section](#Manual-Modelling)
 2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling)
 3. Set up a text corpus and use machine learning to induce a grammar.
 
-I'll describe the 1st option shortly and continue with the 3rd option in this section. The 2nd option is explained in the Manual Modelling section.
+I'll describe the 3rd option in this section. Option 1 and 2 can be found in the Manual modelling section.
 
-#### Option 1.
-
-So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
-
-```
-ENG_N	:	ENG_N_Sg
-{
-
-		const node_info& ENG_N_Sg=sparser->get_node_info($1);
-		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
-		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
-};
-```
-
-Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix.
-
-```
-ENG_Vbar1	:	ENG_V ENG_NP
-{
-
-			const node_info& ENG_V=sparser->get_node_info($1);
-			const node_info& ENG_NP=sparser->get_node_info($2);
-			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
-			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
-};
-```
-
-Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
-
-#### Option 2-3.
+#### Option 3.
 
 Prepare a minimal content for modelling in db:  
 
@@ -1638,8 +1609,38 @@ first   one[stem]+Num+Ord
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
 
-1. Code your grammar manually. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling).
+1. Code your grammar manually.
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated.
 3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
 
-I'll describe the 2nd option in this section. Option 1 and 3 can be found in the Machine Learning aided modelling section.
+I'll describe the 1st option shortly and continue with the 2nd option in this section.
+
+#### Option 1.
+
+So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+
+```
+ENG_N	:	ENG_N_Sg
+{
+
+		const node_info& ENG_N_Sg=sparser->get_node_info($1);
+		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
+		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
+};
+```
+
+Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix.
+
+```
+ENG_Vbar1	:	ENG_V ENG_NP
+{
+
+			const node_info& ENG_V=sparser->get_node_info($1);
+			const node_info& ENG_NP=sparser->get_node_info($2);
+			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
+			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
+};
+```
+
+Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
+
