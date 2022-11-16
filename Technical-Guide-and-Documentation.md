@@ -1782,6 +1782,29 @@ There is 1 analysis.
 
 Hint: check the json form of the analyses at jsonlint.com
 
+The next thing is to set up a lexicon containing the stems of the words we want the interpreter to be able to process:
+
+```
+insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
+insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
+insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
+insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
+insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
+insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
+insert into LEXICON values('be', 'ENG', 'V', 'BIRTHDAYENGV');
+insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
+```
+
+The fields of the LEXICON are:
+word: the stem of a word
+lid: a language id referenced in the GCAT table together with the grammatical category
+gcat: a grammatical category referenced in the GCAT table together with the language id
+lexeme: the lexeme assigned to the stem and referenced in the FUNCTOR_DECL table
+
+The only field that needs some explanation is the lexeme I htink. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTOR_DECL table as well.
+
 Whenever it comes to manually developing a syntax, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
 
 insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
