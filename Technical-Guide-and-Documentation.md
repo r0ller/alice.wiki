@@ -1708,6 +1708,7 @@ insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
 insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
@@ -1781,3 +1782,121 @@ There is 1 analysis.
 
 Hint: check the json form of the analyses at jsonlint.com
 
+Whenever it comes to manually developing a syntax, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
+
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+
+the corresponding terminal symbol is:
+
+t_ENG_N_Stem
+
+which needs to be inserted in the SYMBOLS table. If you built the interpreter earlier to check the morphological analysis functionality, you can see that a tokensymbols.h file was generated (in directory build/hi_desktop) which contains exactly the terminal symbols the system generated. Let's add the terminal symbols to the m1content.sql file:
+
+```
+PRAGMA foreign_keys = ON;
+BEGIN;
+
+insert into SETTINGS values('main_symbol','main_verb');
+insert into SETTINGS values('main_verb','<V>');
+insert into SETTINGS values('imperative_mood_tag','imperative');
+insert into SETTINGS values('interrogative_mood_tag','interrogative');
+insert into SETTINGS values('indicative_mood_tag','indicative');
+
+insert into ROOT_TYPE values('H');
+insert into ROOT_TYPE values('N');
+
+insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
+
+insert into SYMBOLS values('CON', 'ENG', 'Constant');
+insert into SYMBOLS values('DET', 'ENG', 'Determiner');
+insert into SYMBOLS values('N', 'ENG', 'Noun');
+insert into SYMBOLS values('Stem', 'ENG', 'Stem');
+insert into SYMBOLS values('Pl', 'ENG', 'Plural');
+insert into SYMBOLS values('Sg', 'ENG', 'Singular');
+insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
+insert into SYMBOLS values('wh', 'ENG', 'question word');
+insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
+insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
+insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
+insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
+insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
+insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
+insert into SYMBOLS values('V', 'ENG', 'Verb');
+insert into SYMBOLS values('S','ENG', NULL);
+insert into SYMBOLS values('Num','ENG',NULL);
+insert into SYMBOLS values('Nom','ENG',NULL);
+insert into SYMBOLS values('Ord','ENG',NULL);
+insert into SYMBOLS values('Npref1n','ENG',NULL);
+insert into SYMBOLS values('Npref2n','ENG',NULL);
+insert into SYMBOLS values('Npref3n','ENG',NULL);
+insert into SYMBOLS values('Npref4n','ENG',NULL);
+insert into SYMBOLS values('Npref5n','ENG',NULL);
+insert into SYMBOLS values('Npref6n','ENG',NULL);
+insert into SYMBOLS values('Npref7n','ENG',NULL);
+insert into SYMBOLS values('Npref8n','ENG',NULL);
+insert into SYMBOLS values('Npref9n','ENG',NULL);
+
+insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref1n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref2n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref3n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref4n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref5n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
+
+insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
+insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
+
+COMMIT;
+```
