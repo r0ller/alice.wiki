@@ -1769,15 +1769,14 @@ make desktop_client
 Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
 
 ```
-./hi
-list contacts
 human_input:list contacts
-
 picking new token path
+nr of paths:4
+current_path_nr:0
 lexer started
 interpreter started
 There is 1 analysis.
-{"analyses":[{"morphology":[{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}]}
+{"morphology":[{"morpheme id":"3","word":"contacts","lexeme":"contacts","stem":"contacts","gcat":"CON","tags":["contacts[stem]","CON"]},{"morpheme id":"4","word":"contacts","lexeme":"contact","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","lexeme":"list","stem":"list","gcat":"CON","tags":["list[stem]","CON"]},{"morpheme id":"2","word":"list","lexeme":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
