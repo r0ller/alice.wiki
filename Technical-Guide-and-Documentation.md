@@ -1644,3 +1644,141 @@ ENG_Vbar1	:	ENG_V ENG_NP
 
 Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
 
+#### Option 2.
+
+Prepare a minimal content for modelling in db:  
+
+-collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.  
+-set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.  
+
+There are some more entries in other db tables that are technically required but I would  not go into technical details now so just take them as they are.
+
+```
+PRAGMA foreign_keys = ON;
+BEGIN;
+
+insert into SETTINGS values('main_symbol','main_verb');
+insert into SETTINGS values('main_verb','<V>');
+insert into SETTINGS values('imperative_mood_tag','imperative');
+insert into SETTINGS values('interrogative_mood_tag','interrogative');
+insert into SETTINGS values('indicative_mood_tag','indicative');
+
+insert into ROOT_TYPE values('H');
+insert into ROOT_TYPE values('N');
+
+insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
+
+insert into SYMBOLS values('CON', 'ENG', 'Constant');
+insert into SYMBOLS values('DET', 'ENG', 'Determiner');
+insert into SYMBOLS values('N', 'ENG', 'Noun');
+insert into SYMBOLS values('Stem', 'ENG', 'Stem');
+insert into SYMBOLS values('Pl', 'ENG', 'Plural');
+insert into SYMBOLS values('Sg', 'ENG', 'Singular');
+insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
+insert into SYMBOLS values('wh', 'ENG', 'question word');
+insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
+insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
+insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
+insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
+insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
+insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
+insert into SYMBOLS values('V', 'ENG', 'Verb');
+insert into SYMBOLS values('S','ENG', NULL);
+insert into SYMBOLS values('Num','ENG',NULL);
+insert into SYMBOLS values('Nom','ENG',NULL);
+insert into SYMBOLS values('Ord','ENG',NULL);
+insert into SYMBOLS values('Npref1n','ENG',NULL);
+insert into SYMBOLS values('Npref2n','ENG',NULL);
+insert into SYMBOLS values('Npref3n','ENG',NULL);
+insert into SYMBOLS values('Npref4n','ENG',NULL);
+insert into SYMBOLS values('Npref5n','ENG',NULL);
+insert into SYMBOLS values('Npref6n','ENG',NULL);
+insert into SYMBOLS values('Npref7n','ENG',NULL);
+insert into SYMBOLS values('Npref8n','ENG',NULL);
+insert into SYMBOLS values('Npref9n','ENG',NULL);
+
+insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
+insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
+
+COMMIT;
+```
+
+Save this as m1content.sql in build/hi_desktop.
+
+Create the database:
+
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+```
+
+At this point you can build a library that's capable of carrying out a morphological analysis of a text input.
+
+If you wish to do so:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
+make desktop_parser
+make shared_native_lib
+```
+
+Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
+
+```
+toa=HI_MORPHOLOGY;
+```
+
+and change hi.db to m1.db when the hi() function is called so that it looks like:
+
+```
+analyses=hi(text.c_str(),"ENG",toa,"sh","hi_desktop/m1.db");
+```
+
+Then build the desktop client:
+
+```
+make desktop_client
+```
+
+Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
+
+```
+./hi
+list contacts
+human_input:list contacts
+
+picking new token path
+lexer started
+interpreter started
+There is 1 analysis.
+{"analyses":[{"morphology":[{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}]}
+```
+
+Hint: check the json form of the analyses at jsonlint.com
+
