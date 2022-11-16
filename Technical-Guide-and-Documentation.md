@@ -1797,11 +1797,11 @@ insert into LEXICON values('be', 'ENG', 'V', 'BIRTHDAYENGV');
 insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
 ```
 
-The fields of the LEXICON are:
-word: the stem of a word
-lid: a language id referenced in the GCAT table together with the grammatical category
-gcat: a grammatical category referenced in the GCAT table together with the language id
-lexeme: the lexeme assigned to the stem and referenced in the FUNCTOR_DECL table
+The fields of the LEXICON are:  
+word: the stem of a word  
+lid: a language id referenced in the GCAT table together with the grammatical category  
+gcat: a grammatical category referenced in the GCAT table together with the language id  
+lexeme: the lexeme assigned to the stem and referenced in the FUNCTOR_DECL table  
 
 The only field that needs some explanation is the lexeme I htink. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTOR_DECL table as well.
 
