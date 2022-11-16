@@ -343,12 +343,10 @@ first   one[stem]+Num+Ord
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
 
 1. Code your grammar manually.
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated.
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling)
 3. Set up a text corpus and use machine learning to induce a grammar.
 
-I'll describe the 3. option in this guide which can also be used for option 2. concerning the bison source generation.
-
-However, if you are about to code your grammar manually, here you're:
+I'll describe the 1st option shortly and continue with the 3rd option in this section. The 2nd option is explained in the Manual Modelling section.
 
 #### Option 1.
 
@@ -1635,3 +1633,13 @@ echo first|flookup build/hi_desktop/english.fst
 first   first[stem]+N+Sg
 first   one[stem]+Num+Ord
 ```
+
+### Syntactic rules
+
+Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
+
+1. Code your grammar manually. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling).
+3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
+
+I'll describe the 2nd option in this section. Option 1 and 3 can be found in the Machine Learning aided modelling section.
