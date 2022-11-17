@@ -1821,7 +1821,7 @@ lid: a language id referenced in the GCAT table together with the grammatical ca
 gcat: a grammatical category referenced in the GCAT table together with the language id  
 lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
 
-The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well (for technical reasons, before the lexicon entries):
+The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it -in the end, by a real function. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well (for technical reasons, before the lexicon entries):
 
 ```
 insert into FUNCTORS values('CON', '1', NULL);
@@ -1837,11 +1837,30 @@ insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
 insert into FUNCTORS values('WHENENGPRON', '1', 'WHENENGPRON_1');
 ```
 The fields of the FUNCTORS table are:  
-functor: a value matching a lexeme in the LEXICON table  
+functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
 d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
 functor_id: the id of the functor definition assigned to the functor  
 
-Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case with the mandatory entry for the CON entry which is used basically for unknown words i.e. those that are not .
+Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case with the mandatory entry for the CON entry which is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
+
+The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function. The FUNCTOR_DEFS table fields are:  
+functor_id: a functor id referenced in the FUNCTORS table  
+tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
+imp_counter: technical field used during source generation (gensrc), set it to 1
+definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes
+
+```
+insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
+insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'js', '1', 'contactengn_1.js');
+insert into FUNCTOR_DEFS values('Num_1', 'js', '1', 'numeng_1.js');
+insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
+insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'js', '1', 'firstlastengn_1.js');
+insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'js', '1', 'withengprep_1.js');
+insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
+insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js');
+insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
+insert into FUNCTOR_DEFS values('WHENENGPRON_1', 'js', '1', 'whenengpron_1.js');
+```
 
 Whenever it comes to manually developing a syntax, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
 
