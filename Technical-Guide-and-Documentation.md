@@ -1830,29 +1830,25 @@ The only field that needs some explanation is the lexeme I think. It's not only 
 
 ```
 insert into FUNCTORS values('CON', '1', NULL);
-insert into FUNCTORS values('CALLENGV', '1', 'CALLENGV_1');
-insert into FUNCTORS values('LISTENGV', '1', 'LISTENGV_1');
-insert into FUNCTORS values('CONTACTENGN', '1', 'CONTACTENGN_1');
-insert into FUNCTORS values('Num', '1', 'Num_1');
-insert into FUNCTORS values('FIRSTLASTENGN', '1', 'FIRSTLASTENGN_1');
-insert into FUNCTORS values('WITHENGPREP', '1', 'WITHENGPREP_1');
-insert into FUNCTORS values('TODAYENGN', '1', 'TODAYENGN_1');
-insert into FUNCTORS values('BIRTHDAYENGN', '1', 'BIRTHDAYENGN_1');
-insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
-insert into FUNCTORS values('WHENENGPRON', '1', 'WHENENGPRON_1');
+insert into FUNCTORS values('CALLENGV', '1', NULL);
+insert into FUNCTORS values('LISTENGV', '1', NULL);
+insert into FUNCTORS values('CONTACTENGN', '1', NULL);
+insert into FUNCTORS values('Num', '1', NULL);
+insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
+insert into FUNCTORS values('WITHENGPREP', '1', NULL);
+insert into FUNCTORS values('TODAYENGN', '1', NULL);
+insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
+insert into FUNCTORS values('BEENGV', '1', NULL);
+insert into FUNCTORS values('WHENENGPRON', '1', NULL);
 ```
 The fields of the FUNCTORS table are:  
 functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
 d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
-functor_id: the id of the functor definition assigned to the functor  
+functor_id: the id of the functor definition assigned to the functor. There's also no restriction on how such an id shall look like.
 
-Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case with the mandatory entry for the CON entry which is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
+Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case here as during grammar development only the functor declarations are necessary but their definition is not. Besides, there's a mandatory entry for the CON functor which has no counterpart in the LEXICON and is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
 
-The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function. The FUNCTOR_DEFS table fields are:  
-functor_id: a functor id referenced in the FUNCTORS table  
-tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
-imp_counter: technical field used during source generation (gensrc), set it to 1  
-definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
+The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
 
 ```
 insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
@@ -1866,8 +1862,13 @@ insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js'
 insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
 insert into FUNCTOR_DEFS values('WHENENGPRON_1', 'js', '1', 'whenengpron_1.js');
 ```
+The FUNCTOR_DEFS table fields are:  
+functor_id: a functor id referenced in the FUNCTORS table  
+tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
+imp_counter: technical field used during source generation (gensrc), set it to 1  
+definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
 
-Whenever it comes to manually developing a syntax, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
+Whenever it comes to manually developing a grammar, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
 
 insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
 
