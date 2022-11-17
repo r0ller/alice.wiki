@@ -57,9 +57,9 @@ Instead of learning such program specific input languages I'm trying to build a 
 
 **Desktop**: In this use case, file handling commands are interpreted -currently tuned for filtered file and directory listing using logical expressions like:
 
-> _list symlinked or executable directories in directory abc that are not empty_
+> _list symlinked or executable directories in directory abc that are not empty !_
 
-Clone the project and build it on your desktop according to the [How to build](#how-to-build) section.
+Clone the project and build it on your desktop according to the [How to build](#how-to-build) section. Please, note that the desktop version now handles punctuation (notice the exclamation mark at the end of the example sentence).
 
 ***
 ### Disclaimer
@@ -267,14 +267,14 @@ It generates the word forms from the terminal symbols (tokens) in the sentence s
 * Supporting noun specific adjective interpretation (getting rid of classification problems posed by the semantic tree) >> done
 * Reengineering Yacc source to avoid recompiling if only dictionary changes but syntactic rules aren't changed >> done
 * Resolving conflicting adjectives*
-* Handling statements* 
+* Handling statements >> done
 
 
 ### Long term goals
 
-* Handling questions
+* Handling questions >> done
 * Introducing interaction (Did you mean ...?)
-* Context handling (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
+* Context handling* (e.g. Copy all non-executable files to directory abc. Copy _those_ files to def as well.)
 * Machine learning*
 * Support any language as source of translation (just by technically providing the possibility in DB) >> done
 * Partial/error tolerant sentence analysis, simply by omitting words that cannot be analysed or can be analysed but don't fit in the given syntactic model. If no sentence analysis can be carried out, even giving back just the morphological analysis of words may make sense as in a mobile phone use case users may just say one word commands. >> done
