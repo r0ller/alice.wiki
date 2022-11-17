@@ -1782,7 +1782,7 @@ There is 1 analysis.
 
 Hint: check the json form of the analyses at jsonlint.com
 
-The next thing is to set up a lexicon containing the stems of the words we want the interpreter to be able to process:
+The next thing is to set up a lexicon containing the stems of the words we want the interpreter to be able to process. Let's add these to m1content.sql:
 
 ```
 insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
@@ -1797,13 +1797,33 @@ insert into LEXICON values('be', 'ENG', 'V', 'BIRTHDAYENGV');
 insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
 ```
 
-The fields of the LEXICON are:  
+The fields of the LEXICON table are:  
 word: the stem of a word  
 lid: a language id referenced in the GCAT table together with the grammatical category  
 gcat: a grammatical category referenced in the GCAT table together with the language id  
-lexeme: the lexeme assigned to the stem and referenced in the FUNCTOR_DECL table  
+lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
 
-The only field that needs some explanation is the lexeme I htink. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTOR_DECL table as well.
+The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well:
+
+```
+insert into FUNCTORS values('CON', '1', NULL);
+insert into FUNCTORS values('CALLENGV', '1', 'CALLENGV_1');
+insert into FUNCTORS values('LISTENGV', '1', 'LISTENGV_1');
+insert into FUNCTORS values('CONTACTENGN', '1', 'CONTACTENGN_1');
+insert into FUNCTORS values('Num', '1', 'Num_1');
+insert into FUNCTORS values('FIRSTLASTENGN', '1', 'FIRSTLASTENGN_1');
+insert into FUNCTORS values('WITHENGPREP', '1', 'WITHENGPREP_1');
+insert into FUNCTORS values('TODAYENGN', '1', 'TODAYENGN_1');
+insert into FUNCTORS values('BIRTHDAYENGN', '1', 'BIRTHDAYENGN_1');
+insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
+insert into FUNCTORS values('WHENENGPRON', '1', 'WHENENGPRON_1');
+```
+The fields of the FUNCTORS table are:  
+functor: a value matching a lexeme in the LEXICON table  
+d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
+functor_id: the id of the functor definition assigned to the functor  
+
+Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case with the mandatory entry for the CON (concealed/constant words) entry.
 
 Whenever it comes to manually developing a syntax, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
 
