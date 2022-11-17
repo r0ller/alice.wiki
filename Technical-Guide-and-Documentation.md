@@ -1667,7 +1667,12 @@ gcat: a symbol for a grammatical category as defined in the SYMBOLS table
 feature: a symbol for a linguistic feature belonging to a grammatical category as defined in the SYMBOLS table  
 lid: a language id referenced in the LANGUAGES table  
 token: NULL or '0': don't generate token in bison source, non-NULL: generate token in bison source  
+precedence: NULL or a precedence matching a precedence value in the PRECEDENCES table
+precedence_level: NULL or greater than 0 - defines the order in which the operators of the assigned tokens are declared which determines whose precedence is lowest. See the doc linked at the precedence field and [some exmaples here](https://www.gnu.org/software/bison/manual/html_node/Precedence-Examples.html)  
 
+The PRECEDENCES table fields are:
+precedence: a precedence id of the following letters in apostrophes: 'L' (%left), 'R' (%right), 'P' (%precedence), 'N' (%nonassoc)  
+declaration: '%left', '%right', '%nonassoc' or '%precedence' as described in the [Bison manual](https://www.gnu.org/software/bison/manual/html_node/Using-Precedence.html)  
 
 There are some more entries in other db tables that are technically required and will be covered later. So just take them as they are for now.
 
