@@ -1895,12 +1895,12 @@ A good practice to start developing a grammar manually is:
 1. take the sentences from the use case
 2. group them according to their structure
 3. take one of those groups
-3.1. take the simplest sentence of the group
-3.2. develop the rules for that sentence
-3.3. test if the rules work out when implemented in the interpeter
-3.4. if ok, put aside that sentence and go to 3.5; if not, go to 3.2.
-3.5. if there are no more sentences in the group, go to 3.6, otherwise go to 3.
-3.6. if there are no more groups go to 4, otherwise go to 3.
+   - 3.1. take the simplest sentence of the group
+   - 3.2. develop the rules for that sentence
+   - 3.3. test if the rules work out when implemented in the interpeter
+   - 3.4. if ok, put aside that sentence and go to 3.5; if not, go to 3.2.
+   - 3.5. if there are no more sentences in the group, go to 4, otherwise go to 3.
+4. if there's any group left go to 3
 
 That way you go through the sentences of the use case one by one building the rules bottom up. The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser:
 
