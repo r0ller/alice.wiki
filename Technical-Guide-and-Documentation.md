@@ -1846,27 +1846,7 @@ functor: a value matching a lexeme in the LEXICON table. There's no constraint o
 d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
 functor_id: the id of the functor definition assigned to the functor. There's also no restriction on how such an id shall look like.
 
-Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case here as during grammar development only the functor declarations are necessary but their definition is not. Besides, there's a mandatory entry for the CON functor which has no counterpart in the LEXICON and is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
-
-The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
-
-```
-insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
-insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'js', '1', 'contactengn_1.js');
-insert into FUNCTOR_DEFS values('Num_1', 'js', '1', 'numeng_1.js');
-insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
-insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'js', '1', 'firstlastengn_1.js');
-insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'js', '1', 'withengprep_1.js');
-insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
-insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js');
-insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
-insert into FUNCTOR_DEFS values('WHENENGPRON_1', 'js', '1', 'whenengpron_1.js');
-```
-The FUNCTOR_DEFS table fields are:  
-functor_id: a functor id referenced in the FUNCTORS table  
-tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
-imp_counter: technical field used during source generation (gensrc), set it to 1  
-definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
+Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case here as during grammar development only the functor declarations are necessary but their definitions are not. Besides, there's a mandatory entry for the CON functor which has no counterpart in the LEXICON and is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
 
 Whenever it comes to manually developing a grammar, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
 
@@ -1986,3 +1966,24 @@ insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
 
 COMMIT;
 ```
+
+The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
+
+```
+insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
+insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'js', '1', 'contactengn_1.js');
+insert into FUNCTOR_DEFS values('Num_1', 'js', '1', 'numeng_1.js');
+insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
+insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'js', '1', 'firstlastengn_1.js');
+insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'js', '1', 'withengprep_1.js');
+insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
+insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js');
+insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
+insert into FUNCTOR_DEFS values('WHENENGPRON_1', 'js', '1', 'whenengpron_1.js');
+```
+The FUNCTOR_DEFS table fields are:  
+functor_id: a functor id referenced in the FUNCTORS table  
+tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
+imp_counter: technical field used during source generation (gensrc), set it to 1  
+definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
+
