@@ -1782,7 +1782,7 @@ There is 1 analysis.
 
 Hint: check the json form of the analyses at jsonlint.com
 
-The next thing is to set up a lexicon containing the stems of the words we want the interpreter to be able to process. Let's add these to m1content.sql:
+The next thing is to set up a lexicon containing the stems of the words that the morphological analyser can already process and we want the interpreter to be able to process. Let's add these to m1content.sql:
 
 ```
 insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
@@ -1803,7 +1803,7 @@ lid: a language id referenced in the GCAT table together with the grammatical ca
 gcat: a grammatical category referenced in the GCAT table together with the language id  
 lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
 
-The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well:
+The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well (for technical reasons, before the lexicon entries):
 
 ```
 insert into FUNCTORS values('CON', '1', NULL);
@@ -1823,7 +1823,7 @@ functor: a value matching a lexeme in the LEXICON table
 d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
 functor_id: the id of the functor definition assigned to the functor  
 
-Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case with the mandatory entry for the CON (concealed/constant words) entry.
+Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case with the mandatory entry for the CON entry which is used basically for unknown words i.e. those that are not .
 
 Whenever it comes to manually developing a syntax, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
 
