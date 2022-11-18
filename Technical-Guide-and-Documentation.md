@@ -1935,6 +1935,17 @@ peter   peter[stem]+CON
 !    ![stem]+Punct+ExclamationMark
 ```
 
+As the morphological analyser is set up in a way to also give an analysis for any potential word it always returns an analysis with the CON (concealed/constant) symbol. In the end, (syntactic and semantic) analyses are ranked by the interpreter so the more CONs appear in an analysis the weaker position it gets in the ranked list. Therefore, such morphological analyses can be ignored now unless we expect a constant in the sentence like in case of:
+
+'call peter !'
+
+since we know that we don't list any names in the morphological model so they'll be analysed as CONs. That also means that we expect 'call' to be followed by a CON and 'list' by a noun ('contacts'). Which means that they are two separate cases so belong to two different groups:
+
+```
+[V]+[CON]
+[V]+[N+Pl]
+```
+
 
 
 ...
