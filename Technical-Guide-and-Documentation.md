@@ -1893,9 +1893,9 @@ insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
 A good practice to start developing a grammar manually is:
 
 1. take the sentences from the use case
-2. group them according to their structure
-3. take one of those groups
-   - 3.1. take the simplest sentence of the group
+2. group them according to their morphological structure AND length
+3. take one of those groups containing the shortest sentences
+   - 3.1. take a sentence from that group
    - 3.2. develop the rules for that sentence
    - 3.3. test if the rules work out when implemented in the interpeter
    - 3.4. if ok, put aside that sentence and go to 3.5; if not, go to 3.2.
@@ -1946,8 +1946,14 @@ since we know that we don't list any names in the morphological model so they'll
 [V]+[N+Pl]
 ```
 
+Let's go left to right just like the parser will do. We already know that the symbol for the stem of a verb is 't_ENG_V_Stem'. That's what the bison parser will return when found (what is actually a symbol for a token). It is important to always create a node even for the tokens as the interpreter's methods expect nodes and not tokens (see Syntactic rules - Option 1. in Manual Modelling). The difference between tokens and nodes is that tokens represent terminal symbols while nodes represent non-terminal symbols. Creating nodes for tokens is actually technically required as mentioned previously. So, let's find a symbol for a node representing 't_ENG_V_Stem'. I usually just omit the 't_' prefix in such cases so I'd call it 'ENG_V_Stem'. The next symbol the parser will find is 't_ENG_CON_Stem' which I'd convert to 'ENG_CON'. There's nothing more in the sentence to analyse so let's see what kind of rules we can set up (using bison notation):
 
+```
+ENG_V_Stem: t_ENG_V_Stem
+ENG_CON: t_ENG_CON_Stem
+```
 
+Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree.
 ...
 
 The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
