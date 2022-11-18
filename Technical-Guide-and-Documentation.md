@@ -1902,7 +1902,38 @@ A good practice to start developing a grammar manually is:
    - 3.5. if there are no more sentences in the group, go to 4, otherwise go to 3.
 4. if there's any group left go to 3
 
-That way you go through the sentences of the use case one by one building the rules bottom up. The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser:
+That way you go through the sentences of the use case one by one building the rules bottom up. Taking our little use case as an example, there're not many possibilities:
+
+```
+list contacts !
+list contacts with peter !
+call peter !
+call the first/second/third/fourth/.../last !
+call the first/second/third/fourth/.../last one !
+today is peter's birthday .
+when is peter's birthday ?
+```
+
+The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser. Let's take the first sentence:
+
+'list contacts !'
+
+find some more and make a group of them. As you can see, there's only one with a similar structure and length:
+
+'call peter !'
+
+Here is what we get from the morphological analyser for the words of those sentences:
+
+```
+list    list[stem]+CON
+list    list[stem]+V
+contacts    contact[stem]+N+Pl
+contacts    contacts[stem]+CON
+call    call[stem]+CON
+call    call[stem]+V
+peter   peter[stem]+CON
+!    ![stem]+Punct+ExclamationMark
+```
 
 
 
