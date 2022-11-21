@@ -15,7 +15,7 @@ NOTE: This page is under construction.
   - [Lexical analysis](#Lexical-analysis-1)  
   - [Morphology](#Morphology-1)  
   - [Syntactic rules](#Syntactic-rules-1)  
-  - [Generating syntactic rules via machine learning](#Option-3)  
+  - [Generating a parse tree via machine learning](#Option-3)  
   - [Semantic rules](#Semantic-rules)  
   - [Tagging](#Tagging)  
   - [Triggering semantic action](#Triggering-semantic-action)  
