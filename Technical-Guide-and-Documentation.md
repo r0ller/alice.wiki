@@ -1939,21 +1939,45 @@ As the morphological analyser is set up in a way to also give an analysis for an
 
 'call peter !'
 
-since we know that we don't list any names in the morphological model so they'll be analysed as CONs. That also means that we expect 'call' to be followed by a CON and 'list' by a noun ('contacts'). Which means that they are two separate cases so belong to two different groups:
+since we know that we don't list any names in the morphological model so they'll be analysed as CONs. That also means that we expect 'call' to be followed by a CON and 'list' by a noun ('contacts'). Which means that the two sentences are two separate cases so belong to two different groups:
 
 ```
-[V]+[CON]
-[V]+[N+Pl]
+'call peter !': [V]+[CON]+[Punct+ExclamationMark]
+'list contacts !': [V]+[N+Pl]+[Punct+ExclamationMark]
 ```
 
-Let's go left to right just like the parser will do. We already know that the symbol for the stem of a verb is 't_ENG_V_Stem'. That's what the bison parser will return when found (what is actually a symbol for a token). It is important to always create a node even for the tokens as the interpreter's methods expect nodes and not tokens (see Syntactic rules - Option 1. in Manual Modelling). The difference between tokens and nodes is that tokens represent terminal symbols while nodes represent non-terminal symbols. Creating nodes for tokens is actually technically required as mentioned previously. So, let's find a symbol for a node representing 't_ENG_V_Stem'. I usually just omit the 't_' prefix in such cases so I'd call it 'ENG_V_Stem'. The next symbol the parser will find is 't_ENG_CON_Stem' which I'd convert to 'ENG_CON'. There's nothing more in the sentence to analyse so let's see what kind of rules we can set up (using bison notation):
+Let's stick to the first example and go left to right just like the parser will do. We already know that the symbol for the stem of a verb is 't_ENG_V_Stem'. That's what the bison parser will return when found (what is actually a symbol for a token). It is important to always create a node even for the tokens as the interpreter's methods expect nodes and not tokens (see Syntactic rules - Option 1. in Manual Modelling). The difference between tokens and nodes is that tokens represent terminal symbols while nodes represent non-terminal symbols. Creating nodes for tokens is actually technically required as mentioned previously. So, let's find a symbol for a node representing 't_ENG_V_Stem'. I usually just omit the 't_' prefix in such cases so I'd call it 'ENG_V_Stem'. The next symbol the parser will find is 't_ENG_CON_Stem' which I'd convert to 'ENG_CON'. There's nothing more in the sentence to analyse so let's see what kind of rules we can set up (using bison notation):
 
 ```
 ENG_V_Stem: t_ENG_V_Stem
 ENG_CON: t_ENG_CON_Stem
+ENG_Punct_Stem: t_ENG_Punct_Stem
+ENG_Punct_ExclamationMark: t_ENG_Punct_ExclamationMark
 ```
 
-Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree.
+Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree. The topic of developing a parse tree for a grammar is too broad to discuss it here as there are [many ways and theories](https://en.wikipedia.org/wiki/Branching_(linguistics)#Tree_structures) about it. I'll only demonstrate here what is supported by the system using a simple example ('call peter !') that can be easily understood. First of all, the system supports only binary branching which should not pose any problem since n-ary branching can be modelled with binary branching as well.
+
+Let's continue with our simple example. We already have the bottom level rules that map tokens to nodes. The next thing we need to take care of is combining the nodes in a way that they build a parse tree for the sentence. As it may be necessary to handle different kinds of verbs let's first create a new node for the existing verb symbol we have and at the same time transform the constant node into a noun as there's hardly any other way to handle them:
+
+```
+ENG_V: ENG_V_Stem
+ENG_1CON: ENG_CON
+ENG_N_Sg: ENG_1CON
+ENG_N: ENG_N_Sg
+```
+
+The way a constant is transformed to a noun here leaves some possibilities open to cover, like collecting more than one constants by one symbol or handling plural nouns. Let's continue:
+
+```
+ENG_NP: ENG_N
+ENG_Vbar1: ENG_V ENG_NP
+ENG_VP_Imp: ENG_Vbar1
+ENG_Punct_Imp: ENG_Punct_Stem ENG_Punct_ExclamationMark
+S: ENG_VP_Imp ENG_Punct_Imp
+```
+
+These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase).
+
 ...
 
 The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
