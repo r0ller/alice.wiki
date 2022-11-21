@@ -2,18 +2,24 @@ This page contains the technical documentation about how to set up/customize a m
 
 NOTE: This page is under construction.
 
-[The concept](#The-concept)  
-[Prepare a target](#Prepare-a-target)  
-[Finding a use case](#Finding-a-use-case)  
-[Lexical analysis](#Lexical-analysis)  
-[Morphology](#Morphology)  
-[Syntactic rules](#Syntactic-rules)  
-[Coding syntactic rules manually](#Option-1)  
-[Generating syntactic rules and machine learning](#Option-2-3)  
-[Semantic rules](#Semantic-rules)  
-[Tagging](#Tagging)  
-[Triggering semantic action](#Triggering-semantic-action)  
-[Targeting Android](#Targeting-Android)  
+- [The concept](#The-concept)  
+- [Prepare a target](#Prepare-a-target)  
+- [Finding a use case](#Finding-a-use-case)  
+- [Manual Modelling](#Manual-Modelling)  
+  - [Lexical analysis](#Lexical-analysis)  
+  - [Morphology](#Morphology)  
+  - [Syntactic rules](#Syntactic-rules)  
+  - [Developing and coding a parse tree manually](#Option-1)  
+  - [Developing and generating code for a parse tree](#Option-2)  
+- [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
+  - [Lexical analysis](#Lexical-analysis-1)  
+  - [Morphology](#Morphology-1)  
+  - [Syntactic rules](#Syntactic-rules-1)  
+  - [Generating syntactic rules via machine learning](#Option-3)  
+  - [Semantic rules](#Semantic-rules)  
+  - [Tagging](#Tagging)  
+  - [Triggering semantic action](#Triggering-semantic-action)  
+  - [Targeting Android](#Targeting-Android)  
 
 ### The concept
 
@@ -97,6 +103,911 @@ when is peter's birthday ?
 ```
 
 As mentioned, the MN modelling will explain more advanced topics like handling not only imperative but indicative and interrogative sentences as well. You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
+
+## Manual modelling
+
+### Lexical analysis
+
+The first thing to create is a morphological analyser for the words used in our use case:
+
+list, contacts, call, today, when, is, peter's, birthday, today, is, one, first, second, third, ...  
+
+This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
+
+The phonological rules are as follows (english.foma):
+```
+### english.foma ###
+
+# Vowels
+define V [ a | e | i | o | u ];
+# Consonants
+define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];
+
+define PotentialWord [C|V]+;
+
+# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)
+define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;
+
+# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)
+define YReplacement y -> i e || _ "^" s ;
+
+define YthReplacement y -> i e || _ "^" t h ;
+
+# Cleanup: remove morpheme boundaries
+define Cleanup "^" -> 0;
+
+read lexc engnum.lexc 
+define	LexiconNum
+
+define	GrammarNum LexiconNum .o.
+		YthReplacement        .o.
+		Cleanup;
+
+read lexc engnoun.lexc 
+substitute defined PotentialWord for "[Guess]"
+define LexiconN
+
+define GrammarN LexiconN         .o.
+               EInsertion        .o.
+               YReplacement      .o.
+               Cleanup;
+
+read lexc english.lexc
+define Lexicon
+
+define Grammar Lexicon           .o.
+               Cleanup;
+
+read lexc engpunct.lexc
+define LexiconPunct
+
+define GrammarPunct LexiconPunct      .o. 
+                Cleanup;
+
+regex GrammarN | GrammarNum | Grammar | GrammarPunct;
+```
+
+Save this as english.foma in build/hi_desktop.
+
+### Morphology
+
+The best way to set up morphological rules is to split the words into different lexicons according to their grammatical category. Though, in case of such a small example some may be kept together in one lexicon if it's not confusing. Please, refer to the [foma documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems if you want to have morphosyntactic rules in the bison source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
+
+Let's see the lexicons included:
+
+The lexicon for numbers was created to have a common denominator when it comes to interpreting numbers. At least, I chose to do it in a way because you may either need to interpret numbers in different forms like roman, arabic and of course written. So I usually convert roman and arabic numbers in texts to their written english forms.
+
+Please, note that the implementation for numbers is a development version and covers only numbers from 0-99.
+
+Lexicon for numbers (engnum.lexc):
+```
+!!!engnum.lexc!!!
+
+Multichar_Symbols [stem] +Num +Npref+
++Npref1+ +Npref2+ +Npref3+ +Npref4+
++Npref5+ +Npref6+ +Npref7+ +Npref8+
++Npref9+ +Npref1nn+ +Npref1nnn+
++Npref1n+ +Npref2n+ +Npref3n+ +Npref4n+
++Npref5n+ +Npref6n+ +Npref7n+ +Npref8n+
++Npref9n+ +Nom +Ord
+
+LEXICON Root
+
+NumPref;
+
+LEXICON Num
+one	NumSuffix;
+two	NumSuffix;
+three	NumSuffix;
+four	NumSuffix;
+five	NumSuffix;
+six	NumSuffix;
+seven	NumSuffix;
+eight	NumSuffix;
+nine	NumSuffix;
+one[stem]+Num+Ord:first #;
+two[stem]+Num+Ord:second #;
+three[stem]+Num+Ord:third #;
+four[stem]+Num+Ord:fourth #;
+five[stem]+Num+Ord:fifth #;
+six[stem]+Num+Ord:sixth #;
+seven[stem]+Num+Ord:seventh #;
+eight[stem]+Num+Ord:eighth #;
+nine[stem]+Num+Ord:ninth #;
+
+LEXICON Num1
+ten 		Num1Suffix;
+one:eleven	Num1Suffix;
+two:twelve	Num1Suffix;
+three:thirteen	Num1Suffix;
+four:fourteen	Num1Suffix;
+five:fifteen	Num1Suffix;
+six:sixteen	Num1Suffix;
+seven:seventeen	Num1Suffix;
+eight:eighteen	Num1Suffix;
+nine:nineteen	Num1Suffix;
+Num1Suffix;
+
+LEXICON NumPref
+
+zero:zero Num1Suffix;
+Num;
++Npref1n+:0 Num1;
++Npref2n+:twenty- Num;
++Npref3n+:thirty- Num;
++Npref4n+:fourty Num;
++Npref5n+:fifty- Num;
++Npref6n+:sixty- Num;
++Npref7n+:seventy- Num;
++Npref8n+:eighty- Num;
++Npref9n+:ninety- Num;
++Npref2n+twenty:twenty Num1Suffix;
++Npref3n+thirty:thirty Num1Suffix;
++Npref4n+fourty:fourty Num1Suffix;
++Npref5n+fifty:fifty Num1Suffix;
++Npref6n+sixty:sixty Num1Suffix;
++Npref7n+seventy:seventy Num1Suffix;
++Npref8n+eighty:eighty Num1Suffix;
++Npref9n+ninety:ninety Num1Suffix;
+
+Lexicon NumSuffix
+[stem]+Num:0 Nom;
+
+Lexicon Num1Suffix
+two[stem]+Num+Ord:twelfth #;
+[stem]+Num:^th Ord;
+[stem]+Num:0 Nom;
+
+Lexicon Nom
++Nom:0 #;
+
+Lexicon Ord
++Ord:0 #;
+```
+
+Lexicon for nouns (engnoun.lexc):
+
+```
+!!!engnoun.lexc!!!
+
+Multichar_Symbols [stem] [Guess] +N +Sg +Pl +CON +3sg +GEN
+
+LEXICON Root
+
+Noun ;
+
+LEXICON Noun
+[Guess] Constant;
+contact Ninf;
+name Ninf;
+first Ninf;
+last Ninf;
+one Ninf;
+birthday Ninf;
+today Ninf;
+
+LEXICON Constant
+[stem]+CON:0	#;
+[stem]+CON+3sg+GEN:^'s	#;
+
+LEXICON Ninf
+[stem]+N+Sg:0   #;
+[stem]+N+Pl:^s  #;
+```
+
+Lexicon for the rest (english.lexc):
+
+```
+!!!english.lexc!!!
+
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +3sg +Aux +wh
+
+LEXICON Root
+
+Verb ;
+Preposition ;
+Determiner ;
+Pronoun ;
+
+LEXICON Verb
+
+call Vinf;
+list Vinf;
+be[stem]+V+3sg+Aux:is #;
+
+LEXICON Vinf
+
+[stem]+V:0 #;
+
+LEXICON Preposition
+
+with Pinf;
+
+LEXICON Pinf
+
+[stem]+PREP:0 #;
+
+LEXICON Determiner
+
+the[stem]+DET:the #;
+
+LEXICON Pronoun
+
+when Pron;
+
+LEXICON Pron
+
+[stem]+PRON+wh:0 #;
+```
+
+Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
+
+Now, let's create the morphological analyser:
+
+```
+make desktop_fst DESKTOPFOMAPATH=build/hi_desktop/english.foma DESKTOPLEXCFILES=build/hi_desktop DESKTOPFSTNAME=english.fst
+```
+
+Test your fst by checking if the correct analysis is returned for each word e.g.:
+
+```
+echo contacts|flookup build/hi_desktop/english.fst
+contacts        contact[stem]+N+Pl
+
+echo last|flookup build/hi_desktop/english.fst
+last    last[stem]+N+Sg
+
+echo call|flookup build/hi_desktop/english.fst
+call    call[stem]+V
+
+echo first|flookup build/hi_desktop/english.fst
+first   first[stem]+N+Sg
+first   one[stem]+Num+Ord
+```
+
+### Syntactic rules
+
+Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
+
+1. Code your grammar manually.
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated.
+3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
+
+I'll describe the 1st option shortly and continue with the 2nd option in this section.
+
+#### Option 1.
+
+So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+
+```
+ENG_N	:	ENG_N_Sg
+{
+
+		const node_info& ENG_N_Sg=sparser->get_node_info($1);
+		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
+		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
+};
+```
+
+Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix.
+
+```
+ENG_Vbar1	:	ENG_V ENG_NP
+{
+
+			const node_info& ENG_V=sparser->get_node_info($1);
+			const node_info& ENG_NP=sparser->get_node_info($2);
+			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
+			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
+};
+```
+
+Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
+
+#### Option 2.
+
+Prepare a minimal content for modelling in db:  
+
+-collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.  
+-set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.  
+
+The SYMBOLS table is for all kinds of symbols: terminals (including gcat features) and non-terminals. The SYMBOLS table fields are:  
+symbol: symbol id  
+lid: a language id referenced in the LANGUAGES table  
+description: the description of the symbol  
+
+The LANGUAGES table fields:  
+lid: language id  
+language: descriptive name of the language  
+head_position: an integer (0:undefined,1:head first,2:head last) indicating if the language is head first or head last. Partially implemented, set it to 1.  
+fst: name of the finite state transducer file generated by foma  
+
+The GCAT table is a table for terminal symbols, i.e. to which bison tokens can be assigned. The GCAT table fields are:  
+gcat: a symbol for a grammatical category as defined in the SYMBOLS table  
+feature: a symbol for a linguistic feature belonging to a grammatical category as defined in the SYMBOLS table  
+lid: a language id referenced in the LANGUAGES table  
+token: NULL or '0': don't generate token in bison source, non-NULL: generate token in bison source  
+precedence: NULL or a precedence matching a precedence value in the PRECEDENCES table
+precedence_level: NULL or greater than 0 - defines the order in which the operators of the assigned tokens are declared which determines whose precedence is lowest. See the doc linked at the PRECEDENCES table and [some exmaples here](https://www.gnu.org/software/bison/manual/html_node/Precedence-Examples.html)  
+
+The PRECEDENCES table fields are:  
+precedence: a precedence id of the following letters in apostrophes: 'L' (%left), 'R' (%right), 'P' (%precedence), 'N' (%nonassoc)  
+declaration: '%left', '%right', '%nonassoc' or '%precedence' as described in the [Bison manual](https://www.gnu.org/software/bison/manual/html_node/Using-Precedence.html)  
+
+There are some more entries in other db tables that are technically required and will be covered later. So just take them as they are for now.
+
+```
+PRAGMA foreign_keys = ON;
+BEGIN;
+
+insert into SETTINGS values('main_symbol','main_verb');
+insert into SETTINGS values('main_verb','<V>');
+insert into SETTINGS values('imperative_mood_tag','imperative');
+insert into SETTINGS values('interrogative_mood_tag','interrogative');
+insert into SETTINGS values('indicative_mood_tag','indicative');
+
+insert into ROOT_TYPE values('H');
+insert into ROOT_TYPE values('N');
+
+insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
+
+insert into SYMBOLS values('CON', 'ENG', 'Constant');
+insert into SYMBOLS values('DET', 'ENG', 'Determiner');
+insert into SYMBOLS values('N', 'ENG', 'Noun');
+insert into SYMBOLS values('Stem', 'ENG', 'Stem');
+insert into SYMBOLS values('Pl', 'ENG', 'Plural');
+insert into SYMBOLS values('Sg', 'ENG', 'Singular');
+insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
+insert into SYMBOLS values('wh', 'ENG', 'question word');
+insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
+insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
+insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
+insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
+insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
+insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
+insert into SYMBOLS values('V', 'ENG', 'Verb');
+insert into SYMBOLS values('S','ENG', NULL);
+insert into SYMBOLS values('Num','ENG',NULL);
+insert into SYMBOLS values('Nom','ENG',NULL);
+insert into SYMBOLS values('Ord','ENG',NULL);
+insert into SYMBOLS values('Npref1n','ENG',NULL);
+insert into SYMBOLS values('Npref2n','ENG',NULL);
+insert into SYMBOLS values('Npref3n','ENG',NULL);
+insert into SYMBOLS values('Npref4n','ENG',NULL);
+insert into SYMBOLS values('Npref5n','ENG',NULL);
+insert into SYMBOLS values('Npref6n','ENG',NULL);
+insert into SYMBOLS values('Npref7n','ENG',NULL);
+insert into SYMBOLS values('Npref8n','ENG',NULL);
+insert into SYMBOLS values('Npref9n','ENG',NULL);
+
+insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
+insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
+
+COMMIT;
+```
+
+Save this as m1content.sql in build/hi_desktop.
+
+Create the database:
+
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+```
+
+At this point you can build a library that's capable of carrying out a morphological analysis of a text input.
+
+If you wish to do so:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
+make desktop_parser
+make shared_native_lib
+```
+
+Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
+
+```
+toa=HI_MORPHOLOGY;
+```
+
+and change hi.db to m1.db when the hi() function is called so that it looks like:
+
+```
+analyses=hi(text.c_str(),"ENG",toa,"sh","hi_desktop/m1.db");
+```
+
+Then build the desktop client:
+
+```
+make desktop_client
+```
+
+Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
+
+```
+human_input:list contacts
+picking new token path
+nr of paths:4
+current_path_nr:0
+lexer started
+interpreter started
+There is 1 analysis.
+{"morphology":[{"morpheme id":"3","word":"contacts","lexeme":"contacts","stem":"contacts","gcat":"CON","tags":["contacts[stem]","CON"]},{"morpheme id":"4","word":"contacts","lexeme":"contact","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","lexeme":"list","stem":"list","gcat":"CON","tags":["list[stem]","CON"]},{"morpheme id":"2","word":"list","lexeme":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}
+```
+
+Hint: check the json form of the analyses at jsonlint.com
+
+The next thing is to set up a lexicon containing the stems of the words that the morphological analyser can already process and we want the interpreter to be able to process. Let's add these to m1content.sql:
+
+```
+insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
+insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
+insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
+insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
+insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
+insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
+insert into LEXICON values('be', 'ENG', 'V', 'BIRTHDAYENGV');
+insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
+```
+
+The fields of the LEXICON table are:  
+word: the stem of a word  
+lid: a language id referenced in the GCAT table together with the grammatical category  
+gcat: a grammatical category referenced in the GCAT table together with the language id  
+lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
+
+The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it -in the end, by a real function. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well (for technical reasons, before the lexicon entries):
+
+```
+insert into FUNCTORS values('CON', '1', NULL);
+insert into FUNCTORS values('CALLENGV', '1', NULL);
+insert into FUNCTORS values('LISTENGV', '1', NULL);
+insert into FUNCTORS values('CONTACTENGN', '1', NULL);
+insert into FUNCTORS values('Num', '1', NULL);
+insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
+insert into FUNCTORS values('WITHENGPREP', '1', NULL);
+insert into FUNCTORS values('TODAYENGN', '1', NULL);
+insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
+insert into FUNCTORS values('BEENGV', '1', NULL);
+insert into FUNCTORS values('WHENENGPRON', '1', NULL);
+```
+The fields of the FUNCTORS table are:  
+functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
+d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
+functor_id: the id of the functor definition assigned to the functor. There's also no restriction on how such an id shall look like.
+
+Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case here as during grammar development only the functor declarations are necessary but their definitions are not. Besides, there's a mandatory entry for the CON functor which has no counterpart in the LEXICON and is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
+
+Whenever it comes to manually developing a grammar, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
+
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+
+the corresponding terminal symbol is:
+
+t_ENG_N_Stem
+
+which needs to be inserted in the SYMBOLS table. If you built the interpreter earlier to check the morphological analysis functionality, you can see that a tokensymbols.h file was generated (in directory build/hi_desktop) which contains exactly the terminal symbols the system generated. Let's add the terminal symbols to the m1content.sql file:
+
+```
+insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref1n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref2n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref3n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref4n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref5n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
+```
+
+A good practice to start developing a grammar manually is:
+
+1. take the sentences from the use case
+2. group them according to their morphological structure AND length
+3. take one of those groups containing the shortest sentences
+   - 3.1. take a sentence from that group
+   - 3.2. develop the rules for that sentence
+   - 3.3. test if the rules work out when implemented in the interpeter
+   - 3.4. if ok, put aside that sentence and go to 3.5; if not, go to 3.2.
+   - 3.5. if there are no more sentences in the group, go to 4, otherwise go to 3.
+4. if there's any group left go to 3
+
+That way you go through the sentences of the use case one by one building the rules bottom up. Taking our little use case as an example, there're not many possibilities:
+
+```
+list contacts !
+list contacts with peter !
+call peter !
+call the first/second/third/fourth/.../last !
+call the first/second/third/fourth/.../last one !
+today is peter's birthday .
+when is peter's birthday ?
+```
+
+The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser. Let's take the first sentence:
+
+'list contacts !'
+
+find some more and make a group of them. As you can see, there's only one with a similar structure and length:
+
+'call peter !'
+
+Here is what we get from the morphological analyser for the words of those sentences:
+
+```
+list    list[stem]+CON
+list    list[stem]+V
+contacts    contact[stem]+N+Pl
+contacts    contacts[stem]+CON
+call    call[stem]+CON
+call    call[stem]+V
+peter   peter[stem]+CON
+!    ![stem]+Punct+ExclamationMark
+```
+
+As the morphological analyser is set up in a way to also give an analysis for any potential word it always returns an analysis with the CON (concealed/constant) symbol. In the end, (syntactic and semantic) analyses are ranked by the interpreter so the more CONs appear in an analysis the weaker position it gets in the ranked list. Therefore, such morphological analyses can be ignored now unless we expect a constant in the sentence like in case of:
+
+'call peter !'
+
+since we know that we don't list any names in the morphological model so they'll be analysed as CONs. That also means that we expect 'call' to be followed by a CON and 'list' by a noun ('contacts'). Which means that the two sentences are two separate cases so belong to two different groups:
+
+```
+'call peter !': [V]+[CON]+[Punct+ExclamationMark]
+'list contacts !': [V]+[N+Pl]+[Punct+ExclamationMark]
+```
+
+Let's stick to the first example and go left to right just like the parser will do. We already know that the symbol for the stem of a verb is 't_ENG_V_Stem'. That's what the bison parser will return when found (what is actually a symbol for a token). It is important to always create a node even for the tokens as the interpreter's methods expect nodes and not tokens (see Syntactic rules - Option 1. in Manual Modelling). The difference between tokens and nodes is that tokens represent terminal symbols while nodes represent non-terminal symbols. Creating nodes for tokens is actually technically required as mentioned previously. So, let's find a symbol for a node representing 't_ENG_V_Stem'. I usually just omit the 't_' prefix in such cases so I'd call it 'ENG_V_Stem'. The next symbol the parser will find is 't_ENG_CON_Stem' which I'd convert to 'ENG_CON'. There's nothing more in the sentence to analyse so let's see what kind of rules we can set up (using bison notation):
+
+```
+ENG_V_Stem: t_ENG_V_Stem
+ENG_CON: t_ENG_CON_Stem
+ENG_Punct_Stem: t_ENG_Punct_Stem
+ENG_Punct_ExclamationMark: t_ENG_Punct_ExclamationMark
+```
+
+Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree. The topic of developing a parse tree for a grammar is too broad to discuss it here as there are [many ways and theories](https://en.wikipedia.org/wiki/Branching_(linguistics)#Tree_structures) about it. I'll only demonstrate here what is supported by the system using a simple example ('call peter !') that can be easily understood. First of all, the system supports only binary branching which should not pose any problem since n-ary branching can be modelled with binary branching as well.
+
+Let's continue with our simple example. We already have the bottom level rules that map tokens to nodes. As it may be necessary to handle different kinds of verbs let's first create a new node for the existing verb symbol we have and at the same time transform the constant node into a noun as there's hardly any other way to handle them:
+
+```
+ENG_V: ENG_V_Stem
+ENG_1CON: ENG_CON
+ENG_N_Sg: ENG_1CON
+ENG_N: ENG_N_Sg
+```
+
+The way a constant is transformed to a noun here leaves some possibilities open to cover later, like collecting more than one constant by one symbol or handling plural nouns. The next thing we need to take care of is combining the nodes in a way that they build a parse tree for the sentence:
+
+```
+ENG_NP: ENG_N
+ENG_Vbar1: ENG_V ENG_NP
+ENG_VP_Imp: ENG_Vbar1
+ENG_Punct_Imp: ENG_Punct_Stem ENG_Punct_ExclamationMark
+S: ENG_VP_Imp ENG_Punct_Imp
+```
+
+These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just onw way of modelling a grammar for our use case:
+
+```
+PRAGMA foreign_keys = ON;
+BEGIN;
+
+insert into SETTINGS values('main_symbol','main_verb');
+insert into SETTINGS values('main_verb','<V>');
+insert into SETTINGS values('imperative_mood_tag','imperative');
+insert into SETTINGS values('interrogative_mood_tag','interrogative');
+insert into SETTINGS values('indicative_mood_tag','indicative');
+
+insert into ROOT_TYPE values('H');
+insert into ROOT_TYPE values('N');
+
+insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
+
+insert into SYMBOLS values('CON', 'ENG', 'Constant');
+insert into SYMBOLS values('DET', 'ENG', 'Determiner');
+insert into SYMBOLS values('N', 'ENG', 'Noun');
+insert into SYMBOLS values('Stem', 'ENG', 'Stem');
+insert into SYMBOLS values('Pl', 'ENG', 'Plural');
+insert into SYMBOLS values('Sg', 'ENG', 'Singular');
+insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
+insert into SYMBOLS values('wh', 'ENG', 'question word');
+insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
+insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
+insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
+insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
+insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
+insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
+insert into SYMBOLS values('V', 'ENG', 'Verb');
+insert into SYMBOLS values('S','ENG', NULL);
+insert into SYMBOLS values('Num','ENG',NULL);
+insert into SYMBOLS values('Nom','ENG',NULL);
+insert into SYMBOLS values('Ord','ENG',NULL);
+insert into SYMBOLS values('Npref1n','ENG',NULL);
+insert into SYMBOLS values('Npref2n','ENG',NULL);
+insert into SYMBOLS values('Npref3n','ENG',NULL);
+insert into SYMBOLS values('Npref4n','ENG',NULL);
+insert into SYMBOLS values('Npref5n','ENG',NULL);
+insert into SYMBOLS values('Npref6n','ENG',NULL);
+insert into SYMBOLS values('Npref7n','ENG',NULL);
+insert into SYMBOLS values('Npref8n','ENG',NULL);
+insert into SYMBOLS values('Npref9n','ENG',NULL);
+
+insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
+insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref1n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref2n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref3n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref4n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref5n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
+
+insert into SYMBOLS values('ENG_N_lfea_Pl','ENG',NULL);
+insert into SYMBOLS values('ENG_N_lfea_Sg','ENG',NULL);
+insert into SYMBOLS values('ENG_N_Sg','ENG',NULL);
+insert into SYMBOLS values('ENG_N_Pl','ENG',NULL);
+insert into SYMBOLS values('ENG_N','ENG',NULL);
+insert into SYMBOLS values('ENG_N_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_NP','ENG',NULL);
+insert into SYMBOLS values('ENG_PREP_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_PREP','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_lfea_wh','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_qw','ENG',NULL);
+insert into SYMBOLS values('ENG_V_lfea_Aux','ENG',NULL);
+insert into SYMBOLS values('ENG_V_lfea_3sg','ENG',NULL);
+insert into SYMBOLS values('ENG_V_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_V','ENG',NULL);
+insert into SYMBOLS values('ENG_V_Aux','ENG',NULL);
+insert into SYMBOLS values('ENG_PP','ENG',NULL);
+insert into SYMBOLS values('ENG_VP_Imp','ENG',NULL);
+insert into SYMBOLS values('ENG_VP_Ind','ENG',NULL);
+insert into SYMBOLS values('ENG_VP_Int','ENG',NULL);
+insert into SYMBOLS values('ENG_Vbar1','ENG',NULL);
+insert into SYMBOLS values('ENG_Vbar2','ENG',NULL);
+insert into SYMBOLS values('ENG_Vbar3','ENG',NULL);
+insert into SYMBOLS values('ENG_DET_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_DP','ENG',NULL);
+insert into SYMBOLS values('ENG_Num_Ord','ENG',NULL);
+insert into SYMBOLS values('ENG_Num_Nom','ENG',NULL);
+insert into SYMBOLS values('ENG_Num_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_Num','ENG',NULL);
+insert into SYMBOLS values('ENG_Num_lfea_Ord','ENG',NULL);
+insert into SYMBOLS values('ENG_Num_lfea_Nom','ENG',NULL);
+insert into SYMBOLS values('ENG_Num_Pref','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_ExclamationMark','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_FullStop','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_QuestionMark','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Imp','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Ind','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Int','ENG',NULL);
+insert into SYMBOLS values('ENG_CON','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_lfea_3sg','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_lfea_GEN','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('ENG_1CON','ENG',NULL);
+
+insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
+insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
+insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
+
+insert into FUNCTORS values('CON', '1', NULL);
+insert into FUNCTORS values('CALLENGV', '1', NULL);
+insert into FUNCTORS values('LISTENGV', '1', NULL);
+insert into FUNCTORS values('CONTACTENGN', '1', NULL);
+insert into FUNCTORS values('Num', '1', NULL);
+insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
+insert into FUNCTORS values('WITHENGPREP', '1', NULL);
+insert into FUNCTORS values('TODAYENGN', '1', NULL);
+insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
+insert into FUNCTORS values('BEENGV', '1', NULL);
+insert into FUNCTORS values('WHENENGPRON', '1', NULL);
+
+insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
+insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
+insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
+insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
+insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
+insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
+insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
+insert into LEXICON values('be', 'ENG', 'V', 'BEENGV');
+insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
+
+insert into GRAMMAR values('ENG','ENG_CON','t_ENG_CON_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_lfea_3sg','t_ENG_CON_3sg',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_lfea_GEN','t_ENG_CON_GEN',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON','ENG_CON','ENG_CON_lfea_3sg',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_GEN','ENG_CON','ENG_CON_lfea_GEN',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_1CON','ENG_CON',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N_Stem','t_ENG_N_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N_lfea_Pl','t_ENG_N_Pl',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N_lfea_Sg','t_ENG_N_Sg',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N','ENG_N_Sg',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N','ENG_N_Pl',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N_Pl','ENG_N_Stem','ENG_N_lfea_Pl',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N_Sg','ENG_N_Stem','ENG_N_lfea_Sg',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_N_Sg','ENG_1CON',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_NP','ENG_N',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PREP_Stem','t_ENG_PREP_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PREP','ENG_PREP_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_lfea_Aux','t_ENG_V_Aux',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_lfea_3sg','t_ENG_V_3sg',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_Stem','t_ENG_V_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem','ENG_V_lfea_3sg',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_Aux','ENG_V','ENG_V_lfea_Aux',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PP','ENG_PREP','ENG_NP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_NP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_PP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_V','ENG_DP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_DET_Stem','t_ENG_DET_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Ord',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Nom',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Stem','t_ENG_Num_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num','ENG_Num_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_lfea_Ord','t_ENG_Num_Ord',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_lfea_Nom','t_ENG_Num_Nom',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Ord','ENG_Num','ENG_Num_lfea_Ord',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Nom','ENG_Num','ENG_Num_lfea_Nom',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref1n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref2n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref3n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref4n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref5n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref6n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref7n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref8n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref9n',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Num','ENG_Num_Pref','ENG_Num',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_ExclamationMark','t_ENG_Punct_ExclamationMark',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Imp','ENG_Punct_Stem','ENG_Punct_ExclamationMark',NULL,NULL);
+insert into GRAMMAR values('ENG','S','ENG_VP_Imp','ENG_Punct_Imp',NULL,NULL);
+/*Statements related rules{*/
+insert into GRAMMAR values('ENG','S','ENG_VP_Ind','ENG_Punct_Ind',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Vbar2','ENG_N_Sg','ENG_V_Aux',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Ind','ENG_Vbar2','ENG_NP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_NP','ENG_CON_GEN','ENG_N',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_FullStop','t_ENG_Punct_FullStop',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Ind','ENG_Punct_Stem','ENG_Punct_FullStop',NULL,NULL);
+/*}Statements related rules*/
+/*Questions related rules{*/
+insert into GRAMMAR values('ENG','S','ENG_VP_Int','ENG_Punct_Int',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_QuestionMark','t_ENG_Punct_QuestionMark',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Int','ENG_Punct_Stem','ENG_Punct_QuestionMark',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_Stem','t_ENG_PRON_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_lfea_wh','t_ENG_PRON_wh',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_qw','ENG_PRON_Stem','ENG_PRON_lfea_wh',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Vbar3','ENG_PRON_qw','ENG_V_Aux',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
+/*}Questions related rules*/
+
+COMMIT;
+```
+
+...
+
+The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
+
+```
+insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
+insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'js', '1', 'contactengn_1.js');
+insert into FUNCTOR_DEFS values('Num_1', 'js', '1', 'numeng_1.js');
+insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
+insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'js', '1', 'firstlastengn_1.js');
+insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'js', '1', 'withengprep_1.js');
+insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
+insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js');
+insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
+insert into FUNCTOR_DEFS values('WHENENGPRON_1', 'js', '1', 'whenengpron_1.js');
+```
+The FUNCTOR_DEFS table fields are:  
+functor_id: a functor id referenced in the FUNCTORS table  
+tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
+imp_counter: technical field used during source generation (gensrc), set it to 1  
+definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
 
 ## Machine Learning aided modelling
 
@@ -1343,909 +2254,4 @@ else Android.fetchContacts("");
 ```
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
-
-## Manual modelling
-
-### Lexical analysis
-
-The first thing to create is a morphological analyser for the words used in our use case:
-
-list, contacts, call, today, when, is, peter's, birthday, today, is, one, first, second, third, ...  
-
-This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
-
-The phonological rules are as follows (english.foma):
-```
-### english.foma ###
-
-# Vowels
-define V [ a | e | i | o | u ];
-# Consonants
-define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];
-
-define PotentialWord [C|V]+;
-
-# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)
-define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;
-
-# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)
-define YReplacement y -> i e || _ "^" s ;
-
-define YthReplacement y -> i e || _ "^" t h ;
-
-# Cleanup: remove morpheme boundaries
-define Cleanup "^" -> 0;
-
-read lexc engnum.lexc 
-define	LexiconNum
-
-define	GrammarNum LexiconNum .o.
-		YthReplacement        .o.
-		Cleanup;
-
-read lexc engnoun.lexc 
-substitute defined PotentialWord for "[Guess]"
-define LexiconN
-
-define GrammarN LexiconN         .o.
-               EInsertion        .o.
-               YReplacement      .o.
-               Cleanup;
-
-read lexc english.lexc
-define Lexicon
-
-define Grammar Lexicon           .o.
-               Cleanup;
-
-read lexc engpunct.lexc
-define LexiconPunct
-
-define GrammarPunct LexiconPunct      .o. 
-                Cleanup;
-
-regex GrammarN | GrammarNum | Grammar | GrammarPunct;
-```
-
-Save this as english.foma in build/hi_desktop.
-
-### Morphology
-
-The best way to set up morphological rules is to split the words into different lexicons according to their grammatical category. Though, in case of such a small example some may be kept together in one lexicon if it's not confusing. Please, refer to the [foma documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems if you want to have morphosyntactic rules in the bison source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
-
-Let's see the lexicons included:
-
-The lexicon for numbers was created to have a common denominator when it comes to interpreting numbers. At least, I chose to do it in a way because you may either need to interpret numbers in different forms like roman, arabic and of course written. So I usually convert roman and arabic numbers in texts to their written english forms.
-
-Please, note that the implementation for numbers is a development version and covers only numbers from 0-99.
-
-Lexicon for numbers (engnum.lexc):
-```
-!!!engnum.lexc!!!
-
-Multichar_Symbols [stem] +Num +Npref+
-+Npref1+ +Npref2+ +Npref3+ +Npref4+
-+Npref5+ +Npref6+ +Npref7+ +Npref8+
-+Npref9+ +Npref1nn+ +Npref1nnn+
-+Npref1n+ +Npref2n+ +Npref3n+ +Npref4n+
-+Npref5n+ +Npref6n+ +Npref7n+ +Npref8n+
-+Npref9n+ +Nom +Ord
-
-LEXICON Root
-
-NumPref;
-
-LEXICON Num
-one	NumSuffix;
-two	NumSuffix;
-three	NumSuffix;
-four	NumSuffix;
-five	NumSuffix;
-six	NumSuffix;
-seven	NumSuffix;
-eight	NumSuffix;
-nine	NumSuffix;
-one[stem]+Num+Ord:first #;
-two[stem]+Num+Ord:second #;
-three[stem]+Num+Ord:third #;
-four[stem]+Num+Ord:fourth #;
-five[stem]+Num+Ord:fifth #;
-six[stem]+Num+Ord:sixth #;
-seven[stem]+Num+Ord:seventh #;
-eight[stem]+Num+Ord:eighth #;
-nine[stem]+Num+Ord:ninth #;
-
-LEXICON Num1
-ten 		Num1Suffix;
-one:eleven	Num1Suffix;
-two:twelve	Num1Suffix;
-three:thirteen	Num1Suffix;
-four:fourteen	Num1Suffix;
-five:fifteen	Num1Suffix;
-six:sixteen	Num1Suffix;
-seven:seventeen	Num1Suffix;
-eight:eighteen	Num1Suffix;
-nine:nineteen	Num1Suffix;
-Num1Suffix;
-
-LEXICON NumPref
-
-zero:zero Num1Suffix;
-Num;
-+Npref1n+:0 Num1;
-+Npref2n+:twenty- Num;
-+Npref3n+:thirty- Num;
-+Npref4n+:fourty Num;
-+Npref5n+:fifty- Num;
-+Npref6n+:sixty- Num;
-+Npref7n+:seventy- Num;
-+Npref8n+:eighty- Num;
-+Npref9n+:ninety- Num;
-+Npref2n+twenty:twenty Num1Suffix;
-+Npref3n+thirty:thirty Num1Suffix;
-+Npref4n+fourty:fourty Num1Suffix;
-+Npref5n+fifty:fifty Num1Suffix;
-+Npref6n+sixty:sixty Num1Suffix;
-+Npref7n+seventy:seventy Num1Suffix;
-+Npref8n+eighty:eighty Num1Suffix;
-+Npref9n+ninety:ninety Num1Suffix;
-
-Lexicon NumSuffix
-[stem]+Num:0 Nom;
-
-Lexicon Num1Suffix
-two[stem]+Num+Ord:twelfth #;
-[stem]+Num:^th Ord;
-[stem]+Num:0 Nom;
-
-Lexicon Nom
-+Nom:0 #;
-
-Lexicon Ord
-+Ord:0 #;
-```
-
-Lexicon for nouns (engnoun.lexc):
-
-```
-!!!engnoun.lexc!!!
-
-Multichar_Symbols [stem] [Guess] +N +Sg +Pl +CON +3sg +GEN
-
-LEXICON Root
-
-Noun ;
-
-LEXICON Noun
-[Guess] Constant;
-contact Ninf;
-name Ninf;
-first Ninf;
-last Ninf;
-one Ninf;
-birthday Ninf;
-today Ninf;
-
-LEXICON Constant
-[stem]+CON:0	#;
-[stem]+CON+3sg+GEN:^'s	#;
-
-LEXICON Ninf
-[stem]+N+Sg:0   #;
-[stem]+N+Pl:^s  #;
-```
-
-Lexicon for the rest (english.lexc):
-
-```
-!!!english.lexc!!!
-
-Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +3sg +Aux +wh
-
-LEXICON Root
-
-Verb ;
-Preposition ;
-Determiner ;
-Pronoun ;
-
-LEXICON Verb
-
-call Vinf;
-list Vinf;
-be[stem]+V+3sg+Aux:is #;
-
-LEXICON Vinf
-
-[stem]+V:0 #;
-
-LEXICON Preposition
-
-with Pinf;
-
-LEXICON Pinf
-
-[stem]+PREP:0 #;
-
-LEXICON Determiner
-
-the[stem]+DET:the #;
-
-LEXICON Pronoun
-
-when Pron;
-
-LEXICON Pron
-
-[stem]+PRON+wh:0 #;
-```
-
-Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
-
-Now, let's create the morphological analyser:
-
-```
-make desktop_fst DESKTOPFOMAPATH=build/hi_desktop/english.foma DESKTOPLEXCFILES=build/hi_desktop DESKTOPFSTNAME=english.fst
-```
-
-Test your fst by checking if the correct analysis is returned for each word e.g.:
-
-```
-echo contacts|flookup build/hi_desktop/english.fst
-contacts        contact[stem]+N+Pl
-
-echo last|flookup build/hi_desktop/english.fst
-last    last[stem]+N+Sg
-
-echo call|flookup build/hi_desktop/english.fst
-call    call[stem]+V
-
-echo first|flookup build/hi_desktop/english.fst
-first   first[stem]+N+Sg
-first   one[stem]+Num+Ord
-```
-
-### Syntactic rules
-
-Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
-
-1. Code your grammar manually.
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated.
-3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
-
-I'll describe the 1st option shortly and continue with the 2nd option in this section.
-
-#### Option 1.
-
-So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
-
-```
-ENG_N	:	ENG_N_Sg
-{
-
-		const node_info& ENG_N_Sg=sparser->get_node_info($1);
-		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
-		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
-};
-```
-
-Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix.
-
-```
-ENG_Vbar1	:	ENG_V ENG_NP
-{
-
-			const node_info& ENG_V=sparser->get_node_info($1);
-			const node_info& ENG_NP=sparser->get_node_info($2);
-			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
-			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
-};
-```
-
-Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
-
-#### Option 2.
-
-Prepare a minimal content for modelling in db:  
-
--collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.  
--set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.  
-
-The SYMBOLS table is for all kinds of symbols: terminals (including gcat features) and non-terminals. The SYMBOLS table fields are:  
-symbol: symbol id  
-lid: a language id referenced in the LANGUAGES table  
-description: the description of the symbol  
-
-The LANGUAGES table fields:  
-lid: language id  
-language: descriptive name of the language  
-head_position: an integer (0:undefined,1:head first,2:head last) indicating if the language is head first or head last. Partially implemented, set it to 1.  
-fst: name of the finite state transducer file generated by foma  
-
-The GCAT table is a table for terminal symbols, i.e. to which bison tokens can be assigned. The GCAT table fields are:  
-gcat: a symbol for a grammatical category as defined in the SYMBOLS table  
-feature: a symbol for a linguistic feature belonging to a grammatical category as defined in the SYMBOLS table  
-lid: a language id referenced in the LANGUAGES table  
-token: NULL or '0': don't generate token in bison source, non-NULL: generate token in bison source  
-precedence: NULL or a precedence matching a precedence value in the PRECEDENCES table
-precedence_level: NULL or greater than 0 - defines the order in which the operators of the assigned tokens are declared which determines whose precedence is lowest. See the doc linked at the PRECEDENCES table and [some exmaples here](https://www.gnu.org/software/bison/manual/html_node/Precedence-Examples.html)  
-
-The PRECEDENCES table fields are:  
-precedence: a precedence id of the following letters in apostrophes: 'L' (%left), 'R' (%right), 'P' (%precedence), 'N' (%nonassoc)  
-declaration: '%left', '%right', '%nonassoc' or '%precedence' as described in the [Bison manual](https://www.gnu.org/software/bison/manual/html_node/Using-Precedence.html)  
-
-There are some more entries in other db tables that are technically required and will be covered later. So just take them as they are for now.
-
-```
-PRAGMA foreign_keys = ON;
-BEGIN;
-
-insert into SETTINGS values('main_symbol','main_verb');
-insert into SETTINGS values('main_verb','<V>');
-insert into SETTINGS values('imperative_mood_tag','imperative');
-insert into SETTINGS values('interrogative_mood_tag','interrogative');
-insert into SETTINGS values('indicative_mood_tag','indicative');
-
-insert into ROOT_TYPE values('H');
-insert into ROOT_TYPE values('N');
-
-insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
-
-insert into SYMBOLS values('CON', 'ENG', 'Constant');
-insert into SYMBOLS values('DET', 'ENG', 'Determiner');
-insert into SYMBOLS values('N', 'ENG', 'Noun');
-insert into SYMBOLS values('Stem', 'ENG', 'Stem');
-insert into SYMBOLS values('Pl', 'ENG', 'Plural');
-insert into SYMBOLS values('Sg', 'ENG', 'Singular');
-insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
-insert into SYMBOLS values('wh', 'ENG', 'question word');
-insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
-insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
-insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
-insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
-insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
-insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
-insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
-insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
-insert into SYMBOLS values('V', 'ENG', 'Verb');
-insert into SYMBOLS values('S','ENG', NULL);
-insert into SYMBOLS values('Num','ENG',NULL);
-insert into SYMBOLS values('Nom','ENG',NULL);
-insert into SYMBOLS values('Ord','ENG',NULL);
-insert into SYMBOLS values('Npref1n','ENG',NULL);
-insert into SYMBOLS values('Npref2n','ENG',NULL);
-insert into SYMBOLS values('Npref3n','ENG',NULL);
-insert into SYMBOLS values('Npref4n','ENG',NULL);
-insert into SYMBOLS values('Npref5n','ENG',NULL);
-insert into SYMBOLS values('Npref6n','ENG',NULL);
-insert into SYMBOLS values('Npref7n','ENG',NULL);
-insert into SYMBOLS values('Npref8n','ENG',NULL);
-insert into SYMBOLS values('Npref9n','ENG',NULL);
-
-insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
-insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
-
-COMMIT;
-```
-
-Save this as m1content.sql in build/hi_desktop.
-
-Create the database:
-
-```
-make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
-```
-
-At this point you can build a library that's capable of carrying out a morphological analysis of a text input.
-
-If you wish to do so:
-```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
-make desktop_parser
-make shared_native_lib
-```
-
-Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
-
-```
-toa=HI_MORPHOLOGY;
-```
-
-and change hi.db to m1.db when the hi() function is called so that it looks like:
-
-```
-analyses=hi(text.c_str(),"ENG",toa,"sh","hi_desktop/m1.db");
-```
-
-Then build the desktop client:
-
-```
-make desktop_client
-```
-
-Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
-
-```
-human_input:list contacts
-picking new token path
-nr of paths:4
-current_path_nr:0
-lexer started
-interpreter started
-There is 1 analysis.
-{"morphology":[{"morpheme id":"3","word":"contacts","lexeme":"contacts","stem":"contacts","gcat":"CON","tags":["contacts[stem]","CON"]},{"morpheme id":"4","word":"contacts","lexeme":"contact","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","lexeme":"list","stem":"list","gcat":"CON","tags":["list[stem]","CON"]},{"morpheme id":"2","word":"list","lexeme":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}
-```
-
-Hint: check the json form of the analyses at jsonlint.com
-
-The next thing is to set up a lexicon containing the stems of the words that the morphological analyser can already process and we want the interpreter to be able to process. Let's add these to m1content.sql:
-
-```
-insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
-insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
-insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
-insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
-insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
-insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
-insert into LEXICON values('be', 'ENG', 'V', 'BIRTHDAYENGV');
-insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
-```
-
-The fields of the LEXICON table are:  
-word: the stem of a word  
-lid: a language id referenced in the GCAT table together with the grammatical category  
-gcat: a grammatical category referenced in the GCAT table together with the language id  
-lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
-
-The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it -in the end, by a real function. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well (for technical reasons, before the lexicon entries):
-
-```
-insert into FUNCTORS values('CON', '1', NULL);
-insert into FUNCTORS values('CALLENGV', '1', NULL);
-insert into FUNCTORS values('LISTENGV', '1', NULL);
-insert into FUNCTORS values('CONTACTENGN', '1', NULL);
-insert into FUNCTORS values('Num', '1', NULL);
-insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
-insert into FUNCTORS values('WITHENGPREP', '1', NULL);
-insert into FUNCTORS values('TODAYENGN', '1', NULL);
-insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
-insert into FUNCTORS values('BEENGV', '1', NULL);
-insert into FUNCTORS values('WHENENGPRON', '1', NULL);
-```
-The fields of the FUNCTORS table are:  
-functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
-d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
-functor_id: the id of the functor definition assigned to the functor. There's also no restriction on how such an id shall look like.
-
-Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case here as during grammar development only the functor declarations are necessary but their definitions are not. Besides, there's a mandatory entry for the CON functor which has no counterpart in the LEXICON and is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
-
-Whenever it comes to manually developing a grammar, keep in mind that all the symbols you use in the grammar needs to be entered in the SYMBOLS table. The first thing that will be used when the syntactic analysis starts are the terminal symbols. Terminal symbols for historical reasons begin with 't_', then comes the language id, the grammatical category and the linguistic feature which are taken from a row of the GCAT table. E.g. for a row inserted in GCAT as:
-
-insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
-
-the corresponding terminal symbol is:
-
-t_ENG_N_Stem
-
-which needs to be inserted in the SYMBOLS table. If you built the interpreter earlier to check the morphological analysis functionality, you can see that a tokensymbols.h file was generated (in directory build/hi_desktop) which contains exactly the terminal symbols the system generated. Let's add the terminal symbols to the m1content.sql file:
-
-```
-insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
-insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref1n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref2n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref3n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref4n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref5n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
-```
-
-A good practice to start developing a grammar manually is:
-
-1. take the sentences from the use case
-2. group them according to their morphological structure AND length
-3. take one of those groups containing the shortest sentences
-   - 3.1. take a sentence from that group
-   - 3.2. develop the rules for that sentence
-   - 3.3. test if the rules work out when implemented in the interpeter
-   - 3.4. if ok, put aside that sentence and go to 3.5; if not, go to 3.2.
-   - 3.5. if there are no more sentences in the group, go to 4, otherwise go to 3.
-4. if there's any group left go to 3
-
-That way you go through the sentences of the use case one by one building the rules bottom up. Taking our little use case as an example, there're not many possibilities:
-
-```
-list contacts !
-list contacts with peter !
-call peter !
-call the first/second/third/fourth/.../last !
-call the first/second/third/fourth/.../last one !
-today is peter's birthday .
-when is peter's birthday ?
-```
-
-The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser. Let's take the first sentence:
-
-'list contacts !'
-
-find some more and make a group of them. As you can see, there's only one with a similar structure and length:
-
-'call peter !'
-
-Here is what we get from the morphological analyser for the words of those sentences:
-
-```
-list    list[stem]+CON
-list    list[stem]+V
-contacts    contact[stem]+N+Pl
-contacts    contacts[stem]+CON
-call    call[stem]+CON
-call    call[stem]+V
-peter   peter[stem]+CON
-!    ![stem]+Punct+ExclamationMark
-```
-
-As the morphological analyser is set up in a way to also give an analysis for any potential word it always returns an analysis with the CON (concealed/constant) symbol. In the end, (syntactic and semantic) analyses are ranked by the interpreter so the more CONs appear in an analysis the weaker position it gets in the ranked list. Therefore, such morphological analyses can be ignored now unless we expect a constant in the sentence like in case of:
-
-'call peter !'
-
-since we know that we don't list any names in the morphological model so they'll be analysed as CONs. That also means that we expect 'call' to be followed by a CON and 'list' by a noun ('contacts'). Which means that the two sentences are two separate cases so belong to two different groups:
-
-```
-'call peter !': [V]+[CON]+[Punct+ExclamationMark]
-'list contacts !': [V]+[N+Pl]+[Punct+ExclamationMark]
-```
-
-Let's stick to the first example and go left to right just like the parser will do. We already know that the symbol for the stem of a verb is 't_ENG_V_Stem'. That's what the bison parser will return when found (what is actually a symbol for a token). It is important to always create a node even for the tokens as the interpreter's methods expect nodes and not tokens (see Syntactic rules - Option 1. in Manual Modelling). The difference between tokens and nodes is that tokens represent terminal symbols while nodes represent non-terminal symbols. Creating nodes for tokens is actually technically required as mentioned previously. So, let's find a symbol for a node representing 't_ENG_V_Stem'. I usually just omit the 't_' prefix in such cases so I'd call it 'ENG_V_Stem'. The next symbol the parser will find is 't_ENG_CON_Stem' which I'd convert to 'ENG_CON'. There's nothing more in the sentence to analyse so let's see what kind of rules we can set up (using bison notation):
-
-```
-ENG_V_Stem: t_ENG_V_Stem
-ENG_CON: t_ENG_CON_Stem
-ENG_Punct_Stem: t_ENG_Punct_Stem
-ENG_Punct_ExclamationMark: t_ENG_Punct_ExclamationMark
-```
-
-Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree. The topic of developing a parse tree for a grammar is too broad to discuss it here as there are [many ways and theories](https://en.wikipedia.org/wiki/Branching_(linguistics)#Tree_structures) about it. I'll only demonstrate here what is supported by the system using a simple example ('call peter !') that can be easily understood. First of all, the system supports only binary branching which should not pose any problem since n-ary branching can be modelled with binary branching as well.
-
-Let's continue with our simple example. We already have the bottom level rules that map tokens to nodes. As it may be necessary to handle different kinds of verbs let's first create a new node for the existing verb symbol we have and at the same time transform the constant node into a noun as there's hardly any other way to handle them:
-
-```
-ENG_V: ENG_V_Stem
-ENG_1CON: ENG_CON
-ENG_N_Sg: ENG_1CON
-ENG_N: ENG_N_Sg
-```
-
-The way a constant is transformed to a noun here leaves some possibilities open to cover later, like collecting more than one constant by one symbol or handling plural nouns. The next thing we need to take care of is combining the nodes in a way that they build a parse tree for the sentence:
-
-```
-ENG_NP: ENG_N
-ENG_Vbar1: ENG_V ENG_NP
-ENG_VP_Imp: ENG_Vbar1
-ENG_Punct_Imp: ENG_Punct_Stem ENG_Punct_ExclamationMark
-S: ENG_VP_Imp ENG_Punct_Imp
-```
-
-These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just onw way of modelling a grammar for our use case:
-
-```
-PRAGMA foreign_keys = ON;
-BEGIN;
-
-insert into SETTINGS values('main_symbol','main_verb');
-insert into SETTINGS values('main_verb','<V>');
-insert into SETTINGS values('imperative_mood_tag','imperative');
-insert into SETTINGS values('interrogative_mood_tag','interrogative');
-insert into SETTINGS values('indicative_mood_tag','indicative');
-
-insert into ROOT_TYPE values('H');
-insert into ROOT_TYPE values('N');
-
-insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
-
-insert into SYMBOLS values('CON', 'ENG', 'Constant');
-insert into SYMBOLS values('DET', 'ENG', 'Determiner');
-insert into SYMBOLS values('N', 'ENG', 'Noun');
-insert into SYMBOLS values('Stem', 'ENG', 'Stem');
-insert into SYMBOLS values('Pl', 'ENG', 'Plural');
-insert into SYMBOLS values('Sg', 'ENG', 'Singular');
-insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
-insert into SYMBOLS values('wh', 'ENG', 'question word');
-insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
-insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
-insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
-insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
-insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
-insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
-insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
-insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
-insert into SYMBOLS values('V', 'ENG', 'Verb');
-insert into SYMBOLS values('S','ENG', NULL);
-insert into SYMBOLS values('Num','ENG',NULL);
-insert into SYMBOLS values('Nom','ENG',NULL);
-insert into SYMBOLS values('Ord','ENG',NULL);
-insert into SYMBOLS values('Npref1n','ENG',NULL);
-insert into SYMBOLS values('Npref2n','ENG',NULL);
-insert into SYMBOLS values('Npref3n','ENG',NULL);
-insert into SYMBOLS values('Npref4n','ENG',NULL);
-insert into SYMBOLS values('Npref5n','ENG',NULL);
-insert into SYMBOLS values('Npref6n','ENG',NULL);
-insert into SYMBOLS values('Npref7n','ENG',NULL);
-insert into SYMBOLS values('Npref8n','ENG',NULL);
-insert into SYMBOLS values('Npref9n','ENG',NULL);
-
-insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
-insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref1n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref2n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref3n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref4n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref5n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
-
-insert into SYMBOLS values('ENG_N_lfea_Pl','ENG',NULL);
-insert into SYMBOLS values('ENG_N_lfea_Sg','ENG',NULL);
-insert into SYMBOLS values('ENG_N_Sg','ENG',NULL);
-insert into SYMBOLS values('ENG_N_Pl','ENG',NULL);
-insert into SYMBOLS values('ENG_N','ENG',NULL);
-insert into SYMBOLS values('ENG_N_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_NP','ENG',NULL);
-insert into SYMBOLS values('ENG_PREP_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_PREP','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_lfea_wh','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_qw','ENG',NULL);
-insert into SYMBOLS values('ENG_V_lfea_Aux','ENG',NULL);
-insert into SYMBOLS values('ENG_V_lfea_3sg','ENG',NULL);
-insert into SYMBOLS values('ENG_V_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_V','ENG',NULL);
-insert into SYMBOLS values('ENG_V_Aux','ENG',NULL);
-insert into SYMBOLS values('ENG_PP','ENG',NULL);
-insert into SYMBOLS values('ENG_VP_Imp','ENG',NULL);
-insert into SYMBOLS values('ENG_VP_Ind','ENG',NULL);
-insert into SYMBOLS values('ENG_VP_Int','ENG',NULL);
-insert into SYMBOLS values('ENG_Vbar1','ENG',NULL);
-insert into SYMBOLS values('ENG_Vbar2','ENG',NULL);
-insert into SYMBOLS values('ENG_Vbar3','ENG',NULL);
-insert into SYMBOLS values('ENG_DET_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_DP','ENG',NULL);
-insert into SYMBOLS values('ENG_Num_Ord','ENG',NULL);
-insert into SYMBOLS values('ENG_Num_Nom','ENG',NULL);
-insert into SYMBOLS values('ENG_Num_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_Num','ENG',NULL);
-insert into SYMBOLS values('ENG_Num_lfea_Ord','ENG',NULL);
-insert into SYMBOLS values('ENG_Num_lfea_Nom','ENG',NULL);
-insert into SYMBOLS values('ENG_Num_Pref','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_ExclamationMark','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_FullStop','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_QuestionMark','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Imp','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Ind','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Int','ENG',NULL);
-insert into SYMBOLS values('ENG_CON','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_lfea_3sg','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_lfea_GEN','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_GEN','ENG',NULL);
-insert into SYMBOLS values('ENG_1CON','ENG',NULL);
-
-insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
-insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
-
-insert into FUNCTORS values('CON', '1', NULL);
-insert into FUNCTORS values('CALLENGV', '1', NULL);
-insert into FUNCTORS values('LISTENGV', '1', NULL);
-insert into FUNCTORS values('CONTACTENGN', '1', NULL);
-insert into FUNCTORS values('Num', '1', NULL);
-insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
-insert into FUNCTORS values('WITHENGPREP', '1', NULL);
-insert into FUNCTORS values('TODAYENGN', '1', NULL);
-insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
-insert into FUNCTORS values('BEENGV', '1', NULL);
-insert into FUNCTORS values('WHENENGPRON', '1', NULL);
-
-insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
-insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
-insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
-insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
-insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
-insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
-insert into LEXICON values('be', 'ENG', 'V', 'BEENGV');
-insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
-
-insert into GRAMMAR values('ENG','ENG_CON','t_ENG_CON_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_lfea_3sg','t_ENG_CON_3sg',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_lfea_GEN','t_ENG_CON_GEN',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON','ENG_CON','ENG_CON_lfea_3sg',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_GEN','ENG_CON','ENG_CON_lfea_GEN',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_1CON','ENG_CON',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N_Stem','t_ENG_N_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N_lfea_Pl','t_ENG_N_Pl',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N_lfea_Sg','t_ENG_N_Sg',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N','ENG_N_Sg',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N','ENG_N_Pl',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N_Pl','ENG_N_Stem','ENG_N_lfea_Pl',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N_Sg','ENG_N_Stem','ENG_N_lfea_Sg',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_N_Sg','ENG_1CON',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_NP','ENG_N',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PREP_Stem','t_ENG_PREP_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PREP','ENG_PREP_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_lfea_Aux','t_ENG_V_Aux',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_lfea_3sg','t_ENG_V_3sg',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_Stem','t_ENG_V_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem','ENG_V_lfea_3sg',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_Aux','ENG_V','ENG_V_lfea_Aux',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PP','ENG_PREP','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_PP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_V','ENG_DP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_DET_Stem','t_ENG_DET_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Ord',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Nom',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Stem','t_ENG_Num_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num','ENG_Num_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_lfea_Ord','t_ENG_Num_Ord',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_lfea_Nom','t_ENG_Num_Nom',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Ord','ENG_Num','ENG_Num_lfea_Ord',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Nom','ENG_Num','ENG_Num_lfea_Nom',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref1n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref2n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref3n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref4n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref5n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref6n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref7n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref8n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref9n',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Num','ENG_Num_Pref','ENG_Num',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_ExclamationMark','t_ENG_Punct_ExclamationMark',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Imp','ENG_Punct_Stem','ENG_Punct_ExclamationMark',NULL,NULL);
-insert into GRAMMAR values('ENG','S','ENG_VP_Imp','ENG_Punct_Imp',NULL,NULL);
-/*Statements related rules{*/
-insert into GRAMMAR values('ENG','S','ENG_VP_Ind','ENG_Punct_Ind',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Vbar2','ENG_N_Sg','ENG_V_Aux',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Ind','ENG_Vbar2','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_NP','ENG_CON_GEN','ENG_N',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_FullStop','t_ENG_Punct_FullStop',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Ind','ENG_Punct_Stem','ENG_Punct_FullStop',NULL,NULL);
-/*}Statements related rules*/
-/*Questions related rules{*/
-insert into GRAMMAR values('ENG','S','ENG_VP_Int','ENG_Punct_Int',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_QuestionMark','t_ENG_Punct_QuestionMark',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Int','ENG_Punct_Stem','ENG_Punct_QuestionMark',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PRON_Stem','t_ENG_PRON_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PRON_lfea_wh','t_ENG_PRON_wh',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PRON_qw','ENG_PRON_Stem','ENG_PRON_lfea_wh',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Vbar3','ENG_PRON_qw','ENG_V_Aux',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
-/*}Questions related rules*/
-
-COMMIT;
-```
-
-...
-
-The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
-
-```
-insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
-insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'js', '1', 'contactengn_1.js');
-insert into FUNCTOR_DEFS values('Num_1', 'js', '1', 'numeng_1.js');
-insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
-insert into FUNCTOR_DEFS values('FIRSTLASTENGN_1', 'js', '1', 'firstlastengn_1.js');
-insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'js', '1', 'withengprep_1.js');
-insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
-insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js');
-insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
-insert into FUNCTOR_DEFS values('WHENENGPRON_1', 'js', '1', 'whenengpron_1.js');
-```
-The FUNCTOR_DEFS table fields are:  
-functor_id: a functor id referenced in the FUNCTORS table  
-tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
-imp_counter: technical field used during source generation (gensrc), set it to 1  
-definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
 
