@@ -11,6 +11,7 @@ NOTE: This page is under construction.
   - [Syntactic rules](#Syntactic-rules)  
   - [Developing and coding a parse tree manually](#Option-1)  
   - [Developing and generating code for a parse tree](#Option-2)  
+  - [Semantic rules](#Semantic-rules)  
 - [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
   - [Lexical analysis](#Lexical-analysis-1)  
   - [Morphology](#Morphology-1)  
@@ -1293,7 +1294,7 @@ dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree den
 dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct.  
 lid: A language id matching a value in the LANGUAGES table.  
 
-The following entry will trigger semantic validation for the syntactic rule _1_0->_10_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
+The following entry will trigger semantic validation for the syntactic rule 'ENG_Vbar1: ENG_V ENG_NP' by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of ENG_V, other words having grammatical category 'N' (i.e. noun) in the parser tree of ENG_NP and finally checking if the words found for ENG_V have the words found for ENG_NP as their dependencies.
 ```
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
