@@ -1152,6 +1152,39 @@ The result is a json structure containing all the analyses in an array which is 
 
 If there's any linguistic feature that you want to add at a syntactic level then the grammar rules are the right place to do so. Such a mandatory feature is to mark a verb as main verb as more than one verb may appear in a sentence even though it's not the case in our simple examples. Currently there isn't any logic at hand that could figure it out and do that automatically. It does not make sense to mark a verb as main verb in a rule which is applied whenever a verb in a sentence pops up since all verbs will be marked as main verb then. But rather when two phrases or parts of a sentence get combined.
 
+In our grammar, the action code would look like for the relevant rule 'ENG_Vbar1: ENG_V ENG_NP':
+```
+"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+std::string parent_symbol="ENG_Vbar1";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
+```
+
+We may either insert this content directly in the corresponding action field of the rule in an editor, directly in the m1.db or create an action snippet file for it and put that file name as content in the action field. If you add the action handler in an editor, don't forget to regenrate the db. To make sure that the change lands at the right place, I show the other two cases: it's not easy to echo such a long text through a pipe to sqlite so I'd recommend saving it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
+
+```
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'ENG_Vbar1\' and head_symbol=\'ENG_V\' and non_head_symbol=\'ENG_NP\'\;|sqlite3 m1.db
+```
+
+The third case: Copy all .cpp files (except the gensrc.cpp itself) from the project subdirectory /gensrc to the build/hi_desktop directory. Save the action implementation (without the quotes in the beginning and in the end) as a file called e.g. main_verb in the build/hi_desktop directory. Then update the action field of the corresponding grammar rule with the action snippet file name:
+
+```
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'ENG_Vbar1\' and head_symbol=\'ENG_V\' and non_head_symbol=\'ENG_NP\'\;|sqlite3 m1.db
+```
+
+We still have two other cases where the main verb needs to be marked: in case of statements and questions. The action code for statements ('ENG_Vbar2: ENG_N_Sg ENG_V_Aux') looks a bit different:
+```
+"const node_info& main_node=sparser->get_node_info($2);
+const node_info& dependent_node=sparser->get_node_info($1);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+std::string parent_symbol="ENG_Vbar2";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
+```
+Note, that the main node here is the second node ($2) as in this model the predicate is the root but this will be explained later in the semantics section.
+
 ...
 
 The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
