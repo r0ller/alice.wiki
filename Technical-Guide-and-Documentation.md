@@ -1149,6 +1149,9 @@ If you check the output at for example [jsonlint.com](https://jsonlint.com), you
 }
 ```
 The result is a json structure containing all the analyses in an array which is sorted according to the rank of the analyses. Ranking is currently based on the best (the less CONs the better) and longest match. This means that the analysis found in the array at the first position (i.e. index 0) could be analysed along the longest path and contains the least CONs.
+
+If there's any linguistic feature that you want to add at a syntactic level then the grammar rules are the right place to do so. Such a mandatory feature is to mark a verb as main verb as more than one verb may appear in a sentence even though it's not the case in our simple examples. Currently there isn't any logic at hand that could figure it out and do that automatically. It does not make sense to mark a verb as main verb in a rule which is applied whenever a verb in a sentence pops up since all verbs will be marked as main verb then. But rather when two phrases or parts of a sentence get combined.
+
 ...
 
 The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
