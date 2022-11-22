@@ -857,6 +857,7 @@ insert into SYMBOLS values('ENG_CON','ENG',NULL);
 insert into SYMBOLS values('ENG_CON_lfea_3sg','ENG',NULL);
 insert into SYMBOLS values('ENG_CON_lfea_GEN','ENG',NULL);
 insert into SYMBOLS values('ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_3sgGEN','ENG',NULL);
 insert into SYMBOLS values('ENG_1CON','ENG',NULL);
 
 insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
@@ -915,8 +916,8 @@ insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
 insert into GRAMMAR values('ENG','ENG_CON','t_ENG_CON_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_CON_lfea_3sg','t_ENG_CON_3sg',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_CON_lfea_GEN','t_ENG_CON_GEN',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON','ENG_CON','ENG_CON_lfea_3sg',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_GEN','ENG_CON','ENG_CON_lfea_GEN',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_3sgGEN','ENG_CON_lfea_3sg','ENG_CON_lfea_GEN',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_GEN','ENG_CON','ENG_CON_3sgGEN',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_1CON','ENG_CON',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_N_Stem','t_ENG_N_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_N_lfea_Pl','t_ENG_N_Pl',NULL,NULL,NULL);
@@ -983,6 +984,10 @@ insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
 /*}Questions related rules*/
 
 COMMIT;
+/*insert into SYMBOLS values('ENG_nCON','ENG',NULL);*/
+/*insert into GRAMMAR values('ENG','ENG_nCON','ENG_1CON','ENG_CON',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_nCON','ENG_nCON','ENG_CON',NULL,NULL);*/
+/*insert into GRAMMAR values('ENG','ENG_N_Pl','ENG_nCON',NULL,NULL,NULL);*/
 ```
 
 Copy all those into m1content.sql and create the database:
