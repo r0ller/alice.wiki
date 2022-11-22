@@ -17,7 +17,7 @@ NOTE: This page is under construction.
   - [Morphology](#Morphology-1)  
   - [Syntactic rules](#Syntactic-rules-1)  
   - [Generating a parse tree via machine learning](#Option-3)  
-  - [Semantic rules](#Semantic-rules)  
+  - [Semantic rules](#Semantic-rules-1)  
   - [Tagging](#Tagging)  
   - [Triggering semantic action](#Triggering-semantic-action)  
   - [Targeting Android](#Targeting-Android)  
@@ -1286,15 +1286,15 @@ main_node_symbol: The symbol to be looked up in the subtree.
 main_node_lexeme: The lexeme to be looked up in the subtree.  
 main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup.  
 main_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
-main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct.  
+main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
 dependent_node_symbol: The symbol to be looked up in the subtree.  
 dependent_node_lexeme: The lexeme to be looked up in the subtree.  
 dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup.  
 dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
-dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct.  
+dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
 lid: A language id matching a value in the LANGUAGES table.  
 
-The following entry will trigger semantic validation for the syntactic rule 'ENG_Vbar1: ENG_V ENG_NP' by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of ENG_V, other words having grammatical category 'N' (i.e. noun) in the parser tree of ENG_NP and finally checking if the words found for ENG_V have the words found for ENG_NP as their dependencies.
+The following entry will trigger semantic validation for the syntactic rule 'ENG_Vbar1: ENG_V ENG_NP' by looking for lexemes having grammatical category 'V' (i.e. verb) in the parser tree of ENG_V, other lexemes having grammatical category 'N' (i.e. noun) in the parser tree of ENG_NP and finally checking if the lexemes found for ENG_V have the lexemes found for ENG_NP as their dependencies in the DEPLOEX table.
 ```
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
