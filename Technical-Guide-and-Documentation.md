@@ -735,7 +735,7 @@ ENG_Punct_Imp: ENG_Punct_Stem ENG_Punct_ExclamationMark
 S: ENG_VP_Imp ENG_Punct_Imp
 ```
 
-These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just onw way of modelling a grammar for our use case:
+These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just one way of modelling a grammar for our use case:
 
 ```
 PRAGMA foreign_keys = ON;
@@ -938,7 +938,6 @@ insert into GRAMMAR values('ENG','ENG_V_Aux','ENG_V','ENG_V_lfea_Aux',NULL,NULL)
 insert into GRAMMAR values('ENG','ENG_PP','ENG_PREP','ENG_NP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_NP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_PP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_V','ENG_DP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DET_Stem','t_ENG_DET_Stem',NULL,NULL,NULL);
@@ -998,6 +997,12 @@ Using the [test tools](https://github.com/r0ller/alice/wiki#tests-nltk-based) yo
 ../remove_stex_output_duplicates.sh m1stex.txt
 ../stax m1stex.txt_unique
 ```
+
+The output of stax will generate sentences that may surprise you like 'list peter's today with contacts !' no matter how carefully you craft your grammar. It's normal for grammars to generate sentences that are syntactically correct but make no sense like the famous example of ['colourless green ideas sleep furiously'](https://en.wikipedia.org/wiki/Colorless_green_ideas_sleep_furiously). Of course, the possibility to generate syntactically incorrect sentences shall be eliminated. Please, excuse me if there are any in this demo grammar. Sometimes it's difficult to write rules that do not accept a certain input as usually rules are created to accept something. In that case, the generated coding can be modified (we'll discuss this later as well) to return a bison error by indicating the system to use a specific code for the action handler that does exactly that:
+```
+insert into GRAMMAR values('ENG','A','B','C',NULL,'"YYERROR;"');
+```
+In case that 'A: B C' is resolved, the action handler code will call 'YYERROR' -see it listed in the [bison documentation](https://www.gnu.org/software/bison/manual/html_node/Action-Features.html).
 
 At this point you can also build a library that's capable of carrying out a syntactic analysis of a text input.
 
