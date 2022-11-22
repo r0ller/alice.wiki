@@ -1267,35 +1267,35 @@ The depolex entries in the example therefore mean that the word 'contact' (with 
 
 Based on the dependency hierarchy and the nodes combined in the syntax tree, the rule_to_rule_map entries can be set up. So we need to follow the path bottom up to the root in the syntax tree for the terminals to identify where two nodes get combined. This we can find out if we check the result of the previous execution of the interpreter for our example sentence.
 
-There is one combinations in the analysis we'd need to validate semantically to see if the combination of the verb and the noun makes sense
-which means we need to take this entry:
+There is one combination in the analysis we'd need to validate semantically to see if the combination of the verb and the noun makes sense
+which means we need to make an entry for the rule:
 ```
-
+ENG_Vbar1: ENG_V ENG_NP
 ```
 
 Before inserting anything in the rule_to_rule_map, here are the fields with their meaning:  
 
-parent_symbol:  
-head_root_symbol:  
-non_head_root_symbol:  
-step:  
-failover: smallest value: 1; NULL or 0 means end of rule chain. A failover step is only executed if the current step failed (e.g. either symbols or functors are not found)  
-successor: smallest value: 1; NULL or 0 means end of rule chain. A successor step is only executed if the current step succeeded  
-main_node_symbol:  
-main_node_lexeme:  
-main_lookup_root:  
-main_lookup_subtree_symbol:  
-main_set_op:  
-dependent_node_symbol:  
-dependent_node_lexeme:  
-dependency_lookup_root:  
-dependency_lookup_subtree_symbol:  
-dependent_set_op:  
-lid:  
+parent_symbol: The parent (left hand side) symbol in the syntactic rule mapped.  
+head_root_symbol: The head symbol of the right hand side symbols in the syntactic rule mapped.  
+non_head_root_symbol: The non-head symbol of the right hand side symbols in the syntactic rule mapped.  
+step: An integer (starting at 1) representing the number of the step for the same syntactic rule since a syntactic rule may be mapped to a sequence of semantic rules.  
+failover: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A failover step is only executed if the current step failed (e.g. either symbols or functors are not found). A failover step must be greater than the current step to continue evaluating the rule chain. A smaller value results in an error. Setting it to the value of the current step means "no problem" and evaluates to true, resulting in a valid combination.  
+successor: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A successor step is only executed if the current step succeeded. A successor step must be greater than the current step to continue evaluating the rule chain. A value smaller than or equal to the value of the current step results in an error.  
+main_node_symbol: The symbol to be looked up in the subtree.  
+main_node_lexeme: The lexeme to be looked up in the subtree.  
+main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup.  
+main_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
+main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct.  
+dependent_node_symbol: The symbol to be looked up in the subtree.  
+dependent_node_lexeme: The lexeme to be looked up in the subtree.  
+dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup.  
+dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
+dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct.  
+lid: A language id matching a value in the LANGUAGES table.  
 
 The following entry will trigger semantic validation for the syntactic rule _1_0->_10_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
 ```
-insert into RULE_TO_RULE_MAP values( '_1_0', '_10_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
 
