@@ -1071,7 +1071,84 @@ S->ENG_VP_Imp ENG_Punct_Imp
 There are 1 analyses.
 {"analyses":[{"morphology":[{"morpheme id":"2","word":"call","lexeme":"CALLENGV","stem":"call","gcat":"V","tags":["call[stem]","V"]},{"morpheme id":"3","word":"peter","lexeme":"peter","stem":"peter","gcat":"CON","tags":["peter[stem]","CON"]},{"morpheme id":"4","word":"!","lexeme":"!","stem":"!","gcat":"Punct","tags":["![stem]","Punct","ExclamationMark"]}],"syntax":[{"symbol":"S","left child":{"symbol":"ENG_VP_Imp","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Sg","left child":{},"right child":{"symbol":"ENG_1CON","left child":{},"right child":{"symbol":"ENG_CON","morpheme id":"3"}}}}}}},"right child":{"symbol":"ENG_Punct_Imp","left child":{"symbol":"ENG_Punct_Stem","morpheme id":"4"},"right child":{"symbol":"ENG_Punct_ExclamationMark"}}}]}]}
 ```
-
+If you check the output at for example [jsonlint.com](https://jsonlint.com), you'll see how the rules are applied:
+```
+{
+	"analyses": [{
+		"morphology": [{
+			"morpheme id": "2",
+			"word": "call",
+			"lexeme": "CALLENGV",
+			"stem": "call",
+			"gcat": "V",
+			"tags": ["call[stem]", "V"]
+		}, {
+			"morpheme id": "3",
+			"word": "peter",
+			"lexeme": "peter",
+			"stem": "peter",
+			"gcat": "CON",
+			"tags": ["peter[stem]", "CON"]
+		}, {
+			"morpheme id": "4",
+			"word": "!",
+			"lexeme": "!",
+			"stem": "!",
+			"gcat": "Punct",
+			"tags": ["![stem]", "Punct", "ExclamationMark"]
+		}],
+		"syntax": [{
+			"symbol": "S",
+			"left child": {
+				"symbol": "ENG_VP_Imp",
+				"left child": {},
+				"right child": {
+					"symbol": "ENG_Vbar1",
+					"left child": {
+						"symbol": "ENG_V",
+						"left child": {},
+						"right child": {
+							"symbol": "ENG_V_Stem",
+							"morpheme id": "2"
+						}
+					},
+					"right child": {
+						"symbol": "ENG_NP",
+						"left child": {},
+						"right child": {
+							"symbol": "ENG_N",
+							"left child": {},
+							"right child": {
+								"symbol": "ENG_N_Sg",
+								"left child": {},
+								"right child": {
+									"symbol": "ENG_1CON",
+									"left child": {},
+									"right child": {
+										"symbol": "ENG_CON",
+										"morpheme id": "3"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"right child": {
+				"symbol": "ENG_Punct_Imp",
+				"left child": {
+					"symbol": "ENG_Punct_Stem",
+					"morpheme id": "4"
+				},
+				"right child": {
+					"symbol": "ENG_Punct_ExclamationMark"
+				}
+			}
+		}]
+	}]
+}
+```
+The result is a json structure containing all the analyses in an array which is sorted according to the rank of the analyses. Ranking is currently based on the best (the less CONs the better) and longest match. This means that the analysis found in the array at the first position (i.e. index 0) could be analysed along the longest path and contains the least CONs.
 ...
 
 The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
