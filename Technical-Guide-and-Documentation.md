@@ -996,7 +996,7 @@ Using the [test tools](https://github.com/r0ller/alice/wiki#tests-nltk-based) yo
 ```
 ../stex m1.db ENG 10d list,call,contacts,with,peter,the,first,last > m1stex.txt
 ../remove_stex_output_duplicates.sh m1stex.txt
-../stax m1stex.txt_unique stemmed_corpus.txt
+../stax m1stex.txt_unique
 ```
 
 At this point you can also build a library that's capable of carrying out a syntactic analysis of a text input.
