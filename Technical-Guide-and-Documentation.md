@@ -952,6 +952,7 @@ insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_V','ENG_DP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DET_Stem','t_ENG_DET_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Ord',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Nom',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_N',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Num_Stem','t_ENG_Num_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Num','ENG_Num_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Num_lfea_Ord','t_ENG_Num_Ord',NULL,NULL,NULL);
