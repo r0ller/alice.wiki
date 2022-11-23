@@ -1170,7 +1170,7 @@ logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+
 $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 ```
 
-We may either insert this content directly in the corresponding action field of the rule in an editor, directly in the m1.db or create an action snippet file for it and put that file name as content in the action field. If you add the action handler in an editor, don't forget to regenrate the db. To make sure that the change lands at the right place, I show the other two cases: it's not easy to echo such a long text through a pipe to sqlite so I'd recommend saving it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
+We may either insert this content directly in the corresponding action field of the rule in an editor, directly in the m1.db or create an action snippet file for it and put that file name as content in the action field. If you add the action handler in an editor, don't forget to regenerate the db and do NOT add a line break before the opening quote rather bring the opening apostrophe to the same line where the quote is. To make sure that the change lands at the right place, I show the other two cases: it's not easy to echo such a long text through a pipe to sqlite so I'd recommend saving it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
 
 ```
 action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'ENG_Vbar1\' and head_symbol=\'ENG_V\' and non_head_symbol=\'ENG_NP\'\;|sqlite3 m1.db
