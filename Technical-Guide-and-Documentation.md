@@ -397,7 +397,7 @@ ENG_N	:	ENG_N_Sg
 };
 ```
 
-Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix.
+Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix. TODO: Explain implicit call to check_prerequisite_symbols().
 
 ```
 ENG_Vbar1	:	ENG_V ENG_NP
@@ -411,6 +411,15 @@ ENG_Vbar1	:	ENG_V ENG_NP
 ```
 
 Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
+
+add_feature_to_leaf() -v1  
+
+add_feature_to_leaf() -v2  
+
+add_feature_to_leaf() -v3  
+
+get_node_info()  
+
 
 #### Option 2.
 
