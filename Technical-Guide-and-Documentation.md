@@ -1301,12 +1301,12 @@ failover: smallest value: 1; NULL or 0 means end of rule chain, results in a val
 successor: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A successor step is only executed if the current step succeeded. A successor step must be greater than the current step to continue evaluating the rule chain. A value smaller than or equal to the value of the current step results in an error.  
 main_node_symbol: The symbol to be looked up in the subtree.  
 main_node_lexeme: The lexeme to be looked up in the subtree.  
-main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup.  
+main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as main node(s) regardless of the order the nodes were passed to combine_nodes().  
 main_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
 main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
 dependent_node_symbol: The symbol to be looked up in the subtree.  
 dependent_node_lexeme: The lexeme to be looked up in the subtree.  
-dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup.  
+dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as dependent node(s) regardless of the order the nodes were passed to combine_nodes().  
 dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
 dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
 lid: A language id matching a value in the LANGUAGES table.  
@@ -1316,12 +1316,13 @@ The following entry will trigger semantic validation for the syntactic rule 'ENG
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
+When building the semantic model the most important thing you should keep an eye on is that the semantic rules (RULE_TO_RULE_MAP) and the dependencies (DEPOLEX) go hand in hand. Nodes get combined according to the semantic rules but those combinations are validated in the end based on the dependencies being fulfilled by the lexemes of those combined nodes. Another thing which needs some attention that although syntactic rules and semantic rules are pretty much mapped onto each other but sometimes the semantic head is different than the syntactic one. In such cases, the semantic head needs to be the head when combining two nodes (i.e. writing semantic rules) in order to be able to build a dependency tree according to the dependencies modelled in DEPOLEX.
+
 After all these changes, an interpreter can be built that's capable of semantic analysis as well.  
-TODO: add detailed steps.
 
 The complete sql content is as follows:
 ```
-TODO
+TODO: add sql content and detailed steps to build after that
 ```
 
 To be able to build an interpeter that can analyse all the sentences in the use case, this is the necessary sql content:
