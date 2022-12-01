@@ -2168,6 +2168,11 @@ tlid: translation language id - the language id to which a translation can be ca
 imp_counter: technical field used during source generation (gensrc), set it to 1  
 definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
 
+The assignment must be set for the functor as well so that it looks like:
+```
+insert into FUNCTORS values('LISTENGV', '1', 'LISTENGV_1');
+```
+
 Let's create a directory called 'functors'. In the build directory issue:
 ```
 mkdir hi_desktop/functors
@@ -2380,7 +2385,60 @@ What shows up at the bottom of the interpretation finally, is not part of the an
 }
 ```
 
-As you can see, the current implementation returned a json object. The generated scripts can do whatever you want but depending on the platform it runs on they may or may not have access to all capabilities of the device. In cases when not, it's practical to define a certain structure which the caller can easily process. The example above may be used to call a native function called 'fetchContacts' with the parameters in 'params' -even though in the example it's not that useful yet. Let's make it better.
+As you can see, the current implementation returned a json object. The generated scripts can do whatever you want but depending on the platform it runs on they may or may not have access to all capabilities of the device. In cases when not, it's practical to define a certain structure which the caller can easily process. The example above may be used to call a native function called 'fetchContacts' with the parameters in 'params' -even though in the example it's not that useful yet. Let's make it better and add some more entries to FUNCTOR_DEFS:
+
+```
+insert into FUNCTOR_DEFS values('CONTACTENGN_1', 'js', '1', 'contactengn_1.js');
+insert into FUNCTOR_DEFS values('WITHENGPREP_1', 'js', '1', 'withengprep_1.js');
+```
+
+Change the functor assignments in the FUNCTOR table accordingly:
+```
+insert into FUNCTORS values('CONTACTENGN', '1', 'CONTACTENGN_1');
+insert into FUNCTORS values('WITHENGPREP', '1', 'WITHENGPREP_1');
+```
+
+Let's create the implementations as well in the functors directory for 'contactengn_1.js':
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('WITHENGPREP_1')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            contact=arguments[i+2];
+            break;
+        }
+    }
+}
+return contact;
+```
+
+Also for 'withengprep_1.js':
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('CON_')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            con=JSON.parse(arguments[i+2]);
+            if(contact.length>0)contact=contact+" "+con.stem;
+            else contact=con.stem;
+        }
+    }
+}
+return contact;
+```
+If we rebuild the interpreter like:
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+make desktop_parser
+make shared_native_lib
+```
+
+After starting it and typing 'list contacts with peter !' the generated code will return at the bottom:
+```
+{ action: 'fetchContacts', params: [ 'peter' ] }
+```
+
 
 ## Machine Learning aided modelling
 
