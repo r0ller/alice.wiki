@@ -2347,11 +2347,40 @@ return result;
 return LISTENGV_1_1_out=LISTENGV_1_1('LISTENGV_1_1',['CONTACTENGN_3_out','LISTENGV_1_1_morphology'],CONTACTENGN_3_out,LISTENGV_1_1_morphology);
 ```
 This is not json but the code generated for the natural language text which I formatted here manually to be able to read it easier. It begins with a copy of what was inserted in the ANALYSES_DEPS table but it's irrelevant (and will be removed as it proved to be unnecessary). As you can see, there's a generated declaration for the functor implemented for 'list'. However, it's not called LISTENGV_1 as entered in FUNCTOR_DEFS but LISTENGV_1_1. That's because the transciptor concatenates the node id of the corresponding node in the semantic parse tree. If you look up the node in the semantics section with id 1, you'll see that it's functor id matches that of the functor in the functors section. But that's a system implementation detail that's not necessary to know to be able to use it. The parameter list of the function is generated as follows:  
-- function name
-- parameter list
+- function name: js - functionName; sh - as shell script functions don't have named parameters, access as $1
+- parameter list: js - parameterList; sh - as shell script functions don't have named parameters, access as $2
 - values of the parameters in the parameter list
 
-It's done that way so that one can check in the implementation of the function dynamically which function is being executed and the names of the available parameters as well. The function name is usually not necessary and is probably also bad practice to build some logic based on that. The list of parameters is pretty much necessary though and unfortuantely there's no other way to make them available as their names are also generated just like the function names depending on which other function yields them. By this, I mean that the result of each function is stored in a variable generated from the name of the function and an '_out' suffix. For example, the last row of the output above is LISTENGV_1_1_out which is the variable in which the result of the LISTENGV_1_1 is stored. Though, as LISTENGV_1_1 is the function of the main verb, it is only used to return the end result. If we check the declaration of LISTENGV_1_1, we can see that it gets a 'CONTACTENGN_3_out' and a 'LISTENGV_1_1_morphology' parameter as well.  'CONTACTENGN_3_out' is the result of the functor of its dependency 'CONTACTENGN' as shown in the semantics parse tree. The strange thing here is that we haven't implemented anything for 'CONTACTENGN'. If there's no implementation for a functor, the system still generates an output variable for it and assigns the corresponding morphological analysis based on the morpheme id of the node in the semantics parse tree. This is just for convenience as there are dependencies that don't really need a functor implementation. If a functor has an implementation, it also gets its morphological analysis as a parameter anyway as it usually comes handy. This is what appears for LISTENGV_1_1 in its declaration as 'LISTENGV_1_1_morphology'.
+It's done that way so that one can check in the implementation of the function dynamically which function is being executed and the names of the available parameters as well. The function name is usually not necessary (except in case of shell scripts, see later) and is probably also bad practice to build some logic based on that. The list of parameters is pretty much necessary though and unfortuantely there's no other way to make them available as their names are also generated just like the function names depending on which other function yields them. By this, I mean that the result of each function is stored in a variable generated from the name of the function and an '_out' suffix. For example, the last row of the output above is LISTENGV_1_1_out which is the variable in which the result of the LISTENGV_1_1 is stored. Though, as LISTENGV_1_1 is the function of the main verb, it is only used to return the end result. If we check the declaration of LISTENGV_1_1, we can see that it gets a 'CONTACTENGN_3_out' and a 'LISTENGV_1_1_morphology' parameter as well.  'CONTACTENGN_3_out' is the result of the functor of its dependency 'CONTACTENGN' as shown in the semantics parse tree. The strange thing here is that we haven't implemented anything for 'CONTACTENGN'. If there's no implementation for a functor, the system still generates an output variable for it and assigns the corresponding morphological analysis based on the morpheme id of the node in the semantics parse tree. This is just for convenience as there are dependencies that don't really need a functor implementation. If a functor has an implementation, it also gets its morphological analysis as a parameter anyway as it usually comes handy. This is what appears for LISTENGV_1_1 in its declaration as 'LISTENGV_1_1_morphology'.  
+
+As mentioned, all that applies to both the js and the sh transcriptors. The only difference is that shell script functions cannot return anything but integers for historical reasons so instead of returning the result, you must put it in the variable name what the system generates to store the result of the function. This is the only case where the function name comes handy. For example, if you have the result in a variable called 'out', you can assign its value to the generated one (what other functions will expect to receive):
+```
+eval "$1"_out='"$out"';
+```
+
+That's what I meant by the peculiarities of the functor implementations. Now, you may understand why it's necessary to iterate over the list of parameters in the implementation of the functor of LISTENGV:
+- parameter names are generated (suffixed at least)
+- depending on the dependencies found for a lexeme in the sentence, certain parameters may not even be present
+- get the position of the parameter in the arguments list by which it can be accessed (see 'arguments[i+2]' where +2 offsets the first two params)
+
+This shouldn't impact performance much though as it's unusual for a functor to have that many parameters.  
+
+What shows up at the bottom of the interpretation finally, is not part of the analyses but that's the result of the executed code:
+```
+{
+
+  action: 'fetchContacts',
+
+  params: [
+
+    '{"morpheme id":"4","word":"contacts","lexeme":"CONTACTENGN","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}'
+
+  ]
+
+}
+```
+
+As you can see, the current implementation returned a json object. The generated scripts can do whatever you want but depending on the platform it runs on they may or may not have access to all capabilities of the device. In cases when not, it's practical to define a certain structure which the caller can easily process. The example above may be used to call a native function called 'fetchContacts' with the parameters in 'params' -even though in the example it's not that useful yet. Let's make it better.
 
 ## Machine Learning aided modelling
 
