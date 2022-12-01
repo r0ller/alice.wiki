@@ -2196,7 +2196,162 @@ make desktop_parser
 make shared_native_lib
 ```
 
-Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set to the functors directory.
+Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set to the functors directory. If you start the interpreter and type the sentence 'list contacts !', you should get an analysis like:
+```
+{
+	"analyses": [{
+		"morphology": [{
+			"morpheme id": "2",
+			"word": "list",
+			"lexeme": "LISTENGV",
+			"stem": "list",
+			"gcat": "V",
+			"tags": ["list[stem]", "V"]
+		}, {
+			"morpheme id": "4",
+			"word": "contacts",
+			"lexeme": "CONTACTENGN",
+			"stem": "contact",
+			"gcat": "N",
+			"tags": ["contact[stem]", "N", "Pl"]
+		}, {
+			"morpheme id": "5",
+			"word": "!",
+			"lexeme": "!",
+			"stem": "!",
+			"gcat": "Punct",
+			"tags": ["![stem]", "Punct", "ExclamationMark"]
+		}],
+		"syntax": [{
+			"symbol": "S",
+			"left child": {
+				"symbol": "ENG_VP_Imp",
+				"left child": {},
+				"right child": {
+					"symbol": "ENG_Vbar1",
+					"left child": {
+						"symbol": "ENG_V",
+						"left child": {},
+						"right child": {
+							"symbol": "ENG_V_Stem",
+							"morpheme id": "2"
+						}
+					},
+					"right child": {
+						"symbol": "ENG_NP",
+						"left child": {},
+						"right child": {
+							"symbol": "ENG_N",
+							"left child": {},
+							"right child": {
+								"symbol": "ENG_N_Pl",
+								"left child": {
+									"symbol": "ENG_N_Stem",
+									"morpheme id": "4"
+								},
+								"right child": {
+									"symbol": "ENG_N_lfea_Pl"
+								}
+							}
+						}
+					}
+				}
+			},
+			"right child": {
+				"symbol": "ENG_Punct_Imp",
+				"left child": {
+					"symbol": "ENG_Punct_Stem",
+					"morpheme id": "5"
+				},
+				"right child": {
+					"symbol": "ENG_Punct_ExclamationMark"
+				}
+			}
+		}],
+		"semantics": [{
+			"id": "1",
+			"functor": "LISTENGV",
+			"d_key": "1",
+			"morpheme id": "2",
+			"tags": {},
+			"functor id": "LISTENGV_1",
+			"dependencies": [{
+				"id": "3",
+				"functor": "CONTACTENGN",
+				"d_key": "1",
+				"morpheme id": "4",
+				"tags": {},
+				"functor id": ""
+			}]
+		}],
+		"functors": [{
+			"functor id": "LISTENGV_1",
+			"definition": "contact=\"\";for(i=0;i<parameterList.length;++i){    if(parameterList[i].indexOf('CONTACTENGN_')>-1){        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){            contact=arguments[i+2];            break;        }    }}let result={action:'fetchContacts',params:[contact]};return result;"
+		}],
+		"analysis_deps": [{
+			"source": "test",
+			"timestamp": 1669899146,
+			"sentence": "list contacts !",
+			"rank": 0,
+			"a_counter": 1,
+			"mood": "imperative",
+			"function": "LISTENGV_1_1",
+			"counter": 0,
+			"level": 0,
+			"word": "list",
+			"lexeme": "",
+			"d_key": 0,
+			"d_counter": 0,
+			"dependency": "LISTENGV",
+			"ref_d_key": 1,
+			"tags": ""
+		}, {
+			"source": "test",
+			"timestamp": 1669899146,
+			"sentence": "list contacts !",
+			"rank": 0,
+			"a_counter": 1,
+			"mood": "imperative",
+			"function": "CONTACTENGN_3",
+			"counter": 1,
+			"level": 1,
+			"word": "contacts",
+			"lexeme": "LISTENGV",
+			"d_key": 1,
+			"d_counter": 1,
+			"dependency": "CONTACTENGN",
+			"ref_d_key": 1,
+			"tags": ""
+		}]
+	}]
+}
+```
+The functors section now contains the functor for 'list' and even its implementation. The desktop client implementation also prints the transcribed script which in this case is:
+```
+analysis_deps='[{\"source\":\"test\",\"timestamp\":1669899146,\"sentence\":\"list contacts !\",\"rank\":0,\"a_counter\":1,\"mood\":\"imperative\",\"function\":\"LISTENGV_1_1\",\"counter\":0,\"level\":0,\"word\":\"list\",\"lexeme\":\"\",\"d_key\":0,\"d_counter\":0,\"dependency\":\"LISTENGV\",\"ref_d_key\":1,\"tags\":\"\"},{\"source\":\"test\",\"timestamp\":1669899146,\"sentence\":\"list contacts !\",\"rank\":0,\"a_counter\":1,\"mood\":\"imperative\",\"function\":\"CONTACTENGN_3\",\"counter\":1,\"level\":1,\"word\":\"contacts\",\"lexeme\":\"LISTENGV\",\"d_key\":1,\"d_counter\":1,\"dependency\":\"CONTACTENGN\",\"ref_d_key\":1,\"tags\":\"\"}]';
+CONTACTENGN_3_out="{\"morpheme id\":\"4\",\"word\":\"contacts\",\"lexeme\":\"CONTACTENGN\",\"stem\":\"contact\",\"gcat\":\"N\",\"tags\":[\"contact[stem]\",\"N\",\"Pl\"]}";
+LISTENGV_1_1_morphology="{\"morpheme id\":\"2\",\"word\":\"list\",\"lexeme\":\"LISTENGV\",\"stem\":\"list\",\"gcat\":\"V\",\"tags\":[\"list[stem]\",\"V\"]}";
+function LISTENGV_1_1(functionName,parameterList,CONTACTENGN_3_out,LISTENGV_1_1_morphology){
+contact="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('CONTACTENGN_')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            contact=arguments[i+2];
+            break;
+        }
+    }
+}
+let result={action:'fetchContacts',params:[contact]};
+return result;
+};
+return LISTENGV_1_1_out=LISTENGV_1_1('LISTENGV_1_1',['CONTACTENGN_3_out','LISTENGV_1_1_morphology'],CONTACTENGN_3_out,LISTENGV_1_1_morphology);
+```
+This is not json but the code generated for the natural language text which I formatted here manually to be able to read it easier. It begins with a copy of what was inserted in the ANALYSES_DEPS table but it's irrelevant (and will be removed as it proved to be unnecessary). As you can see, there's a generated declaration for the functor implemented for 'list'. However, it's not called LISTENGV_1 as entered in FUNCTOR_DEFS but LISTENGV_1_1. That's because the transciptor concatenates the node id of the corresponding node in the semantic parse tree. If you look up the node in the semantics section with id 1, you'll see that it's functor id matches that of the functor in the functors section. But that's a system implementation detail that's not necessary to know to be able to use it. The parameter list of the function is generated as follows:  
+- function name
+- parameter list
+- values of the parameters in the parameter list
+
+It's done that way so that one can check in the implementation of the function dynamically which function is being executed and the names of the available parameters as well. The function name is usually not necessary and is probably also bad practice to build some logic based on that. The list of parameters is pretty much necessary though and unfortuantely there's no other way to make them available as their names are also generated just like the function names depending on which other function yields them. By this, I mean that the result of each function is stored in a variable generated from the name of the function and an '_out' suffix. For example, the last row of the output above is LISTENGV_1_1_out which is the variable in which the result of the LISTENGV_1_1 is stored. Though, as LISTENGV_1_1 is the function of the main verb, it is only used to return the end result. If we check the declaration of LISTENGV_1_1, we can see that it gets a 'CONTACTENGN_3_out' and a 'LISTENGV_1_1_morphology' parameter as well.  'CONTACTENGN_3_out' is the result of the functor of its dependency 'CONTACTENGN' as shown in the semantics parse tree. The strange thing here is that we haven't implemented anything for 'CONTACTENGN'. If there's no implementation for a functor, the system still generates an output variable for it and assigns the corresponding morphological analysis based on the morpheme id of the node in the semantics parse tree. This is just for convenience as there are dependencies that don't really need a functor implementation. If a functor has an implementation, it also gets its morphological analysis as a parameter anyway as it usually comes handy. This is what appears for LISTENGV_1_1 in its declaration as 'LISTENGV_1_1_morphology'.
 
 ## Machine Learning aided modelling
 
