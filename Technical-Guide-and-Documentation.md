@@ -1255,9 +1255,7 @@ Let's take the example of 'list contacts !' where 'contacts' is the argument of 
 like:
 ```
 insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACTENGN', '1');
-insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, '1', NULL, '0', 'WITHENGPREP', '1');
-insert into DEPOLEX values('WITHENGPREP', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
-insert into DEPOLEX values('CON', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
+insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
 ```
 
 Copy the entry to a file e.g. depolex.sql and issue:
@@ -1600,9 +1598,7 @@ insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
 /*}Questions related rules*/
 
 insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACTENGN', '1');
-insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, '1', NULL, '0', 'WITHENGPREP', '1');
-insert into DEPOLEX values('WITHENGPREP', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
-insert into DEPOLEX values('CON', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
+insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
 
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 
@@ -1706,7 +1702,7 @@ TRUE
 There are 1 analyses.
 transcripting:LISTENGV_1
 transcripting:CONTACTENGN_1
-{"analyses":[{"morphology":[{"morpheme id":"2","word":"list","lexeme":"LISTENGV","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"4","word":"contacts","lexeme":"CONTACTENGN","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"5","word":"!","lexeme":"!","stem":"!","gcat":"Punct","tags":["![stem]","Punct","ExclamationMark"]}],"syntax":[{"symbol":"S","left child":{"symbol":"ENG_VP_Imp","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Pl","left child":{"symbol":"ENG_N_Stem","morpheme id":"4"},"right child":{"symbol":"ENG_N_lfea_Pl"}}}}}},"right child":{"symbol":"ENG_Punct_Imp","left child":{"symbol":"ENG_Punct_Stem","morpheme id":"5"},"right child":{"symbol":"ENG_Punct_ExclamationMark"}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"2","tags":{},"functor id":"","dependencies":[{"id":"3","functor":"CONTACTENGN","d_key":"1","morpheme id":"4","tags":{},"functor id":""}]}],"functors":[],"analysis_deps":[{"source":"test","timestamp":1669893034,"sentence":"list contacts !","rank":0,"a_counter":1,"mood":"imperative","function":"LISTENGV_1","counter":0,"level":0,"word":"list","lexeme":"","d_key":0,"d_counter":0,"dependency":"LISTENGV","ref_d_key":1,"tags":""},{"source":"test","timestamp":1669893034,"sentence":"list contacts !","rank":0,"a_counter":1,"mood":"imperative","function":"CONTACTENGN_3","counter":1,"level":1,"word":"contacts","lexeme":"LISTENGV","d_key":1,"d_counter":1,"dependency":"CONTACTENGN","ref_d_key":1,"tags":""}]}]}
+{"analyses":[{"morphology":[{"morpheme id":"2","word":"list","lexeme":"LISTENGV","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"4","word":"contacts","lexeme":"CONTACTENGN","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"5","word":"!","lexeme":"!","stem":"!","gcat":"Punct","tags":["![stem]","Punct","ExclamationMark"]}],"syntax":[{"symbol":"S","left child":{"symbol":"ENG_VP_Imp","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Pl","left child":{"symbol":"ENG_N_Stem","morpheme id":"4"},"right child":{"symbol":"ENG_N_lfea_Pl"}}}}}},"right child":{"symbol":"ENG_Punct_Imp","left child":{"symbol":"ENG_Punct_Stem","morpheme id":"5"},"right child":{"symbol":"ENG_Punct_ExclamationMark"}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"2","tags":{},"functor id":"","dependencies":[{"id":"3","functor":"CONTACTENGN","d_key":"1","morpheme id":"4","tags":{},"functor id":""}]}],"functors":[],"analysis_deps":[{"source":"test","timestamp":1669895343,"sentence":"list contacts !","rank":0,"a_counter":1,"mood":"imperative","function":"LISTENGV_1","counter":0,"level":0,"word":"list","lexeme":"","d_key":0,"d_counter":0,"dependency":"LISTENGV","ref_d_key":1,"tags":""},{"source":"test","timestamp":1669895343,"sentence":"list contacts !","rank":0,"a_counter":1,"mood":"imperative","function":"CONTACTENGN_3","counter":1,"level":1,"word":"contacts","lexeme":"LISTENGV","d_key":1,"d_counter":1,"dependency":"CONTACTENGN","ref_d_key":1,"tags":""}]}]}
 ```
 
 If you check the json analysis, you'll see that now there's a 'semantics' property:
@@ -1800,7 +1796,7 @@ If you check the json analysis, you'll see that now there's a 'semantics' proper
 		"functors": [],
 		"analysis_deps": [{
 			"source": "test",
-			"timestamp": 1669893034,
+			"timestamp": 1669895343,
 			"sentence": "list contacts !",
 			"rank": 0,
 			"a_counter": 1,
@@ -1817,7 +1813,7 @@ If you check the json analysis, you'll see that now there's a 'semantics' proper
 			"tags": ""
 		}, {
 			"source": "test",
-			"timestamp": 1669893034,
+			"timestamp": 1669895343,
 			"sentence": "list contacts !",
 			"rank": 0,
 			"a_counter": 1,
@@ -1836,7 +1832,7 @@ If you check the json analysis, you'll see that now there's a 'semantics' proper
 	}]
 }
 ```
-The semantics shows how the semantic parse tree is built just like the syntax section does for the syntactic parse tree. There are two more new properties: the 'functors' and the 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. It will be explained when treating how statements and questions are handled. The point is that though, each analyses (successful and failed ones too) are stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own. The 'functors' is necessary for text to code generation. It's currently empty but we're coming to that right now. However, if you wish to check first how to build an interpeter that can analyse all the sentences in the use case, the necessary sql content is:
+The semantics shows how the semantic parse tree is built just like the syntax section does for the syntactic parse tree. There are two more new properties: the 'functors' and the 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. It will be explained when treating how statements and questions are handled. The point is that though, each analyses (successful and failed ones too) are stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own. The 'functors' is necessary for text to code generation. It's currently empty but we're coming to that right now. However, if you wish to check first how to build an interpeter that can analyse all the sentences in the use case, the necessary sql content is (what I'll also use as of now):
 ```
 PRAGMA foreign_keys = ON;
 BEGIN;
@@ -2121,7 +2117,6 @@ $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
 insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
 /*}Questions related rules*/
 
-
 insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACTENGN', '1');
 insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, '1', NULL, '0', 'WITHENGPREP', '1');
 insert into DEPOLEX values('WITHENGPREP', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
@@ -2161,11 +2156,10 @@ insert into RULE_TO_RULE_MAP values( 'ENG_VP_Int', 'ENG_Vbar3', 'ENG_NP', '1', N
 
 COMMIT;
 ```
-
-The next step is to add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
+To be able to generate code for natural language text, the functors need to be implemented. Let's add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
 
 ```
-insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
+insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
 ```
 
 The FUNCTOR_DEFS table fields are:  
@@ -2173,6 +2167,36 @@ functor_id: a functor id referenced in the FUNCTORS table
 tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
 imp_counter: technical field used during source generation (gensrc), set it to 1  
 definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
+
+Let's create a directory called 'functors'. In the build directory issue:
+```
+mkdir hi_desktop/functors
+```
+
+Save the following code in the functors directory called 'listengv_1.js':
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('CONTACTENGN_')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            contact=arguments[i+2];
+            break;
+        }
+    }
+}
+let result={action:'fetchContacts',params:[contact]};
+return result;
+```
+Functor implementations have their peculiarities which can be understood if we know how the system generates the code from the functors. The code in the end as earlier mentioned is a result of function compositions. That composition is based on the semantic parse tree which is built according to the semantic model described by the dependencies (in DEPOLEX) and the semantic rules (in RULE_TO_RULE_MAP). The system generates a function for each functor in the analysis using the implementation specified in FUNCTOR_DEFS. The declaration of the functions is generated and must not be done in the functor implementation. Both the currently available js and sh transcriptors work this way. Let's build an interpreter to have a simple example for the explanation:
+
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+make desktop_parser
+make shared_native_lib
+```
+
+Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set to the functors directory.
 
 ## Machine Learning aided modelling
 
