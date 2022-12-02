@@ -2364,7 +2364,7 @@ eval "$1"_out='"$out"';
 ```
 
 That's what I meant by the peculiarities of the functor implementations. Now, you may understand why it's necessary to iterate over the list of parameters in the implementation of the functor of LISTENGV:
-- parameter names are generated (suffixed at least)
+- parameter names are generated or suffixed at least (that's why I look for them by their names without the suffix like XYZ_)
 - depending on the dependencies found for a lexeme in the sentence, certain parameters may not even be present
 - get the position of the parameter in the arguments list by which it can be accessed (see 'arguments[i+2]' where +2 offsets the first two params)
 
@@ -2402,7 +2402,7 @@ Let's create the implementations as well in the functors directory for 'contacte
 ```
 contact="";
 for(i=0;i<parameterList.length;++i){
-    if(parameterList[i].indexOf('WITHENGPREP_1')>-1){
+    if(parameterList[i].indexOf('WITHENGPREP_')>-1){
         if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
             contact=arguments[i+2];
             break;
@@ -2426,6 +2426,8 @@ for(i=0;i<parameterList.length;++i){
 }
 return contact;
 ```
+According to the dependency chain set up in depolex, the function composition looks like: LISTENGV_1(CONTACTENGN_1(WITHENGPREP_1(CON()))). The functor for CON as mentioned earlier does not have any implementation so it returns it morphological analysis to WITHENGPREP_1(). The implementation of WITHENGPREP_1() takes the value of the 'stem' property which is the word itself as it could not be analysed (that's why it is a CON after all). Actually, the code is prepared to handle more than one incoming CONs but we don't need that part now. Then WITHENGPREP_1() returns whatever it found. That return value is passed to CONTACTENGN_1() which does not have any specific logic so it just returns what it gets from WITHENGPREP_1(). Finally, LISTENGV_1() receives the return value of CONTACTENGN_1(), looks it up, creates a command object for the caller and returns that. If there's anything that can be done via a javascript runtime, direct action can be taken (like sending an http request) but calling someone as in this demo, is usually done by the calling program natively. Nevertheless, this example is pretty good to demonstrate that the interpreter can be used even for translations. For example, to generate SQL statements from natural language sentences.
+
 If we rebuild the interpreter like:
 ```
 make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
