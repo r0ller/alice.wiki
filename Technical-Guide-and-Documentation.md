@@ -12,13 +12,6 @@ NOTE: This page is under construction.
   - [Developing and coding a parse tree manually](#Option-1)  
   - [Developing and generating code for a parse tree](#Option-2)  
   - [Semantic rules](#Semantic-rules)  
-  - [Handling relative clauses](#Handling-relative-clauses)
-  - [Handling logical operators](#Handling-logical-operators)
-  - [Handling empty terminals](#Handling-empty-terminals)  
-  - [Handling syntactically incorrect sentences](#Handling-syntactically-incorrect-sentences)
-  - [Handling incomplete sentences](#Handling-incomplete-sentences)
-  - [Handling statements](#Handling-statements)
-  - [Answering questions](#Answering-questions)
 - [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
   - [Lexical analysis](#Lexical-analysis-1)  
   - [Morphology](#Morphology-1)  
@@ -28,6 +21,13 @@ NOTE: This page is under construction.
   - [Tagging](#Tagging)  
   - [Triggering semantic action](#Triggering-semantic-action)  
   - [Targeting Android](#Targeting-Android)  
+- [Advanced topics](#Advanced-topics)
+  - [Handling statements and questions](#Handling-statements-and-questions)
+  - [Relative clauses](#Relative-clauses)
+  - [Logical operators](#Logical-operators)
+  - [Empty terminals](#Empty-terminals)  
+  - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
+  - [Incomplete sentences](#Incomplete-sentences)
 
 ### The concept
 
@@ -88,7 +88,7 @@ hi: this is the interpreter executable, which is always built in the build/ subd
 
 ### Finding a use case
 
-The first thing to do is to think over what do we need this model for. In order to cover both manual and ML aided modelling, two different use cases will be covered. The ML aided modelling use case will be the simpler as generated symbols can complicate matters but everything demonstrated in any of the use cases can be applied to the other. So let's identify a few sentences for the example use cases:
+The first thing to do is to think over what do we need this model for. In order to cover both manual and ML aided modelling, two different use cases will be covered (till I have time to bring the two sections to the same level). The manual modelling is a bit different since when the guide was written for the ML part, the interpreter has got the capability to handle punctuation as well which I also wanted to demonstrate. So let's identify a few sentences for the example use cases:
 
 Use case for machine learning aided modelling (ML):  
 ```
@@ -106,11 +106,9 @@ list contacts with peter !
 call peter !
 call the first/second/third/fourth/.../last !
 call the first/second/third/fourth/.../last one !
-today is peter's birthday .
-when is peter's birthday ?
 ```
 
-As mentioned, the MN modelling will explain more advanced topics like handling not only imperative but indicative and interrogative sentences as well. You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
+You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
 
 ## Manual modelling
 
@@ -3688,3 +3686,16 @@ else Android.fetchContacts("");
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
 
+## Advanced topics
+
+### Handling statements and questions
+
+Let's extend the example use case with a statement and a question:  
+```
+list contacts !
+list contacts with peter !
+call peter !
+call the first/second/third/fourth/.../last !
+today is peter's birthday .
+when is peter's birthday ?
+```
