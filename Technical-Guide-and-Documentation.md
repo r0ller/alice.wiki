@@ -3686,9 +3686,11 @@ else Android.fetchContacts("");
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
 
-## Advanced topics
+## Advanced topics  
 
-### Handling statements and questions
+The following topics are based on the final sql content of the manual modelling section.  
+
+### Handling statements and questions  
 
 Let's extend the example use case with a statement and a question:  
 ```
@@ -3699,3 +3701,5 @@ call the first/second/third/fourth/.../last !
 today is peter's birthday .
 when is peter's birthday ?
 ```
+
+As usual, before being able to ask about a fact, we need to have the piece of information to be able to answer the question. So let's begin with handling statements.
