@@ -3887,7 +3887,7 @@ test|1670410670|today is peter's birthday .|1|1|indicative|TODAYENGN_1_1|2|2|tod
 test|1670410670|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_15|3|1|birthday|BEENGV|1|3|BIRTHDAYENGN|1||
 test|1670410670|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|1|CON|1||
 ```
-The relevant line is the one that contains today's date in the last field.
+The relevant line is the one that contains today's date in the last field which is for today 2022-12-07.
 
 ### Targeting Android
 
