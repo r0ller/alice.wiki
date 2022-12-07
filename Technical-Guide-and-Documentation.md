@@ -3742,10 +3742,31 @@ Concerning the sql content, the changes are as follows:
 ```
 insert into SETTINGS values('indicative_mood_tag','indicative');
 
+insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
+insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
+insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
+insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
+
+insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
+insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
+
+insert into SYMBOLS values('ENG_V_lfea_Aux','ENG',NULL);
+insert into SYMBOLS values('ENG_V_lfea_3sg','ENG',NULL);
+insert into SYMBOLS values('ENG_V_Aux','ENG',NULL);
+insert into SYMBOLS values('ENG_VP_Ind','ENG',NULL);
+insert into SYMBOLS values('ENG_Vbar2','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_FullStop','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Ind','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_lfea_3sg','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_lfea_GEN','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_GEN','ENG',NULL);
+insert into SYMBOLS values('ENG_CON_3sgGEN','ENG',NULL);
+
 insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
@@ -3757,7 +3778,6 @@ insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
 insert into FUNCTORS values('TODAYENGN', '1', 'TODAYENGN_1');
 insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
 insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
-insert into FUNCTORS values('WHENENGPRON', '1', NULL);/*its functor shall return the question word 'when' which BEENGV uses in the query*/
 insert into FUNCTORS values('DATEENGN', '1', NULL);
 
 insert into FUNCTOR_TAGS values('BEENGV', '1', 'indicative', '1', 'mood', 'indicative');
