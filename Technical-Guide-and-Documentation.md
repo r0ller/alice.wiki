@@ -3869,13 +3869,25 @@ else if(tags.mood=='imperative'){
 
 return;
 ```
-As the indicative mood tag is added globally, it as available for all functors as a parameter with the generated name of the function suffixed by '_tags'. That's the same parameter that otherwise holds the functor specific tags. After looking up that parameter, we can implement checks for the different values of the mood tag. Handling the mood in the TODAYENGN and BEENGV functors serves a demonstrational purpose rather than having any signifficance since the value of 'today' shall most probably be always converted to a date independent of the mood while in case of the auxiliary the interrogative part is still missing. Besides, in case of the indicative case there's not much to do except calculating a certain value and storing it in the db. This is what happens for 'today'. We get the date for today and call the client program using the appropriate option to store the calculated value for the functor. The arguments passed to the client program are mapped to the following parameters of the underlying hi_state_cvalue() function:  
+As the indicative mood tag is added globally, it as available for all functors as a parameter with the generated name of the function suffixed by '_tags'. That's the same parameter that otherwise holds the functor specific tags. After looking up that parameter, we can implement checks for the different values of the mood tag. Handling the mood in the TODAYENGN and BEENGV functors serves a demonstrational purpose rather than having any signifficance since the value of 'today' shall most probably be always converted to a date independent of the mood while in case of the auxiliary the interrogative part is still missing. Besides, in case of the indicative case there's not much to do except calculating a certain value and storing it in the db. Without calculated values, answering a question like 'when is peter's birthday ?' would end up in the answer 'today is peter's birthday .' which is probably undesirable. This is what we handle for 'today'. We get the date for today and call the client program using the appropriate option to store the calculated value for the functor. The arguments passed to the client program are mapped to the following parameters of the underlying hi_state_cvalue() function:  
 - database file path
 - semantic dependencies (provided as global variable called analysis_deps)
 - function name (provided as incoming parameter called functionName)
 - calculated value
 
-In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js.
+In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. If you build and start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
+```
+echo "select * from analyses_deps;'|sqlite build/hi_desktop/m1.db
+```
+will yield some entries from the ANALYSES_DEPS table:
+```
+test|1670410670|today is peter's birthday .|1|1|indicative|BEENGV_1_4|0|0|is||0|0|BEENGV|1||
+test|1670410670|today is peter's birthday .|1|1|indicative|DATEENGN_4_1|1|1||BEENGV|1|2|DATEENGN|1||
+test|1670410670|today is peter's birthday .|1|1|indicative|TODAYENGN_1_1|2|2|today|DATEENGN|1|1|TODAYENGN|1||2022-12-07
+test|1670410670|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_15|3|1|birthday|BEENGV|1|3|BIRTHDAYENGN|1||
+test|1670410670|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|1|CON|1||
+```
+The relevant line is the one that contains today's date in the last field.
 
 ### Targeting Android
 
