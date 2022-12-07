@@ -3806,7 +3806,11 @@ insert into RULE_TO_RULE_MAP values( 'ENG_NP', 'ENG_CON_GEN', 'ENG_N', '1', NULL
 insert into RULE_TO_RULE_MAP values( 'ENG_VP_Ind', 'ENG_Vbar2', 'ENG_NP', '1', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
-With these changes the interpreter is able to handle the statement: 'today is peter's birthday .' 
+With these changes the interpreter is able to handle the statement: 'today is peter's birthday .' What remains is to implement the new functors. But now as we have to handle different moods e.g. in case of the auxiliary 'is' which appears in a statement (indicative mood) and a question (interrogative mood) as well, its functor has to react accordingly. Tagging comes handy in this case (see the Classification and tagging section). As you can see in the sql content, we added a new entry to the SETTINGS table for 'indicative_mood_tag' with the value 'indicative' and another entry to the FUNCTOR_TAGS table that assigns the 'indicative' tag to the lexeme of the auxiliary 'BEENGV' with a key:value pair 'mood':'indicative'. The action handler of the rule 'S: ENG_VP_Ind ENG_Punct_Ind' contains a line that takes care of adding that tag to the main verb:
+```
+sparser->add_feature_to_leaf(main_node,"main_verb","indicative",true);
+```
+As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true.
 
 ### Targeting Android
 
