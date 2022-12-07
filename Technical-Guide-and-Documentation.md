@@ -3810,7 +3810,72 @@ With these changes the interpreter is able to handle the statement: 'today is pe
 ```
 sparser->add_feature_to_leaf(main_node,"main_verb","indicative",true);
 ```
-As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true.
+As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true. Let's see how the functor implementations look like.  
+
+The functor implementation of TODAYENGN_1:
+```
+const {execFile}=require('node:child_process');
+let tags="";
+let date="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('_tags')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            tags=JSON.parse(arguments[i+2]);
+            break;
+        }
+    }
+}
+if(tags.mood==='indicative'){
+    /*Get today's date*/
+    let dateObj=new Date();
+    let year=dateObj.getFullYear();
+    let month=dateObj.getMonth()+1;
+    if(month<10) month="0"+month;
+    let day=dateObj.getDate();
+    if(day<10) day="0"+day;
+    date=year+"-"+month+"-"+day;
+    /*Call hi_state_cvalue() as wasm exported function or node.js system call*/
+    execFile('./hi',['-c','hi_desktop/m1.db',analysis_deps,functionName,date],(error, stdout, stderr) => {
+        console.log(`stdout: ${stdout}`);
+        if (error) {
+            console.error(`exec error: ${error}`);
+            return;
+        }
+        console.error(`stderr: ${stderr}`);
+    });
+}
+else if(tags.mood==='imperative'){
+    /*Not part of use case*/
+}
+return date;
+```
+The functor implementation of BEENGV_1:
+```
+let tags="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('_tags')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            tags=JSON.parse(arguments[i+2]);
+            break;
+        }
+    }
+}
+if(tags.mood=='indicative'){
+    /*Do nothing*/
+}
+else if(tags.mood=='imperative'){
+    /*Not part of use case*/
+}
+
+return;
+```
+As the indicative mood tag is added globally, it as available for all functors as a parameter with the generated name of the function suffixed by '_tags'. That's the same parameter that otherwise holds the functor specific tags. After looking up that parameter, we can implement checks for the different values of the mood tag. Handling the mood in the TODAYENGN and BEENGV functors serves a demonstrational purpose rather than having any signifficance since the value of 'today' shall most probably be always converted to a date independent of the mood while in case of the auxiliary the interrogative part is still missing. Besides, in case of the indicative case there's not much to do except calculating a certain value and storing it in the db. This is what happens for 'today'. We get the date for today and call the client program using the appropriate option to store the calculated value for the functor. The arguments passed to the client program are mapped to the following parameters of the underlying hi_state_cvalue() function:  
+- database file path
+- semantic dependencies (provided as global variable called analysis_deps)
+- function name (provided as incoming parameter called functionName)
+- calculated value
+
+In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js.
 
 ### Targeting Android
 
