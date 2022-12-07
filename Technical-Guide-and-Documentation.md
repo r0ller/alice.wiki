@@ -12,22 +12,23 @@ NOTE: This page is under construction.
   - [Developing and coding a parse tree manually](#Option-1)  
   - [Developing and generating code for a parse tree](#Option-2)  
   - [Semantic rules](#Semantic-rules)  
+  - [Triggering semantic action](#Triggering-semantic-action)  
 - [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
   - [Lexical analysis](#Lexical-analysis-1)  
   - [Morphology](#Morphology-1)  
   - [Syntactic rules](#Syntactic-rules-1)  
   - [Generating a parse tree via machine learning](#Option-3)  
   - [Semantic rules](#Semantic-rules-1)  
-  - [Tagging](#Tagging)  
   - [Triggering semantic action](#Triggering-semantic-action)  
-  - [Targeting Android](#Targeting-Android)  
 - [Advanced topics](#Advanced-topics)
+  - [Classification and tagging](#Classification-and-tagging)  
   - [Handling statements and questions](#Handling-statements-and-questions)
   - [Relative clauses](#Relative-clauses)
   - [Logical operators](#Logical-operators)
   - [Empty terminals](#Empty-terminals)  
   - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
   - [Incomplete sentences](#Incomplete-sentences)
+  - [Targeting Android](#Targeting-Android)  
 
 ### The concept
 
@@ -116,7 +117,7 @@ You may have observed that there are words (like peter or the numbers) that repr
 
 The first thing to create is a morphological analyser for the words used in our use case:
 
-list, contacts, call, today, when, is, peter's, birthday, today, is, one, first, second, third, ...  
+list, contacts, call, with, one, first, second, third, ...  
 
 This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
 
@@ -2154,6 +2155,9 @@ insert into RULE_TO_RULE_MAP values( 'ENG_VP_Int', 'ENG_Vbar3', 'ENG_NP', '1', N
 
 COMMIT;
 ```
+
+### Triggering semantic action  
+
 To be able to generate code for natural language text, the functors need to be implemented. Let's add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
 
 ```
@@ -3213,166 +3217,7 @@ transcripting:contact_ENG_N_1
 
 Hint: check the json form of the analyses at jsonlint.com
 
-At this point we get back the analyses in json form, but if we need more as it may be the case in many nlp use cases like classification or triggering a semantic action, we need to add tagging and/or functor implementations as well.
-
-#### Tagging
-
-To add tags, we need some content in the functor_tags db table:  
-
-functor:  
-d_key:  
-trigger_tag: serves as condition: if such a tag was created during the interpretation it triggers taking into account (during transcription) the tag-value pairs of the entry e.g. grammatical mood of the verb (imperative, interrogative, indicative), since different tag-value pairs may belong to an indicative mood and an imperative mood as in case of "a directory lists files" and "list files"  
-counter:  
-tag: if the trigger_tag is empty, tag-value pairs are added unconditionally  
-value:  
-
-Such an entry like this:
-```
-insert into FUNCTOR_TAGS values('list_ENG_V', '1', 'main_verb', '1', 'type', 'action');
-```
-
-will result in tagging 'list_ENG_V'. Copy the entry to a file e.g. tag.sql and issue:
-```
-cat tag.sql|sqlite3 m1.db
-```
-
-If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags'
-for list_ENG_V in the semantics:
-```
-		"semantics": [{
-			"id": "1",
-			"functor": "list_ENG_V",
-			"d_key": "1",
-			"morpheme id": "1",
-			"tags": {
-				"type": "action"
-			},
-			"functor id": "",
-			"dependencies": [{
-				"id": "2",
-				"functor": "contact_ENG_N",
-				"d_key": "1",
-				"morpheme id": "2",
-				"functor id": ""
-			}]
-		}]
-```
-
-Also, if there's any linguistic feature that you want to add at a semantic level then tagging is the right way to do so.
-
-Let's extend our example to have a real life use case for functor implementation. If we execute the interpreter and type this sentence:
-
-```
-./hi
-list contacts with peter
-```
-
-it'll quit saying 'no main verb found':
-
-```
-human_input:list contacts with peter
-picking new token path
-lexer started
-interpreter started
-V->list_ENG_V
-N->contact_ENG_N
-t_ENG_N_Pl->
-PREP->with_ENG_PREP
-_2__2_6_2___2__2_6_3->_1_4 _2__2_6_3
-_2_6->_11_3 _2__2_6_2___2__2_6_3
-CON->peter
-_2_6___2_2->_2_6 _2_2
-_2_0->_10_1 _2_6___2_2
-S->_2_0
-runtime error:No main verb found.
-```
-
-That's because the grammar induced by the ML uses a different parser tree to validate this sentence and different grammar rule is used to combine the verb and noun phrases than earlier. Let's track back what the interpreter does:
-```
-_2_0->_10_1 _2_6___2_2
-
-ENG|_10_1|t_ENG_V_Stem|||
-
-ENG|_2_6___2_2|_2_6|_2_2||
-ENG|_2_6|_10_3|_2__2_6_2___2__2_6_3||
-
-ENG|_10_3|t_ENG_N_Stem|||
-
-ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
-
-ENG|_1_4|t_ENG_N_Pl|||
-
-ENG|_2__2_6_3|t_ENG_PREP_Stem|||
-
-ENG|_2_2|t_ENG_CON_Stem|||
-```
-
-This shows that even though the ML found a way to generate a grammar for this sentence but the training corpus was too small to generate a "correct" one. For me, the problematic rule is:
-```
-ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
-```
-
-Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first combining the noun with the plural morpheme, then the preposition with the constant and then combining these two combinations.
-
-So the entry where the main verb needs to be marked is:
-```
-_2_0->_10_1 _2_6___2_2
-```
-
-For which the action implementation that marks a verb as main verb needs to be added as well:
-```
-"const node_info& main_node=sparser->get_node_info($1);
-const node_info& dependent_node=sparser->get_node_info($2);
-sparser->add_feature_to_leaf(main_node,"main_verb");
-std::string parent_symbol=yytname_[yylhs.type_get()];
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
-
-Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
-```
-action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
-```
-OR
-```
-echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
-```
-
-Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
-```
-insert into RULE_TO_RULE_MAP values( '_2_0', '_10_1', '_2_6___2_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( '_2_6', '_10_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( '_2_6___2_2', '_2_6', '_2_2', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
-```
-
-Copy the entry to a file e.g. r2rm2.sql and issue:
-```
-cat r2rm2.sql|sqlite3 m1.db
-```
-
-Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
-```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=""
-```
-OR
-```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
-```
-
-```
-make desktop_parser
-```
-
-Hint: check shift/reduce reduce/reduce conflicts!
-
-```
-make shared_native_lib
-```
-
-If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations in the end are empty:
-```
-		"functors": []
-```
+At this point we get back the analyses in json form, but if we need more as it may be the case in many nlp use cases like classification (see the Advanced topics) or triggering a semantic action, we need to add tagging and/or functor implementations as well.
 
 #### Triggering semantic action
 
@@ -3638,7 +3483,332 @@ find . -name '*peter*.vcf'
 ./hi_desktop/peter.vcf
 ```
 
-#### Targeting Android
+## Advanced topics  
+
+The following topics are based on the final sql content of the manual modelling section.  
+
+### Classification and tagging
+
+NOTE: needs rework, cut out from ML aided modelling  
+
+To add tags, we need some content in the functor_tags db table:  
+
+functor:  
+d_key:  
+trigger_tag: serves as condition: if such a tag was created during the interpretation it triggers taking into account (during transcription) the tag-value pairs of the entry e.g. grammatical mood of the verb (imperative, interrogative, indicative), since different tag-value pairs may belong to an indicative mood and an imperative mood as in case of "a directory lists files" and "list files"  
+counter:  
+tag: if the trigger_tag is empty, tag-value pairs are added unconditionally  
+value:  
+
+Such an entry like this:
+```
+insert into FUNCTOR_TAGS values('list_ENG_V', '1', 'main_verb', '1', 'type', 'action');
+```
+
+will result in tagging 'list_ENG_V'. Copy the entry to a file e.g. tag.sql and issue:
+```
+cat tag.sql|sqlite3 m1.db
+```
+
+If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags'
+for list_ENG_V in the semantics:
+```
+		"semantics": [{
+			"id": "1",
+			"functor": "list_ENG_V",
+			"d_key": "1",
+			"morpheme id": "1",
+			"tags": {
+				"type": "action"
+			},
+			"functor id": "",
+			"dependencies": [{
+				"id": "2",
+				"functor": "contact_ENG_N",
+				"d_key": "1",
+				"morpheme id": "2",
+				"functor id": ""
+			}]
+		}]
+```
+
+Also, if there's any linguistic feature that you want to add at a semantic level then tagging is the right way to do so.
+
+Let's extend our example to have a real life use case for functor implementation. If we execute the interpreter and type this sentence:
+
+```
+./hi
+list contacts with peter
+```
+
+it'll quit saying 'no main verb found':
+
+```
+human_input:list contacts with peter
+picking new token path
+lexer started
+interpreter started
+V->list_ENG_V
+N->contact_ENG_N
+t_ENG_N_Pl->
+PREP->with_ENG_PREP
+_2__2_6_2___2__2_6_3->_1_4 _2__2_6_3
+_2_6->_11_3 _2__2_6_2___2__2_6_3
+CON->peter
+_2_6___2_2->_2_6 _2_2
+_2_0->_10_1 _2_6___2_2
+S->_2_0
+runtime error:No main verb found.
+```
+
+That's because the grammar induced by the ML uses a different parser tree to validate this sentence and different grammar rule is used to combine the verb and noun phrases than earlier. Let's track back what the interpreter does:
+```
+_2_0->_10_1 _2_6___2_2
+
+ENG|_10_1|t_ENG_V_Stem|||
+
+ENG|_2_6___2_2|_2_6|_2_2||
+ENG|_2_6|_10_3|_2__2_6_2___2__2_6_3||
+
+ENG|_10_3|t_ENG_N_Stem|||
+
+ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
+
+ENG|_1_4|t_ENG_N_Pl|||
+
+ENG|_2__2_6_3|t_ENG_PREP_Stem|||
+
+ENG|_2_2|t_ENG_CON_Stem|||
+```
+
+This shows that even though the ML found a way to generate a grammar for this sentence but the training corpus was too small to generate a "correct" one. For me, the problematic rule is:
+```
+ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
+```
+
+Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first combining the noun with the plural morpheme, then the preposition with the constant and then combining these two combinations.
+
+So the entry where the main verb needs to be marked is:
+```
+_2_0->_10_1 _2_6___2_2
+```
+
+For which the action implementation that marks a verb as main verb needs to be added as well:
+```
+"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+std::string parent_symbol=yytname_[yylhs.type_get()];
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
+```
+
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+```
+OR
+```
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+```
+
+Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
+```
+insert into RULE_TO_RULE_MAP values( '_2_0', '_10_1', '_2_6___2_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6', '_10_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6___2_2', '_2_6', '_2_2', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
+```
+
+Copy the entry to a file e.g. r2rm2.sql and issue:
+```
+cat r2rm2.sql|sqlite3 m1.db
+```
+
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=""
+```
+OR
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
+```
+
+```
+make desktop_parser
+```
+
+Hint: check shift/reduce reduce/reduce conflicts!
+
+```
+make shared_native_lib
+```
+
+If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations in the end are empty:
+```
+		"functors": []
+```
+
+### Handling statements and questions  
+
+Let's extend the example use case with a statement and a question:  
+```
+list contacts !
+list contacts with peter !
+call peter !
+call the first/second/third/fourth/.../last !
+today is peter's birthday .
+when is peter's birthday ?
+```
+
+As usual, before being able to ask about a fact, we need to have the piece of information what's necessary to answer the question. So let's begin with handling statements. The first thing that needs to be enhanced is the morphological analyser. There are some new words we need to add: two new nouns ('today', 'birthday'), a 3rd person genitive case for CONs, a question word ('when') and an auxiliary ('is').
+
+Lexicon for nouns (engnoun.lexc):
+
+```
+!!!engnoun.lexc!!!
+
+Multichar_Symbols [stem] [Guess] +N +Sg +Pl +CON +3sg +GEN
+
+LEXICON Root
+
+Noun ;
+
+LEXICON Noun
+[Guess] Constant;
+contact Ninf;
+name Ninf;
+first Ninf;
+last Ninf;
+one Ninf;
+birthday Ninf;
+today Ninf;
+
+LEXICON Constant
+[stem]+CON:0	#;
+[stem]+CON+3sg+GEN:^'s	#;
+
+LEXICON Ninf
+[stem]+N+Sg:0   #;
+[stem]+N+Pl:^s  #;
+```
+
+Lexicon for the rest (english.lexc):
+
+```
+!!!english.lexc!!!
+
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +3sg +Aux +wh
+
+LEXICON Root
+
+Verb ;
+Preposition ;
+Determiner ;
+Pronoun ;
+
+LEXICON Verb
+
+call Vinf;
+list Vinf;
+be[stem]+V+3sg+Aux:is #;
+
+LEXICON Vinf
+
+[stem]+V:0 #;
+
+LEXICON Preposition
+
+with Pinf;
+
+LEXICON Pinf
+
+[stem]+PREP:0 #;
+
+LEXICON Determiner
+
+the[stem]+DET:the #;
+
+LEXICON Pronoun
+
+when Pron;
+
+LEXICON Pron
+
+[stem]+PRON+wh:0 #;
+```
+
+Concerning the sql content, the changes are as follows:
+
+```
+insert into SETTINGS values('indicative_mood_tag','indicative');
+
+insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
+insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
+
+insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
+insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
+
+insert into FUNCTORS values('TODAYENGN', '1', 'TODAYENGN_1');
+insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
+insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
+insert into FUNCTORS values('WHENENGPRON', '1', NULL);/*its functor shall return the question word 'when' which BEENGV uses in the query*/
+insert into FUNCTORS values('DATEENGN', '1', NULL);
+
+insert into FUNCTOR_TAGS values('BEENGV', '1', 'indicative', '1', 'mood', 'indicative');
+
+insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
+insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
+insert into LEXICON values('be', 'ENG', 'V', 'BEENGV');
+insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
+
+insert into GRAMMAR values('ENG','ENG_CON_lfea_3sg','t_ENG_CON_3sg',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_lfea_GEN','t_ENG_CON_GEN',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_3sgGEN','ENG_CON_lfea_3sg','ENG_CON_lfea_GEN',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_CON_GEN','ENG_CON','ENG_CON_3sgGEN',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_lfea_Aux','t_ENG_V_Aux',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_lfea_3sg','t_ENG_V_3sg',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem','ENG_V_lfea_3sg',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_V_Aux','ENG_V','ENG_V_lfea_Aux',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','S','ENG_VP_Ind','ENG_Punct_Ind',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb","indicative",true);
+std::string parent_symbol="S";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
+insert into GRAMMAR values('ENG','ENG_Vbar2','ENG_N_Sg','ENG_V_Aux',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(dependent_node,"V",std::string("main_verb"));
+std::string parent_symbol="ENG_Vbar2";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
+insert into GRAMMAR values('ENG','ENG_VP_Ind','ENG_Vbar2','ENG_NP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_NP','ENG_CON_GEN','ENG_N',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_FullStop','t_ENG_Punct_FullStop',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Ind','ENG_Punct_Stem','ENG_Punct_FullStop',NULL,NULL);
+
+insert into DEPOLEX values('TODAYENGN', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
+insert into DEPOLEX values('DATEENGN', '1', '1', '1', NULL, NULL, '0', 'TODAYENGN', '1');
+insert into DEPOLEX values('BEENGV', '1', '1', NULL, '2', '2', '0', 'DATEENGN', '1');
+insert into DEPOLEX values('BEENGV', '1', '2', NULL, NULL, NULL, '0', 'BIRTHDAYENGN', '1');
+insert into DEPOLEX values('BIRTHDAYENGN', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
+
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar2', 'ENG_N_Sg', 'ENG_V_Aux', '1', NULL, NULL, 'V', NULL, 'N', NULL, NULL, 'N', NULL, 'H', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_NP', 'ENG_CON_GEN', 'ENG_N', '1', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'CON', NULL, 'H', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Ind', 'ENG_Vbar2', 'ENG_NP', '1', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+```
+
+With these changes the interpreter is able to handle the statement: 'today is peter's birthday .' 
+
+### Targeting Android
 
 Adjusting this model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in shell script). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
 
@@ -3685,21 +3855,3 @@ else Android.fetchContacts("");
 ```
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
-
-## Advanced topics  
-
-The following topics are based on the final sql content of the manual modelling section.  
-
-### Handling statements and questions  
-
-Let's extend the example use case with a statement and a question:  
-```
-list contacts !
-list contacts with peter !
-call peter !
-call the first/second/third/fourth/.../last !
-today is peter's birthday .
-when is peter's birthday ?
-```
-
-As usual, before being able to ask about a fact, we need to have the piece of information to be able to answer the question. So let's begin with handling statements.
