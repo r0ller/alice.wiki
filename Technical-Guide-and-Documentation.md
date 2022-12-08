@@ -3781,6 +3781,7 @@ insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
 insert into FUNCTORS values('DATEENGN', '1', NULL);
 
 insert into FUNCTOR_TAGS values('BEENGV', '1', 'indicative', '1', 'mood', 'indicative');
+insert into FUNCTOR_TAGS values('TODAYENGN', '1', 'qw_when', '1', 'qword', 'when');
 
 insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
 insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
@@ -3807,6 +3808,7 @@ insert into GRAMMAR values('ENG','ENG_Vbar2','ENG_N_Sg','ENG_V_Aux',NULL,
 '"const node_info& main_node=sparser->get_node_info($1);
 const node_info& dependent_node=sparser->get_node_info($2);
 sparser->add_feature_to_leaf(dependent_node,"V",std::string("main_verb"));
+sparser->add_feature_to_leaf(main_node,"N",std::string("qw_when"));
 std::string parent_symbol="ENG_Vbar2";
 logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
 $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
@@ -3830,9 +3832,12 @@ With these changes the interpreter is able to handle the statement: 'today is pe
 ```
 sparser->add_feature_to_leaf(main_node,"main_verb","indicative",true);
 ```
-As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true. Let's see how the functor implementations look like.  
+As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true. There's also another entry added to the FUNCTOR_TAGS table that assigns the tag 'qw_when' to the lexeme 'TODAYENGN' with a key:value pair 'qword':'when'. The action handler of the rule 'ENG_Vbar2: ENG_N_Sg ENG_V_Aux' contains a line that takes care of adding that tag to the main verb:
+```
+sparser->add_feature_to_leaf(main_node,"N",std::string("qw_when"));
+```
 
-The functor implementation of TODAYENGN_1:
+Let's see how the functor implementations look like. The functor implementation of TODAYENGN_1:
 ```
 const {execFile}=require('node:child_process');
 let tags="";
@@ -3895,19 +3900,19 @@ As the indicative mood tag is added globally, it as available for all functors a
 - function name (provided as incoming parameter called functionName)
 - calculated value
 
-In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. If you build and start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
+In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. If you build and start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value and the tag got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
 ```
 echo "select * from analyses_deps;'|sqlite build/hi_desktop/m1.db
 ```
 will yield some entries from the ANALYSES_DEPS table:
 ```
-test|1670410670|today is peter's birthday .|1|1|indicative|BEENGV_1_4|0|0|is||0|0|BEENGV|1||
-test|1670410670|today is peter's birthday .|1|1|indicative|DATEENGN_4_1|1|1||BEENGV|1|2|DATEENGN|1||
-test|1670410670|today is peter's birthday .|1|1|indicative|TODAYENGN_1_1|2|2|today|DATEENGN|1|1|TODAYENGN|1||2022-12-07
-test|1670410670|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_15|3|1|birthday|BEENGV|1|3|BIRTHDAYENGN|1||
-test|1670410670|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|1|CON|1||
+test|1670493044|today is peter's birthday .|1|1|indicative|BEENGV_1_4|0|0|is||0|0|BEENGV|1||
+test|1670493044|today is peter's birthday .|1|1|indicative|DATEENGN_4_1|1|1||BEENGV|1|2|DATEENGN|1||
+test|1670493044|today is peter's birthday .|1|1|indicative|TODAYENGN_1_1|2|2|today|DATEENGN|1|1|TODAYENGN|1|"qword":"when"|2022-12-08
+test|1670493044|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_15|3|1|birthday|BEENGV|1|3|BIRTHDAYENGN|1||
+test|1670493044|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|1|CON|1||
 ```
-The relevant line is the one that contains today's date in the last field which is for today 2022-12-07.
+The relevant line is the one with the function name 'TODAYENGN_1_1' that contains today's date in the last field (called c_value) and the tag "qword":"when" in the last but one (called tags). These ensure that the word 'today' or a calculated value (if available) is considered a valid answer in the model for the question word 'when'.
 
 ### Targeting Android
 
