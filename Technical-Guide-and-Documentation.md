@@ -1,6 +1,6 @@
 This page contains the technical documentation about how to set up/customize a model in the framework.
 
-NOTE: This page is under construction.
+NOTE: This page is under construction and is being re-written based on the wip branch!
 
 - [The concept](#The-concept)  
 - [Prepare a target](#Prepare-a-target)  
