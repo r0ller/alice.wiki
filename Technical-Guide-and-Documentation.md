@@ -26,6 +26,7 @@ NOTE: This page is under construction and is being re-written based on the wip b
   - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
   - [Incomplete sentences](#Incomplete-sentences)
   - [Targeting Android](#Targeting-Android)  
+  - [Type inference](#Type-Inference)
 
 ### The concept
 
@@ -371,9 +372,9 @@ first   one[stem]+Num+Ord
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
 
-1. Code your grammar manually. See the [Manual Modelling section](#Manual-Modelling)
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling)
-3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
+1. Code your grammar manually. See the [Developing and coding a parse tree manually](#Option-1)  
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Developing and generating code for a parse tree](#Option-2)  
+3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).  
 
 Here the tutorial is split into [Manual Modelling section](#Manual-Modelling) (options 1-2.) and [Machine Learning aided modelling section](#Machine-Learning-aided-modelling) (option 3.). In the end they are not that different as the resulting model is used the same way in the framework but the approach of creating a model cannot be described within the same section.
 
