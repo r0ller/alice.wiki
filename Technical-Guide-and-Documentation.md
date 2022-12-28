@@ -5,17 +5,15 @@ NOTE: This page is under construction and is being re-written based on the wip b
 - [The concept](#The-concept)  
 - [Prepare a target](#Prepare-a-target)  
 - [Finding a use case](#Finding-a-use-case)  
+- [Lexical analysis](#Lexical-analysis)  
+- [Morphology](#Morphology)  
 - [Manual Modelling](#Manual-Modelling)  
-  - [Lexical analysis](#Lexical-analysis)  
-  - [Morphology](#Morphology)  
   - [Syntactic rules](#Syntactic-rules)  
   - [Developing and coding a parse tree manually](#Option-1)  
   - [Developing and generating code for a parse tree](#Option-2)  
   - [Semantic rules](#Semantic-rules)  
   - [Triggering semantic action](#Triggering-semantic-action)  
 - [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
-  - [Lexical analysis](#Lexical-analysis-1)  
-  - [Morphology](#Morphology-1)  
   - [Syntactic rules](#Syntactic-rules-1)  
   - [Generating a parse tree via machine learning](#Option-3)  
   - [Semantic rules](#Semantic-rules-1)  
@@ -110,8 +108,6 @@ call the first/second/third/fourth/.../last one !
 ```
 
 You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
-
-## Manual modelling
 
 ### Lexical analysis
 
@@ -372,15 +368,17 @@ first   first[stem]+N+Sg
 first   one[stem]+Num+Ord
 ```
 
+### Manual modelling
+
 ### Syntactic rules
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
 
-1. Code your grammar manually.
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated.
+1. Code your grammar manually. See the [Manual Modelling section](#Manual-Modelling)
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling)
 3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
 
-I'll describe the 1st option shortly and continue with the 2nd option in this section.
+Here the tutorial is split into [Manual Modelling section](#Manual-Modelling) (options 1-2.) and [Machine Learning aided modelling section](#Machine-Learning-aided-modelling) (option 3.). In the end they are not that different as the resulting model is used the same way in the framework but the approach of creating a model cannot be described within the same section.
 
 #### Option 1.
 
@@ -2444,255 +2442,7 @@ After starting it and typing 'list contacts with peter !' the generated code wil
 ```
 
 
-## Machine Learning aided modelling
-
-### Lexical analysis
-
-The first thing to create is a morphological analyser for the words used in our use case:
-
-list, contacts, call, one, first, second, third, ...  
-
-This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
-
-The phonological rules are as follows (english.foma):
-```
-### english.foma ###
-
-# Vowels
-define V [ a | e | i | o | u ];
-# Consonants
-define C [ b | c | d | f | g | h | j | k | l | m | n | p | q | r | s | t | v | w | x | y | z ];
-
-# E insertion e added after -s, -z, -x, -ch, -sh before s (watch/watches)
-define EInsertion [..] -> e || s | z | x | c h | s h _ "^" s ;
-
-# Y replacement: -y changes to -ie before -s, -i before -ed (try/tries)
-define YReplacement y -> i e || _ "^" s ;
-
-define YthReplacement y -> i e || _ "^" t h ;
-
-# Cleanup: remove morpheme boundaries
-define Cleanup "^" -> 0;
-
-read lexc engnum.lexc 
-define	LexiconNum
-
-define	GrammarNum LexiconNum .o.
-		YthReplacement        .o.
-		Cleanup;
-
-read lexc engnoun.lexc 
-define LexiconN
-
-define GrammarN LexiconN         .o.
-               EInsertion        .o.
-               YReplacement      .o.
-               Cleanup;
-
-read lexc english.lexc
-define Lexicon
-
-define Grammar Lexicon           .o.
-               Cleanup;
-
-regex GrammarN | GrammarNum | Grammar;
-```
-
-Save this as english.foma in build/hi_desktop.
-
-### Morphology
-
-The best way to set up morphological rules is to split the words into different lexicons according to their grammatical category. Though, in case of such a small example some may be kept together in one lexicon if it's not confusing. Please, refer to the [foma documentation](https://fomafst.github.io/morphtut.html) to be able to interpret the example below used in this project. There's only one thing to keep in mind when setting up morphological rules for this framework: you need to tag the stems if you want to have morphosyntactic rules in the bison source. Currently, the stem tag is hardcoded which looks like: [stem]. All other tags are gone now which comes with the price that the set of grammatical categories and that of other linguistic features must be disjunct.
-
-Let's see the lexicons included:
-
-The lexicon for numbers was created to have a common denominator when it comes to interpreting numbers. At least, I chose to do it in a way because you may either need to interpret numbers in different forms like roman, arabic and of course written. So I usually convert roman and arabic numbers in texts to their written english forms.
-
-Please, note that the implementation for numbers is a development version and covers only numbers from 0-99.
-
-Lexicon for numbers (engnum.lexc):
-```
-!!!engnum.lexc!!!
-
-Multichar_Symbols [stem] +Num +Npref+
-+Npref1+ +Npref2+ +Npref3+ +Npref4+
-+Npref5+ +Npref6+ +Npref7+ +Npref8+
-+Npref9+ +Npref1nn+ +Npref1nnn+
-+Npref1n+ +Npref2n+ +Npref3n+ +Npref4n+
-+Npref5n+ +Npref6n+ +Npref7n+ +Npref8n+
-+Npref9n+ +Nom +Ord
-
-LEXICON Root
-
-NumPref;
-
-LEXICON Num
-one	NumSuffix;
-two	NumSuffix;
-three	NumSuffix;
-four	NumSuffix;
-five	NumSuffix;
-six	NumSuffix;
-seven	NumSuffix;
-eight	NumSuffix;
-nine	NumSuffix;
-one[stem]+Num+Ord:first #;
-two[stem]+Num+Ord:second #;
-three[stem]+Num+Ord:third #;
-four[stem]+Num+Ord:fourth #;
-five[stem]+Num+Ord:fifth #;
-six[stem]+Num+Ord:sixth #;
-seven[stem]+Num+Ord:seventh #;
-eight[stem]+Num+Ord:eighth #;
-nine[stem]+Num+Ord:ninth #;
-
-LEXICON Num1
-ten 		Num1Suffix;
-one:eleven	Num1Suffix;
-two:twelve	Num1Suffix;
-three:thirteen	Num1Suffix;
-four:fourteen	Num1Suffix;
-five:fifteen	Num1Suffix;
-six:sixteen	Num1Suffix;
-seven:seventeen	Num1Suffix;
-eight:eighteen	Num1Suffix;
-nine:nineteen	Num1Suffix;
-Num1Suffix;
-
-LEXICON NumPref
-
-zero:zero Num1Suffix;
-Num;
-+Npref1n+:0 Num1;
-+Npref2n+:twenty- Num;
-+Npref3n+:thirty- Num;
-+Npref4n+:fourty Num;
-+Npref5n+:fifty- Num;
-+Npref6n+:sixty- Num;
-+Npref7n+:seventy- Num;
-+Npref8n+:eighty- Num;
-+Npref9n+:ninety- Num;
-+Npref2n+twenty:twenty Num1Suffix;
-+Npref3n+thirty:thirty Num1Suffix;
-+Npref4n+fourty:fourty Num1Suffix;
-+Npref5n+fifty:fifty Num1Suffix;
-+Npref6n+sixty:sixty Num1Suffix;
-+Npref7n+seventy:seventy Num1Suffix;
-+Npref8n+eighty:eighty Num1Suffix;
-+Npref9n+ninety:ninety Num1Suffix;
-
-Lexicon NumSuffix
-[stem]+Num:0 Nom;
-
-Lexicon Num1Suffix
-two[stem]+Num+Ord:twelfth #;
-[stem]+Num:^th Ord;
-[stem]+Num:0 Nom;
-
-Lexicon Nom
-+Nom:0 #;
-
-Lexicon Ord
-+Ord:0 #;
-```
-
-Lexicon for nouns (engnoun.lexc):
-
-```
-!!!engnoun.lexc!!!
-
-Multichar_Symbols [stem] +N +Sg +Pl +CON
-
-LEXICON Root
-
-Noun ;
-
-LEXICON Noun
-
-contact Ninf;
-name Ninf;
-first Ninf;
-last Ninf;
-one Ninf;
-
-LEXICON Constant
-[stem]+CON:0	#;
-
-LEXICON Ninf
-
-[stem]+N+Sg:0   #;
-[stem]+N+Pl:^s  #;
-```
-
-Lexicon for the rest (english.lexc):
-
-```
-!!!english.lexc!!!
-
-Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET
-
-LEXICON Root
-
-Verb ;
-Preposition ;
-Determiner ;
-
-LEXICON Verb
-
-call Vinf;
-list Vinf;
-
-LEXICON Vinf
-
-[stem]+V:0 #;
-
-LEXICON Preposition
-
-with Pinf;
-
-LEXICON Pinf
-
-[stem]+PREP:0 #;
-
-LEXICON Determiner
-
-the[stem]+DET:the #;
-```
-
-Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
-
-Now, let's create the morphological analyser:
-
-```
-make desktop_fst DESKTOPFOMAPATH=build/hi_desktop/english.foma DESKTOPLEXCFILES=build/hi_desktop DESKTOPFSTNAME=english.fst
-```
-
-Test your fst by checking if the correct analysis is returned for each word e.g.:
-
-```
-echo contacts|flookup build/hi_desktop/english.fst
-contacts        contact[stem]+N+Pl
-
-echo last|flookup build/hi_desktop/english.fst
-last    last[stem]+N+Sg
-
-echo call|flookup build/hi_desktop/english.fst
-call    call[stem]+V
-
-echo first|flookup build/hi_desktop/english.fst
-first   first[stem]+N+Sg
-first   one[stem]+Num+Ord
-```
-
-### Syntactic rules
-
-Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
-
-1. Code your grammar manually. See the [Manual Modelling section](#Manual-Modelling)
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the [Manual Modelling section](#Manual-Modelling)
-3. Set up a text corpus and use machine learning to induce a grammar.
-
-I'll describe the 3rd option in this section. Option 1 and 2 can be found in the Manual modelling section.
+### Machine Learning aided modelling
 
 #### Option 3.
 
