@@ -356,14 +356,18 @@ Test your fst by checking if the correct analysis is returned for each word e.g.
 ```
 echo contacts|flookup build/hi_desktop/english.fst
 contacts        contact[stem]+N+Pl
+contacts        contact[stem]+CON
 
 echo last|flookup build/hi_desktop/english.fst
+last    last[stem]+CON
 last    last[stem]+N+Sg
 
 echo call|flookup build/hi_desktop/english.fst
+call    call[stem]+CON
 call    call[stem]+V
 
 echo first|flookup build/hi_desktop/english.fst
+first   first[stem]+CON
 first   first[stem]+N+Sg
 first   one[stem]+Num+Ord
 ```
