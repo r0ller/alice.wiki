@@ -550,16 +550,17 @@ make desktop_parser
 make shared_native_lib
 ```
 
-Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
+Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' and 'language' variables are set so that they look like:
 
 ```
+language="js";
 toa=HI_MORPHOLOGY;
 ```
 
 and change hi.db to m1.db when the hi() function is called so that it looks like:
 
 ```
-analyses=hi(text.c_str(),"ENG",toa,"sh","hi_desktop/m1.db");
+analyses=hi(text.c_str(),"ENG",toa,language.c_str(),"hi_desktop/m1.db","test",crh);
 ```
 
 Then build the desktop client:
