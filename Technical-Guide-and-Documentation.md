@@ -7,14 +7,13 @@ NOTE: This page is under construction and is being re-written based on the wip b
 - [Finding a use case](#Finding-a-use-case)  
 - [Lexical analysis](#Lexical-analysis)  
 - [Morphology](#Morphology)  
+- [Syntactic rules](#Syntactic-rules)  
 - [Manual Modelling](#Manual-Modelling)  
-  - [Syntactic rules](#Syntactic-rules)  
   - [Developing and coding a parse tree manually](#Option-1)  
   - [Developing and generating code for a parse tree](#Option-2)  
   - [Semantic rules](#Semantic-rules)  
   - [Triggering semantic action](#Triggering-semantic-action)  
 - [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
-  - [Syntactic rules](#Syntactic-rules-1)  
   - [Generating a parse tree via machine learning](#Option-3)  
   - [Semantic rules](#Semantic-rules-1)  
   - [Triggering semantic action](#Triggering-semantic-action)  
@@ -368,8 +367,6 @@ first   first[stem]+N+Sg
 first   one[stem]+Num+Ord
 ```
 
-### Manual modelling
-
 ### Syntactic rules
 
 Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
@@ -379,6 +376,8 @@ Syntactic rules can be set up in the bison source of which some has been present
 3. Set up a text corpus and use machine learning to induce a grammar. See the [Machine Learning aided modelling section](#Machine-Learning-aided-modelling).
 
 Here the tutorial is split into [Manual Modelling section](#Manual-Modelling) (options 1-2.) and [Machine Learning aided modelling section](#Machine-Learning-aided-modelling) (option 3.). In the end they are not that different as the resulting model is used the same way in the framework but the approach of creating a model cannot be described within the same section.
+
+### Manual modelling
 
 #### Option 1.
 
