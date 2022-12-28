@@ -343,6 +343,36 @@ LEXICON Pron
 [stem]+PRON+wh:0 #;
 ```
 
+```
+!!!engpunct.lexc!!!
+
+Multichar_Symbols [stem] +Punct +Apostrophe +DoubleApostrophe +Quotes +OpeningBracket +ClosingBracket +OpeningSqBracket +ClosingSqBracket +Comma +Hyphen +Dash +FullStop +QuestionMark +BackTick +DoubleBackTick +Colon +ExclamationMark +SemiColon 
+
+LEXICON Root
+
+Punctuation ;
+
+LEXICON Punctuation
+
+'[stem]+Punct+Apostrophe:' #;
+''[stem]+Punct+DoubleApostrophe:'' #;
+%"[stem]+Punct+Quotes:%" #;
+([stem]+Punct+OpeningBracket:( #;
+)[stem]+Punct+ClosingBracket:) #;
+[[stem]+Punct+OpeningSqBracket:[ #;
+][stem]+Punct+ClosingSqBracket:] #;
+,[stem]+Punct+Comma:, #;
+-[stem]+Punct+Hyphen:- #;
+--[stem]+Punct+Dash:-- #;
+.[stem]+Punct+FullStop:. #;
+?[stem]+Punct+QuestionMark:? #;
+`[stem]+Punct+BackTick:` #;
+``[stem]+Punct+DoubleBackTick:`` #;
+%:[stem]+Punct+Colon:%: #;
+%![stem]+Punct+ExclamationMark:%! #;
+%;[stem]+Punct+SemiColon:%; #;
+```
+
 Save these in separate files in build/hi_desktop. If there's any linguistic feature that you want to add at a morphological level then the lexc files are the right place to do so. 
 
 Now, let's create the morphological analyser:
