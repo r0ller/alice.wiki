@@ -298,7 +298,7 @@ LEXICON Ninf
 [stem]+N+Pl:^s  #;
 ```
 
-Lexicon for the rest (english.lexc):
+Lexicon for the rest of words (english.lexc):
 
 ```
 !!!english.lexc!!!
@@ -343,6 +343,7 @@ LEXICON Pron
 [stem]+PRON+wh:0 #;
 ```
 
+Lexicon for punctuation (engpunct.lexc):
 ```
 !!!engpunct.lexc!!!
 
