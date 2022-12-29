@@ -631,18 +631,12 @@ which needs to be inserted in the SYMBOLS table. If you built the interpreter ea
 
 ```
 insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
 insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
 insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
 insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
 insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
 insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
 insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
@@ -656,8 +650,6 @@ insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
 ```
 
@@ -680,8 +672,6 @@ list contacts !
 list contacts with peter !
 call peter !
 call the first/second/third/fourth/.../last !
-today is peter's birthday .
-when is peter's birthday ?
 ```
 
 The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser. Let's take the first sentence:
@@ -749,81 +739,6 @@ S: ENG_VP_Imp ENG_Punct_Imp
 These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just one way of modelling a grammar for our use case:
 
 ```
-PRAGMA foreign_keys = ON;
-BEGIN;
-
-insert into SETTINGS values('main_symbol','main_verb');
-insert into SETTINGS values('main_verb','<V>');
-insert into SETTINGS values('imperative_mood_tag','imperative');
-insert into SETTINGS values('interrogative_mood_tag','interrogative');
-insert into SETTINGS values('indicative_mood_tag','indicative');
-
-insert into ROOT_TYPE values('H');
-insert into ROOT_TYPE values('N');
-
-insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
-
-insert into SYMBOLS values('CON', 'ENG', 'Constant');
-insert into SYMBOLS values('DET', 'ENG', 'Determiner');
-insert into SYMBOLS values('N', 'ENG', 'Noun');
-insert into SYMBOLS values('Stem', 'ENG', 'Stem');
-insert into SYMBOLS values('Pl', 'ENG', 'Plural');
-insert into SYMBOLS values('Sg', 'ENG', 'Singular');
-insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
-insert into SYMBOLS values('wh', 'ENG', 'question word');
-insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
-insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
-insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
-insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
-insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
-insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
-insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
-insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
-insert into SYMBOLS values('V', 'ENG', 'Verb');
-insert into SYMBOLS values('S','ENG', NULL);
-insert into SYMBOLS values('Num','ENG',NULL);
-insert into SYMBOLS values('Nom','ENG',NULL);
-insert into SYMBOLS values('Ord','ENG',NULL);
-insert into SYMBOLS values('Npref1n','ENG',NULL);
-insert into SYMBOLS values('Npref2n','ENG',NULL);
-insert into SYMBOLS values('Npref3n','ENG',NULL);
-insert into SYMBOLS values('Npref4n','ENG',NULL);
-insert into SYMBOLS values('Npref5n','ENG',NULL);
-insert into SYMBOLS values('Npref6n','ENG',NULL);
-insert into SYMBOLS values('Npref7n','ENG',NULL);
-insert into SYMBOLS values('Npref8n','ENG',NULL);
-insert into SYMBOLS values('Npref9n','ENG',NULL);
-
-insert into SYMBOLS values('t_ENG_CON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_CON_GEN','ENG',NULL);
-insert into SYMBOLS values('t_ENG_DET_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Pl','ENG',NULL);
-insert into SYMBOLS values('t_ENG_N_Sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PREP_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_3sg','ENG',NULL);
-insert into SYMBOLS values('t_ENG_V_Aux','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Ord','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Nom','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref1n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref2n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref3n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref4n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref5n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_FullStop','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
-
 insert into SYMBOLS values('ENG_N_lfea_Pl','ENG',NULL);
 insert into SYMBOLS values('ENG_N_lfea_Sg','ENG',NULL);
 insert into SYMBOLS values('ENG_N_Sg','ENG',NULL);
@@ -833,21 +748,11 @@ insert into SYMBOLS values('ENG_N_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_NP','ENG',NULL);
 insert into SYMBOLS values('ENG_PREP_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_PREP','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_lfea_wh','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_qw','ENG',NULL);
-insert into SYMBOLS values('ENG_V_lfea_Aux','ENG',NULL);
-insert into SYMBOLS values('ENG_V_lfea_3sg','ENG',NULL);
 insert into SYMBOLS values('ENG_V_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_V','ENG',NULL);
-insert into SYMBOLS values('ENG_V_Aux','ENG',NULL);
 insert into SYMBOLS values('ENG_PP','ENG',NULL);
 insert into SYMBOLS values('ENG_VP_Imp','ENG',NULL);
-insert into SYMBOLS values('ENG_VP_Ind','ENG',NULL);
-insert into SYMBOLS values('ENG_VP_Int','ENG',NULL);
 insert into SYMBOLS values('ENG_Vbar1','ENG',NULL);
-insert into SYMBOLS values('ENG_Vbar2','ENG',NULL);
-insert into SYMBOLS values('ENG_Vbar3','ENG',NULL);
 insert into SYMBOLS values('ENG_DET_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_DP','ENG',NULL);
 insert into SYMBOLS values('ENG_Num_Ord','ENG',NULL);
@@ -859,76 +764,11 @@ insert into SYMBOLS values('ENG_Num_lfea_Nom','ENG',NULL);
 insert into SYMBOLS values('ENG_Num_Pref','ENG',NULL);
 insert into SYMBOLS values('ENG_Punct_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_Punct_ExclamationMark','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_FullStop','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_QuestionMark','ENG',NULL);
 insert into SYMBOLS values('ENG_Punct_Imp','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Ind','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Int','ENG',NULL);
 insert into SYMBOLS values('ENG_CON','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_lfea_3sg','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_lfea_GEN','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_GEN','ENG',NULL);
-insert into SYMBOLS values('ENG_CON_3sgGEN','ENG',NULL);
 insert into SYMBOLS values('ENG_1CON','ENG',NULL);
 
-insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
-insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
-
-insert into FUNCTORS values('CON', '1', NULL);
-insert into FUNCTORS values('CALLENGV', '1', NULL);
-insert into FUNCTORS values('LISTENGV', '1', NULL);
-insert into FUNCTORS values('CONTACTENGN', '1', NULL);
-insert into FUNCTORS values('Num', '1', NULL);
-insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
-insert into FUNCTORS values('WITHENGPREP', '1', NULL);
-insert into FUNCTORS values('TODAYENGN', '1', NULL);
-insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
-insert into FUNCTORS values('BEENGV', '1', NULL);
-insert into FUNCTORS values('WHENENGPRON', '1', NULL);
-
-insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
-insert into LEXICON values('list', 'ENG', 'V', 'LISTENGV');
-insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
-insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
-insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
-insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
-insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
-insert into LEXICON values('be', 'ENG', 'V', 'BEENGV');
-insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
-
 insert into GRAMMAR values('ENG','ENG_CON','t_ENG_CON_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_lfea_3sg','t_ENG_CON_3sg',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_lfea_GEN','t_ENG_CON_GEN',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_3sgGEN','ENG_CON_lfea_3sg','ENG_CON_lfea_GEN',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_CON_GEN','ENG_CON','ENG_CON_3sgGEN',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_1CON','ENG_CON',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_N_Stem','t_ENG_N_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_N_lfea_Pl','t_ENG_N_Pl',NULL,NULL,NULL);
@@ -941,12 +781,8 @@ insert into GRAMMAR values('ENG','ENG_N_Sg','ENG_1CON',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_NP','ENG_N',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_PREP_Stem','t_ENG_PREP_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_PREP','ENG_PREP_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_lfea_Aux','t_ENG_V_Aux',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_lfea_3sg','t_ENG_V_3sg',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_V_Stem','t_ENG_V_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem','ENG_V_lfea_3sg',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_V_Aux','ENG_V','ENG_V_lfea_Aux',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_PP','ENG_PREP','ENG_NP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1',NULL,NULL,NULL);
@@ -976,26 +812,6 @@ insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,N
 insert into GRAMMAR values('ENG','ENG_Punct_ExclamationMark','t_ENG_Punct_ExclamationMark',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Punct_Imp','ENG_Punct_Stem','ENG_Punct_ExclamationMark',NULL,NULL);
 insert into GRAMMAR values('ENG','S','ENG_VP_Imp','ENG_Punct_Imp',NULL,NULL);
-/*Statements related rules{*/
-insert into GRAMMAR values('ENG','S','ENG_VP_Ind','ENG_Punct_Ind',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Vbar2','ENG_N_Sg','ENG_V_Aux',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Ind','ENG_Vbar2','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_NP','ENG_CON_GEN','ENG_N',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_FullStop','t_ENG_Punct_FullStop',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Ind','ENG_Punct_Stem','ENG_Punct_FullStop',NULL,NULL);
-/*}Statements related rules*/
-/*Questions related rules{*/
-insert into GRAMMAR values('ENG','S','ENG_VP_Int','ENG_Punct_Int',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_QuestionMark','t_ENG_Punct_QuestionMark',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Int','ENG_Punct_Stem','ENG_Punct_QuestionMark',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PRON_Stem','t_ENG_PRON_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PRON_lfea_wh','t_ENG_PRON_wh',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_PRON_qw','ENG_PRON_Stem','ENG_PRON_lfea_wh',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Vbar3','ENG_PRON_qw','ENG_V_Aux',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
-/*}Questions related rules*/
-
-COMMIT;
 ```
 
 Copy all those into m1content.sql and create the database:
