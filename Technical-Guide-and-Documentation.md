@@ -611,10 +611,6 @@ insert into FUNCTORS values('CONTACTENGN', '1', NULL);
 insert into FUNCTORS values('Num', '1', NULL);
 insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
 insert into FUNCTORS values('WITHENGPREP', '1', NULL);
-insert into FUNCTORS values('TODAYENGN', '1', NULL);
-insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
-insert into FUNCTORS values('BEENGV', '1', NULL);
-insert into FUNCTORS values('WHENENGPRON', '1', NULL);
 ```
 The fields of the FUNCTORS table are:  
 functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
