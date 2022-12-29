@@ -273,7 +273,7 @@ Lexicon for nouns (engnoun.lexc):
 ```
 !!!engnoun.lexc!!!
 
-Multichar_Symbols [stem] [Guess] +N +Sg +Pl +CON +3sg +GEN
+Multichar_Symbols [stem] [Guess] +N +Sg +Pl +CON
 
 LEXICON Root
 
@@ -285,13 +285,9 @@ contact Ninf;
 name Ninf;
 first Ninf;
 last Ninf;
-one Ninf;
-birthday Ninf;
-today Ninf;
 
 LEXICON Constant
 [stem]+CON:0	#;
-[stem]+CON+3sg+GEN:^'s	#;
 
 LEXICON Ninf
 [stem]+N+Sg:0   #;
@@ -303,20 +299,18 @@ Lexicon for the rest of words (english.lexc):
 ```
 !!!english.lexc!!!
 
-Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +3sg +Aux +wh
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET
 
 LEXICON Root
 
 Verb ;
 Preposition ;
 Determiner ;
-Pronoun ;
 
 LEXICON Verb
 
 call Vinf;
 list Vinf;
-be[stem]+V+3sg+Aux:is #;
 
 LEXICON Vinf
 
@@ -333,14 +327,6 @@ LEXICON Pinf
 LEXICON Determiner
 
 the[stem]+DET:the #;
-
-LEXICON Pronoun
-
-when Pron;
-
-LEXICON Pron
-
-[stem]+PRON+wh:0 #;
 ```
 
 Lexicon for punctuation (engpunct.lexc):
@@ -492,8 +478,6 @@ BEGIN;
 insert into SETTINGS values('main_symbol','main_verb');
 insert into SETTINGS values('main_verb','<V>');
 insert into SETTINGS values('imperative_mood_tag','imperative');
-insert into SETTINGS values('interrogative_mood_tag','interrogative');
-insert into SETTINGS values('indicative_mood_tag','indicative');
 
 insert into ROOT_TYPE values('H');
 insert into ROOT_TYPE values('N');
@@ -506,15 +490,8 @@ insert into SYMBOLS values('N', 'ENG', 'Noun');
 insert into SYMBOLS values('Stem', 'ENG', 'Stem');
 insert into SYMBOLS values('Pl', 'ENG', 'Plural');
 insert into SYMBOLS values('Sg', 'ENG', 'Singular');
-insert into SYMBOLS values('3sg', 'ENG', '3rd person singular');
-insert into SYMBOLS values('wh', 'ENG', 'question word');
-insert into SYMBOLS values('Aux', 'ENG', 'Auxiliary');
 insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
-insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
-insert into SYMBOLS values('GEN', 'ENG', 'Genitive');
 insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
-insert into SYMBOLS values('FullStop', 'ENG', 'Full stop');
-insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
 insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
 insert into SYMBOLS values('V', 'ENG', 'Verb');
 insert into SYMBOLS values('S','ENG', NULL);
@@ -532,18 +509,12 @@ insert into SYMBOLS values('Npref8n','ENG',NULL);
 insert into SYMBOLS values('Npref9n','ENG',NULL);
 
 insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
 insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
 insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
@@ -557,8 +528,6 @@ insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
 
 COMMIT;
@@ -624,10 +593,6 @@ insert into LEXICON values('contact', 'ENG', 'N', 'CONTACTENGN');
 insert into LEXICON values('first', 'ENG', 'N', 'FIRSTLASTENGN');
 insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
 insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
-insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
-insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
-insert into LEXICON values('be', 'ENG', 'V', 'BIRTHDAYENGV');
-insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
 ```
 
 The fields of the LEXICON table are:  
