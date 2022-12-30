@@ -1003,7 +1003,7 @@ The value of the "main_symbol" setting i.e. "main_verb" may be any arbitrary str
 insert into SETTINGS values('main_symbol','main_verb');
 insert into SETTINGS values('main_verb','<V>');
 ```
-The feature to indicate mood needs to be added at the syntactic level since the model handles different moods as well which are indicated by punctuation. This is already added to the database:
+The feature to indicate mood needs to be added at the syntactic level since the model handles different moods as well which are indicated by punctuation. The necessary entry in SETTINGS is already added to the database:
 
 ```
 insert into SETTINGS values('imperative_mood_tag','imperative');
