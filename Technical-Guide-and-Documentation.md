@@ -998,60 +998,22 @@ The third case: Copy all .cpp files (except the gensrc.cpp itself) from the proj
 echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'ENG_Vbar1\' and head_symbol=\'ENG_V\' and non_head_symbol=\'ENG_NP\'\;|sqlite3 m1.db
 ```
 
-We still have two other cases where the main verb needs to be marked: in case of statements and questions. The action handler for statements ('ENG_Vbar2: ENG_N_Sg ENG_V_Aux') looks a bit different:
-```
-"const node_info& main_node=sparser->get_node_info($2);
-const node_info& dependent_node=sparser->get_node_info($1);
-sparser->add_feature_to_leaf(main_node,"main_verb");
-std::string parent_symbol="ENG_Vbar2";
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
-Note, that the main node here is the second node ($2) as in this model the predicate is the root but this will be explained later in the semantics section. The action handler for questions ('ENG_Vbar3: ENG_PRON_qw ENG_V_Aux') is:
-```
-"const node_info& main_node=sparser->get_node_info($1);
-const node_info& dependent_node=sparser->get_node_info($2);
-sparser->add_feature_to_leaf(main_node,"main_verb");
-std::string parent_symbol="ENG_Vbar3";
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
-These action snippets must as well be added to the database as it was done earlier in case of imperatives. The value of the "main_symbol" setting i.e. "main_verb" may be any arbitrary string but needs to be added to the SETTINGS. Using the chosen symbol, a symbol of one or more grammatical categories must be assigned to it surrounded by angle brackets. More than one symbol may prove useful if more than one grammatical model is stored in the database which use different symbols. (Actually, turning the SETTINGS table to store language dependent options could be done but it's not appropriate for every setting so it's under consideration.)
+The value of the "main_symbol" setting i.e. "main_verb" may be any arbitrary string but needs to be added to the SETTINGS. Using the chosen symbol, a symbol of one or more grammatical categories must be assigned to it surrounded by angle brackets. More than one symbol may prove useful if more than one grammatical model is stored in the database which use different symbols. (Actually, turning the SETTINGS table to store language dependent options could be done but it's not appropriate for every setting so it's under consideration.)
 ```
 insert into SETTINGS values('main_symbol','main_verb');
 insert into SETTINGS values('main_verb','<V>');
 ```
-There're still some features we need to add at the syntactic level since the model handles different moods as well which are also indicated by punctuation. Let's add these to the database:
+The feature to indicate mood needs to be added at the syntactic level since the model handles different moods as well which are indicated by punctuation. This is already added to the database:
 
 ```
 insert into SETTINGS values('imperative_mood_tag','imperative');
-insert into SETTINGS values('interrogative_mood_tag','interrogative');
-insert into SETTINGS values('indicative_mood_tag','indicative');
 ```
-The values of the settings 'imperative_mood_tag', 'interrogative_mood_tag' and 'indicative_mood_tag' can also be any arbitrary strings but the chosen values shall be used when add the corresponding feature. In our case, we need to add the following action snippets to the corresponding rules:
+The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature. In our case, we need to add the following action snippets to the corresponding rules:
 S: ENG_VP_Imp ENG_Punct_Imp
 ```
 "const node_info& main_node=sparser->get_node_info($1);
 const node_info& dependent_node=sparser->get_node_info($2);
 sparser->add_feature_to_leaf(main_node,"main_verb","imperative",true);
-std::string parent_symbol="S";
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
-S: ENG_VP_Ind ENG_Punct_Ind
-```
-"const node_info& main_node=sparser->get_node_info($1);
-const node_info& dependent_node=sparser->get_node_info($2);
-sparser->add_feature_to_leaf(main_node,"main_verb","indicative",true);
-std::string parent_symbol="S";
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
-S: ENG_VP_Int ENG_Punct_Int
-```
-"const node_info& main_node=sparser->get_node_info($1);
-const node_info& dependent_node=sparser->get_node_info($2);
-sparser->add_feature_to_leaf(main_node,"main_verb","interrogative",true);
 std::string parent_symbol="S";
 logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
 $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
