@@ -87,18 +87,8 @@ hi: this is the interpreter executable, which is always built in the build/ subd
 
 ### Finding a use case
 
-The first thing to do is to think over what do we need this model for. In order to cover both manual and ML aided modelling, two different use cases will be covered (till I have time to bring the two sections to the same level). The manual modelling is a bit different since when the guide was written for the ML part, the interpreter has got the capability to handle punctuation as well which I also wanted to demonstrate. So let's identify a few sentences for the example use cases:
+The first thing to do is to think over what do we need this model for, so let's identify a few sentences for the example use cases:
 
-Use case for machine learning aided modelling (ML):  
-```
-list contacts  
-list contacts with peter  
-call peter  
-call the first/second/third/fourth/.../last  
-call the first/second/third/fourth/.../last one  
-```
-
-Use case for manual modelling (MN):  
 ```
 list contacts !
 list contacts with peter !
@@ -389,59 +379,7 @@ first   first[stem]+N+Sg
 first   one[stem]+Num+Ord
 ```
 
-### Syntactic rules
-
-Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
-
-1. Code your grammar manually. See the section about [Developing and coding a parse tree manually](#Option-1)  
-2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the section about [Developing and generating code for a parse tree](#Option-2)  
-3. Set up a text corpus and use machine learning to induce a grammar. See the section about [Machine Learning aided modelling](#Machine-Learning-aided-modelling).  
-
-Here the tutorial is split into [Manual Modelling section](#Manual-Modelling) (options 1-2.) and [Machine Learning aided modelling section](#Machine-Learning-aided-modelling) (option 3.). In the end they are not that different as the resulting model is used the same way in the framework but the approach of creating a model cannot be described within the same section.
-
-### Manual modelling
-
-#### Option 1.
-
-So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
-
-```
-ENG_N	:	ENG_N_Sg
-{
-
-		const node_info& ENG_N_Sg=sparser->get_node_info($1);
-		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
-		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
-};
-```
-
-Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix. TODO: Explain implicit call to check_prerequisite_symbols().
-
-```
-ENG_Vbar1	:	ENG_V ENG_NP
-{
-
-			const node_info& ENG_V=sparser->get_node_info($1);
-			const node_info& ENG_NP=sparser->get_node_info($2);
-			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
-			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
-};
-```
-
-Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
-
-add_feature_to_leaf() -v1  
-
-add_feature_to_leaf() -v2  
-
-add_feature_to_leaf() -v3  
-
-get_node_info()  
-
-
-#### Option 2.
-
-Prepare a minimal content for modelling in db:  
+Now, prepare a minimal content for modelling in db:  
 
 -collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.  
 -set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.  
@@ -583,6 +521,58 @@ There is 1 analysis.
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
+
+### Syntactic rules
+
+Syntactic rules can be set up in the bison source of which some has been presented on the main wiki page. There are different ways to set up a grammar for the model.
+
+1. Code your grammar manually. See the section about [Developing and coding a parse tree manually](#Option-1)  
+2. Grammar rules can be entered manually in the grammar db table out of which the bison source can be generated. See the section about [Developing and generating code for a parse tree](#Option-2)  
+3. Set up a text corpus and use machine learning to induce a grammar. See the section about [Machine Learning aided modelling](#Machine-Learning-aided-modelling).  
+
+Here the tutorial is split into [Manual Modelling section](#Manual-Modelling) (options 1-2.) and [Machine Learning aided modelling section](#Machine-Learning-aided-modelling) (option 3.). In the end they are not that different as the resulting model is used the same way in the framework but the approach of creating a model cannot be described within the same section.
+
+### Manual modelling
+
+#### Option 1.
+
+So it's still possible but don't forget to copy the sections from the C_declarations.cpp, bison_declarations.cpp and C_code.cpp files residing in the gensrc subdirectory. You can use a generated bison source as an example to see how the final bison source should look like. If you need help on bison to understand/write your own rules, please refer to a good Bison [documentation](https://www.gnu.org/software/bison/manual/). An important thing is that not only pure syntactic but morphosyntactic rules can be added as well. The tokens for the terminal symbols need to be entered in the gcat table which is used as reference for the words entered in the lexicon table where the lexemes are assigned to them. To make the framework react on a syntactic rule, two different methods of the interpreter class can be called: set_node_info() or combine_nodes(). These can actually be almost copy pasted in each case. For example:
+
+```
+ENG_N	:	ENG_N_Sg
+{
+
+		const node_info& ENG_N_Sg=sparser->get_node_info($1);
+		$$=sparser->set_node_info("ENG_N",ENG_N_Sg);
+		std::cout<<"ENG_N->ENG_N_Sg"<<std::endl;
+};
+```
+
+Set_node_info() needs to be called whenever a symbol is transformed. This creates a new node in the semantic parser tree which is necessary to be able to carry such information like the dependencies of the word or the dependency validation matrix. TODO: Explain implicit call to check_prerequisite_symbols().
+
+```
+ENG_Vbar1	:	ENG_V ENG_NP
+{
+
+			const node_info& ENG_V=sparser->get_node_info($1);
+			const node_info& ENG_NP=sparser->get_node_info($2);
+			$$=sparser->combine_nodes("ENG_VBAR1",ENG_V,ENG_NP);
+			std::cout<<"ENG_Vbar1->ENG_V ENG_NP"<<std::endl;
+};
+```
+
+Combine_nodes() needs to be called always, when two nodes are combined i.e. when a phrase needs to be validated semantically. The framework only handles binary branching rules so the syntactic rules must be set up in such a way. Whenever combine_nodes() is called, the semantic checks are carried out based on the semantic rules in the rule_to_rule_map table which are assigned to the triggering syntactic rule. Based on the semantic rules, the framework looks up if the dependent node can be found among the dependencies of the main node. All such possibilities are then registered in a so called dependency validation matrix of the main node. If none is found, the phrase is considered invalid and the interpretation stops.
+
+add_feature_to_leaf() -v1  
+
+add_feature_to_leaf() -v2  
+
+add_feature_to_leaf() -v3  
+
+get_node_info()  
+
+
+#### Option 2.
 
 The next thing is to set up a lexicon containing the stems of the words that the morphological analyser can already process and we want the interpreter to be able to process. Let's add these to m1content.sql:
 
@@ -1627,119 +1617,7 @@ After starting it and typing 'list contacts with peter !' the generated code wil
 
 #### Option 3.
 
-Prepare a minimal content for modelling in db:  
-
--collect all multichar symbols from the lexc files and create an entry for each in the SYMBOLS db table.  
--set up the pairs of grammatical categories and their corresponding linguistic features (like N-Stem, N-Pl, N-Sg) and create an entry for each pair in the GCAT db table.  
-
-There are some more entries in other db tables that are technically required but I would  not go into technical details now so just take them as they are.
-
-```
-PRAGMA foreign_keys = ON;
-BEGIN;
-
-insert into ROOT_TYPE values('H');
-insert into ROOT_TYPE values('N');
-
-insert into LANGUAGES values('ENG', 'English', '1', 'english.fst');
-
-insert into SYMBOLS values('CON', 'ENG', 'Constant');
-insert into SYMBOLS values('DET', 'ENG', 'Determiner');
-insert into SYMBOLS values('N', 'ENG', 'Noun');
-insert into SYMBOLS values('Stem', 'ENG', 'Stem');
-insert into SYMBOLS values('Pl', 'ENG', 'Plural');
-insert into SYMBOLS values('Sg', 'ENG', 'Singular');
-insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
-insert into SYMBOLS values('V', 'ENG', 'Verb');
-insert into SYMBOLS values('S','ENG', NULL);
-insert into SYMBOLS values('Num','ENG',NULL);
-insert into SYMBOLS values('Nom','ENG',NULL);
-insert into SYMBOLS values('Ord','ENG',NULL);
-insert into SYMBOLS values('Npref1n','ENG',NULL);
-insert into SYMBOLS values('Npref2n','ENG',NULL);
-insert into SYMBOLS values('Npref3n','ENG',NULL);
-insert into SYMBOLS values('Npref4n','ENG',NULL);
-insert into SYMBOLS values('Npref5n','ENG',NULL);
-insert into SYMBOLS values('Npref6n','ENG',NULL);
-insert into SYMBOLS values('Npref7n','ENG',NULL);
-insert into SYMBOLS values('Npref8n','ENG',NULL);
-insert into SYMBOLS values('Npref9n','ENG',NULL);
-
-insert into GCAT values('CON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('DET', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Pl', 'ENG', '1',NULL,NULL);
-insert into GCAT values('N', 'Sg', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PREP', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('V', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Nom', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Ord', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref1n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref2n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref3n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref4n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref5n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
-
-COMMIT;
-```
-
-Save this as m1content.sql in build/hi_desktop.
-
-Create the database:
-
-```
-make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
-```
-
-At this point you can build a library that's capable of carrying out a morphological analysis of a text input.
-
-If you wish to do so:
-```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
-make desktop_parser
-make shared_native_lib
-```
-
-Modify hi.cpp: delete HI_SYNTAX and HI_SEMANTICS in the main function at the line where the 'toa' variable is set so that it looks like:
-
-```
-toa=HI_MORPHOLOGY;
-```
-
-and change hi.db to m1.db when the hi() function is called so that it looks like:
-
-```
-analyses=hi(text.c_str(),"ENG",toa,"sh","hi_desktop/m1.db");
-```
-
-Then build the desktop client:
-
-```
-make desktop_client
-```
-
-Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
-
-```
-./hi
-list contacts
-human_input:list contacts
-
-picking new token path
-lexer started
-interpreter started
-There is 1 analysis.
-{"analyses":[{"morphology":[{"morpheme id":"2","word":"contacts","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"1","word":"list","stem":"list","gcat":"V","tags":["list[stem]","V"]}]}]}
-```
-
-Hint: check the json form of the analyses at jsonlint.com
-
-Let's go on and create a corpus file with the sentences you want to use for training:
+Let's create a corpus file with the sentences you want to use for training:
 
 ```
 list contacts
