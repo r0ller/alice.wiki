@@ -19,7 +19,7 @@ NOTE: This page is under construction and is being re-written based on the wip b
   - [Triggering semantic action](#Triggering-semantic-action)  
 - [Advanced topics](#Advanced-topics)
   - [Classification and tagging](#Classification-and-tagging)  
-  - [Moods](#Moods)
+  - [Punctuation and mood](#Punctuation-and-mood)
   - [Handling statements and questions](#Handling-statements-and-questions)
   - [Relative clauses](#Relative-clauses)
   - [Logical operators](#Logical-operators)
@@ -2420,9 +2420,9 @@ If we execute now the interpreter and type 'list contacts with peter' it will pr
 		"functors": []
 ```
 
-### Moods
+### Punctuation and mood
 
-To handle different moods like imperative, interrogative and indicative, the followings need to be added to the m1content.sql. This example treats only the imperative mood while the others are explained in the [Handling statements and questions](#Handling-statements-and-questions) section:
+The framework can handle punctuation via foma. In this section I'll show how to handle punctuation using the imperative mood as an example while the others are explained in the [Handling statements and questions](#Handling-statements-and-questions) section. The followings need to be added to the m1content.sql:
 
 ```
 insert into SETTINGS values('imperative_mood_tag','imperative');
@@ -2449,7 +2449,7 @@ insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '1', '2', 
 insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '2', '3', NULL, 'V', NULL, 'H', NULL, NULL, 'Num', NULL, 'N', NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '3', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
-Please, note that the symbol for ENG_VP got replaced for the sake of clarity.
+Please, note that the symbol for ENG_VP got replaced for the sake of clarity with ENG_VP_Imp.
 
 The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature to indicate mood at the syntactic level since the model handles different moods as well which are indicated by punctuation. In our case, we need to add the following action snippets to the corresponding rules:
 S: ENG_VP_Imp ENG_Punct_Imp
