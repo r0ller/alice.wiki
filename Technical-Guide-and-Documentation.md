@@ -19,6 +19,7 @@ NOTE: This page is under construction and is being re-written based on the wip b
   - [Triggering semantic action](#Triggering-semantic-action)  
 - [Advanced topics](#Advanced-topics)
   - [Classification and tagging](#Classification-and-tagging)  
+  - [Moods](#Moods)
   - [Handling statements and questions](#Handling-statements-and-questions)
   - [Relative clauses](#Relative-clauses)
   - [Logical operators](#Logical-operators)
@@ -90,11 +91,10 @@ hi: this is the interpreter executable, which is always built in the build/ subd
 The first thing to do is to think over what do we need this model for, so let's identify a few sentences for the example use cases:
 
 ```
-list contacts !
-list contacts with peter !
-call peter !
-call the first/second/third/fourth/.../last !
-call the first/second/third/fourth/.../last one !
+list contacts
+list contacts with peter
+call peter
+call the first/second/third/fourth/.../last
 ```
 
 You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
@@ -103,7 +103,7 @@ You may have observed that there are words (like peter or the numbers) that repr
 
 The first thing to create is a morphological analyser for the words used in our use case:
 
-list, contacts, call, with, one, first, second, third, ...  
+list, contacts, call, with, first, second, third, ...  
 
 This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
 
@@ -415,7 +415,6 @@ BEGIN;
 
 insert into SETTINGS values('main_symbol','main_verb');
 insert into SETTINGS values('main_verb','<V>');
-insert into SETTINGS values('imperative_mood_tag','imperative');
 
 insert into ROOT_TYPE values('H');
 insert into ROOT_TYPE values('N');
@@ -429,8 +428,6 @@ insert into SYMBOLS values('Stem', 'ENG', 'Stem');
 insert into SYMBOLS values('Pl', 'ENG', 'Plural');
 insert into SYMBOLS values('Sg', 'ENG', 'Singular');
 insert into SYMBOLS values('PREP', 'ENG', 'Preposition');
-insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
-insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
 insert into SYMBOLS values('V', 'ENG', 'Verb');
 insert into SYMBOLS values('S','ENG', NULL);
 insert into SYMBOLS values('Num','ENG',NULL);
@@ -465,8 +462,6 @@ insert into GCAT values('Num', 'Npref6n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref7n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref8n', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Num', 'Npref9n', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
 
 COMMIT;
 ```
@@ -510,7 +505,7 @@ make desktop_client
 Start the interpreter and type the example sentence to get the morphological analysis for the words in it:
 
 ```
-human_input:list contacts !
+human_input:list contacts
 picking new token path
 nr of paths:4
 current_path_nr:0
@@ -639,8 +634,6 @@ insert into SYMBOLS values('t_ENG_Num_Npref6n','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Npref7n','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Npref8n','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Num_Npref9n','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
 ```
 
 A good practice to start developing a grammar manually is:
@@ -658,19 +651,19 @@ A good practice to start developing a grammar manually is:
 That way you go through the sentences of the use case one by one building the rules bottom up. Taking our little use case as an example, there're not many possibilities:
 
 ```
-list contacts !
-list contacts with peter !
-call peter !
-call the first/second/third/fourth/.../last !
+list contacts
+list contacts with peter
+call peter
+call the first/second/third/fourth/.../last
 ```
 
 The bottom is of course the level of words. Getting an analysis for a word can be done by using the morphological analyser. Let's take the first sentence:
 
-'list contacts !'
+'list contacts'
 
 find some more and make a group of them. As you can see, there's only one with a similar structure and length:
 
-'call peter !'
+'call peter'
 
 Here is what we get from the morphological analyser for the words of those sentences:
 
@@ -682,18 +675,17 @@ contacts    contacts[stem]+CON
 call    call[stem]+CON
 call    call[stem]+V
 peter   peter[stem]+CON
-!    ![stem]+Punct+ExclamationMark
 ```
 
 As the morphological analyser is set up in a way to also give an analysis for any potential word it always returns an analysis with the CON (concealed/constant) symbol. In the end, (syntactic and semantic) analyses are ranked by the interpreter so the more CONs appear in an analysis the weaker position it gets in the ranked list. Therefore, such morphological analyses can be ignored now unless we expect a constant in the sentence like in case of:
 
-'call peter !'
+'call peter'
 
 since we know that we don't list any names in the morphological model so they'll be analysed as CONs. That also means that we expect 'call' to be followed by a CON and 'list' by a noun ('contacts'). Which means that the two sentences are two separate cases so belong to two different groups:
 
 ```
-'call peter !': [V]+[CON]+[Punct+ExclamationMark]
-'list contacts !': [V]+[N+Pl]+[Punct+ExclamationMark]
+'call peter': [V]+[CON]
+'list contacts': [V]+[N+Pl]
 ```
 
 Let's stick to the first example and go left to right just like the parser will do. We already know that the symbol for the stem of a verb is 't_ENG_V_Stem'. That's what the bison parser will return when found (what is actually a symbol for a token). It is important to always create a node even for the tokens as the interpreter's methods expect nodes and not tokens (see Syntactic rules - Option 1. in Manual Modelling). The difference between tokens and nodes is that tokens represent terminal symbols while nodes represent non-terminal symbols. Creating nodes for tokens is actually technically required as mentioned previously. So, let's find a symbol for a node representing 't_ENG_V_Stem'. I usually just omit the 't_' prefix in such cases so I'd call it 'ENG_V_Stem'. The next symbol the parser will find is 't_ENG_CON_Stem' which I'd convert to 'ENG_CON'. There's nothing more in the sentence to analyse so let's see what kind of rules we can set up (using bison notation):
@@ -701,11 +693,9 @@ Let's stick to the first example and go left to right just like the parser will 
 ```
 ENG_V_Stem: t_ENG_V_Stem
 ENG_CON: t_ENG_CON_Stem
-ENG_Punct_Stem: t_ENG_Punct_Stem
-ENG_Punct_ExclamationMark: t_ENG_Punct_ExclamationMark
 ```
 
-Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree. The topic of developing a parse tree for a grammar is too broad to discuss it here as there are [many ways and theories](https://en.wikipedia.org/wiki/Branching_(linguistics)#Tree_structures) about it. I'll only demonstrate here what is supported by the system using a simple example ('call peter !') that can be easily understood. First of all, the system supports only binary branching which should not pose any problem since n-ary branching can be modelled with binary branching as well.
+Depending on how much abstraction we want, there are several ways to combine nodes and get to the root of the syntactic parser tree. The topic of developing a parse tree for a grammar is too broad to discuss it here as there are [many ways and theories](https://en.wikipedia.org/wiki/Branching_(linguistics)#Tree_structures) about it. I'll only demonstrate here what is supported by the system using a simple example ('call peter') that can be easily understood. First of all, the system supports only binary branching which should not pose any problem since n-ary branching can be modelled with binary branching as well.
 
 Let's continue with our simple example. We already have the bottom level rules that map tokens to nodes. As it may be necessary to handle different kinds of verbs let's first create a new node for the existing verb symbol we have and at the same time transform the constant node into a noun as there's hardly any other way to handle them:
 
@@ -721,12 +711,11 @@ The way a constant is transformed to a noun here leaves some possibilities open 
 ```
 ENG_NP: ENG_N
 ENG_Vbar1: ENG_V ENG_NP
-ENG_VP_Imp: ENG_Vbar1
-ENG_Punct_Imp: ENG_Punct_Stem ENG_Punct_ExclamationMark
-S: ENG_VP_Imp ENG_Punct_Imp
+ENG_VP: ENG_Vbar1
+S: ENG_VP
 ```
 
-These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP_Imp (imperative verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just one way of modelling a grammar for our use case:
+These rules take care of combining all the nodes to make a parse tree. Here you can see also some nodes that are used only for later enhancements like ENG_NP (noun phrase) or ENG_VP (verb phrase). As mentioned earlier, presenting how parse trees can be developed exceeds the limits of this tutorial. However, I hope that simple example helps as a starting point and with the help of further reading the complete list of rules listed here will become clear. Again, this is just one way of modelling a grammar for our use case:
 
 ```
 insert into SYMBOLS values('ENG_N_lfea_Pl','ENG',NULL);
@@ -741,7 +730,7 @@ insert into SYMBOLS values('ENG_PREP','ENG',NULL);
 insert into SYMBOLS values('ENG_V_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_V','ENG',NULL);
 insert into SYMBOLS values('ENG_PP','ENG',NULL);
-insert into SYMBOLS values('ENG_VP_Imp','ENG',NULL);
+insert into SYMBOLS values('ENG_VP','ENG',NULL);
 insert into SYMBOLS values('ENG_Vbar1','ENG',NULL);
 insert into SYMBOLS values('ENG_DET_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_DP','ENG',NULL);
@@ -752,9 +741,6 @@ insert into SYMBOLS values('ENG_Num','ENG',NULL);
 insert into SYMBOLS values('ENG_Num_lfea_Ord','ENG',NULL);
 insert into SYMBOLS values('ENG_Num_lfea_Nom','ENG',NULL);
 insert into SYMBOLS values('ENG_Num_Pref','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_ExclamationMark','ENG',NULL);
-insert into SYMBOLS values('ENG_Punct_Imp','ENG',NULL);
 insert into SYMBOLS values('ENG_CON','ENG',NULL);
 insert into SYMBOLS values('ENG_1CON','ENG',NULL);
 
@@ -775,9 +761,9 @@ insert into GRAMMAR values('ENG','ENG_V_Stem','t_ENG_V_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_V','ENG_V_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_PP','ENG_PREP','ENG_NP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_PP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_V','ENG_DP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP','ENG_Vbar1',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP','ENG_Vbar1','ENG_PP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP','ENG_V','ENG_DP',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DET_Stem','t_ENG_DET_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Ord',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_DP','ENG_DET_Stem','ENG_Num_Nom',NULL,NULL);
@@ -798,10 +784,7 @@ insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref7n',NULL,NULL,NU
 insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref8n',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Num_Pref','t_ENG_Num_Npref9n',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Num','ENG_Num_Pref','ENG_Num',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_ExclamationMark','t_ENG_Punct_ExclamationMark',NULL,NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_Punct_Imp','ENG_Punct_Stem','ENG_Punct_ExclamationMark',NULL,NULL);
-insert into GRAMMAR values('ENG','S','ENG_VP_Imp','ENG_Punct_Imp',NULL,NULL);
+insert into GRAMMAR values('ENG','S','ENG_VP',NULL,NULL,NULL);
 ```
 
 Copy all those into m1content.sql and create the database:
@@ -812,7 +795,7 @@ make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_d
 
 Using the [test tools](https://github.com/r0ller/alice/wiki#tests-nltk-based) you can check what kind of syntactic structures (stex) and sentences (stax) can be generated by the grammar developed. Let's test if the sentences in the use case get generated by the parse tree (change directory to build/hi_desktop):
 ```
-../stex m1.db ENG 10d list,call,contacts,with,peter,the,first,last,! > m1stex.txt
+../stex m1.db ENG 10d list,call,contacts,with,peter,the,first,last > m1stex.txt
 ../remove_stex_output_duplicates.sh m1stex.txt
 ../stax m1stex.txt_unique
 ```
@@ -850,9 +833,9 @@ Then build the desktop client:
 make desktop_client
 ```
 
-Start the interpreter and type the example sentence 'call peter !' to get the syntactic analysis for the sentence:
+Start the interpreter and type the example sentence 'call peter' to get the syntactic analysis for the sentence:
 ```
-human_input:call peter !
+human_input:call peter
 picking new token path
 nr of paths:2
 current_path_nr:0
@@ -966,7 +949,7 @@ The result is a json structure containing all the analyses in an array which is 
 
 If there's any linguistic feature that you want to add at a syntactic level then the grammar rules are the right place to do so. Such a mandatory feature (to prepare for semantics) is to mark a verb as main verb as more than one verb may appear in a sentence even though it's not the case in our simple examples. Currently there isn't any logic at hand that could figure it out and do that automatically. It does not make sense to mark a verb as main verb in a rule which is applied whenever a verb in a sentence pops up since all verbs will be marked as main verb then. But rather when two phrases or parts of a sentence get combined.
 
-In our grammar, the action handler would look like for the relevant rule 'ENG_Vbar1: ENG_V ENG_NP' of imperative sentences:
+In our grammar, the action handler would look like for the relevant rule 'ENG_Vbar1: ENG_V ENG_NP':
 ```
 "const node_info& main_node=sparser->get_node_info($1);
 const node_info& dependent_node=sparser->get_node_info($2);
@@ -993,27 +976,12 @@ The value of the "main_symbol" setting i.e. "main_verb" may be any arbitrary str
 insert into SETTINGS values('main_symbol','main_verb');
 insert into SETTINGS values('main_verb','<V>');
 ```
-The feature to indicate mood needs to be added at the syntactic level since the model handles different moods as well which are indicated by punctuation. The necessary entry in SETTINGS is already added to the database:
-
-```
-insert into SETTINGS values('imperative_mood_tag','imperative');
-```
-The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature. In our case, we need to add the following action snippets to the corresponding rules:
-S: ENG_VP_Imp ENG_Punct_Imp
-```
-"const node_info& main_node=sparser->get_node_info($1);
-const node_info& dependent_node=sparser->get_node_info($2);
-sparser->add_feature_to_leaf(main_node,"main_verb","imperative",true);
-std::string parent_symbol="S";
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
 
 ### Semantic rules
 
 The semantic modelling part is about mapping the syntactic rules to semantic ones and setting up the dependency of lexemes. Semantic rules are stored in the rule_to_rule_map table while dependencies are stored in the depolex table. In the rule_to_rule_map table each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument. At least, usually that makes sense to set up the dependencies in a way in the depolex table that e.g. 'contacts' is an argument of 'list'. The depolex table stores the dependencies of lexemes. This is the content which in the future could be extracted from dependency graphs generated by ML/AI.
 
-Let's take the example of 'list contacts !' where 'contacts' is the argument of 'list', such an entry would look
+Let's take the example of 'list contacts' where 'contacts' is the argument of 'list', such an entry would look
 like:
 ```
 insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACTENGN', '1');
@@ -1037,7 +1005,7 @@ manner: specifies how the dependency is taken into account: 0 - exactly once, 1 
 semantic_dependency: specifies the dependency following this dependency together with the ref_d_key field  
 ref_d_key: d_key of the semantic_dependency  
 
-The depolex entries in the example therefore mean that the word 'contact' (with a certain meaning identified as CONTACTENGN_1) is a dependency of the word 'list' (with a certain meaning identified as LISTENGV_1). Similarly, the word 'with' is a dependency of the word 'contact' where not finding the dependency 'with' does not count as failure. This dependency hierarchy (or chain) is sufficient to interpret e.g. 'list contacts' or 'list contacts with Peter'.
+The depolex entries in the example therefore mean that the word 'contact' (with a certain meaning identified as CONTACTENGN_1) is a dependency of the word 'list' (with a certain meaning identified as LISTENGV_1). Similarly, the word 'with' is a dependency of the word 'contact' where not finding the dependency 'with' does not count as failure. This dependency hierarchy (or chain) is sufficient to interpret e.g. 'list contacts' or 'list contacts with peter'.
 
 Based on the dependency hierarchy and the nodes combined in the syntax tree, the rule_to_rule_map entries can be set up. So we need to follow the path bottom up to the root in the syntax tree for the terminals to identify where two nodes get combined. This we can find out if we check the result of the previous execution of the interpreter for our example sentence.
 
@@ -1103,7 +1071,7 @@ make desktop_client
 
 Start the interpreter and type the example sentence 'list contacts !' to get the semantic analysis for the sentence:
 ```
-human_input:list contacts !
+human_input:list contacts
 picking new token path
 nr of paths:4
 current_path_nr:0
@@ -1316,12 +1284,12 @@ insert into DEPOLEX values('FIRSTLASTENGN', '1', '1', NULL, NULL, NULL, NULL, NU
 
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', '2', NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '2', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_Vbar1', 'ENG_PP', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP', 'ENG_Vbar1', 'ENG_PP', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_PP', 'ENG_PREP', 'ENG_NP', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
 
-insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '1', '2', NULL, 'V', NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '2', '3', NULL, 'V', NULL, 'H', NULL, NULL, 'Num', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '3', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP', 'ENG_V', 'ENG_DP', '1', '2', NULL, 'V', NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP', 'ENG_V', 'ENG_DP', '2', '3', NULL, 'V', NULL, 'H', NULL, NULL, 'Num', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP', 'ENG_V', 'ENG_DP', '3', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
 
@@ -1372,7 +1340,7 @@ make desktop_parser
 make shared_native_lib
 ```
 
-Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set to the functors directory. If you start the interpreter and type the sentence 'list contacts !', you should get an analysis like:
+Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set to the functors directory. If you start the interpreter and type the sentence 'list contacts', you should get an analysis like:
 ```
 {
 	"analyses": [{
@@ -1607,7 +1575,7 @@ make desktop_parser
 make shared_native_lib
 ```
 
-After starting it and typing 'list contacts with peter !' the generated code will return at the bottom:
+After starting it and typing 'list contacts with peter' the generated code will return at the bottom:
 ```
 { action: 'fetchContacts', params: [ 'peter' ] }
 ```
@@ -2450,6 +2418,40 @@ make shared_native_lib
 If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations in the end are empty:
 ```
 		"functors": []
+```
+
+### Moods
+
+To handle different moods like imperative, interrogative and indicative, the followings need to be added to the m1content.sql. This example treats only the imperative mood while the others are explained in the [Handling statements and questions](#Handling-statements-and-questions) section:
+
+```
+insert into SETTINGS values('imperative_mood_tag','imperative');
+
+insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
+insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
+insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
+
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
+
+insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_ExclamationMark','t_ENG_Punct_ExclamationMark',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Imp','ENG_Punct_Stem','ENG_Punct_ExclamationMark',NULL,NULL);
+insert into GRAMMAR values('ENG','S','ENG_VP_Imp','ENG_Punct_Imp',NULL,NULL);
+```
+
+The feature to indicate mood needs to be added at the syntactic level since the model handles different moods as well which are indicated by punctuation.
+
+The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature. In our case, we need to add the following action snippets to the corresponding rules:
+S: ENG_VP_Imp ENG_Punct_Imp
+```
+"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb","imperative",true);
+std::string parent_symbol="S";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 ```
 
 ### Handling statements and questions  
