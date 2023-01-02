@@ -2431,6 +2431,7 @@ insert into SYMBOLS values('Punct', 'ENG', 'Punctuation');
 insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
 insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
+insert into SYMBOLS values('ENG_VP_Imp','ENG',NULL);
 
 insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
@@ -2438,12 +2439,19 @@ insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Punct_Stem','t_ENG_Punct_Stem',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Punct_ExclamationMark','t_ENG_Punct_ExclamationMark',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Punct_Imp','ENG_Punct_Stem','ENG_Punct_ExclamationMark',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_Vbar1','ENG_PP',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP_Imp','ENG_V','ENG_DP',NULL,NULL);
 insert into GRAMMAR values('ENG','S','ENG_VP_Imp','ENG_Punct_Imp',NULL,NULL);
+
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_Vbar1', 'ENG_PP', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '1', '2', NULL, 'V', NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '2', '3', NULL, 'V', NULL, 'H', NULL, NULL, 'Num', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '3', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
+Please, note that the symbol for ENG_VP got replaced for the sake of clarity.
 
-The feature to indicate mood needs to be added at the syntactic level since the model handles different moods as well which are indicated by punctuation.
-
-The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature. In our case, we need to add the following action snippets to the corresponding rules:
+The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature to indicate mood at the syntactic level since the model handles different moods as well which are indicated by punctuation. In our case, we need to add the following action snippets to the corresponding rules:
 S: ENG_VP_Imp ENG_Punct_Imp
 ```
 "const node_info& main_node=sparser->get_node_info($1);
