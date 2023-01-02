@@ -1796,32 +1796,32 @@ _11_3=ENG_N_Stem
 _1_4=ENG_N_Pl  
 _1_2=ENG_N  
 _10_1=ENG_V  
-_1_0=ENG_VP  
+_10_0=ENG_VP  
 
 Here, I'll stick to the generated symbols.
 
-There are two combinations in the analysis:
+There are two relevant combinations in the analysis for the example sentence 'list contacts':
 ```
-_1_2->_10_3 _1_4
-_1_0->_10_1 _1_2
+_1_2->_11_3 _1_4
+_10_0->_10_1 _1_2
 ```
 Let's track back the first one:
 ```
-_1_2->_10_3 _1_4
-ENG|_10_3|t_ENG_N_Stem|||
+_1_2->_11_3 _1_4
+ENG|_11_3|t_ENG_N_Stem|||
 ENG|_1_4|t_ENG_N_Pl|||
 ```
 and the second one:
 ```
-_1_0->_10_1 _1_2
+_10_0->_10_1 _1_2
 ENG|_10_1|t_ENG_V_Stem|||
-ENG|_1_2|_10_3|_1_4||
-ENG|_1_0|_10_1|_1_2||
+ENG|_1_2|_11_3|_1_4||
+ENG|_10_0|_10_1|_1_2||
 ```
 
 So in our example the rule that combines a verb with a noun phrase would be this entry:
 ```
-ENG|_1_0|_10_1|_1_2||
+ENG|_10_0|_10_1|_1_2||
 ```
 
 The fields of the grammar table are as follows:  
