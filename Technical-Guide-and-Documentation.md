@@ -1796,14 +1796,14 @@ _11_3=ENG_N_Stem
 _1_4=ENG_N_Pl  
 _1_2=ENG_N  
 _10_1=ENG_V  
-_10_0=ENG_VP  
+_8_0=ENG_VP  
 
 Here, I'll stick to the generated symbols.
 
 There are two relevant combinations in the analysis for the example sentence 'list contacts':
 ```
 _1_2->_11_3 _1_4
-_10_0->_10_1 _1_2
+_8_0->_10_1 _1_2
 ```
 Let's track back the first one:
 ```
@@ -1813,15 +1813,15 @@ ENG|_1_4|t_ENG_N_Pl|||
 ```
 and the second one:
 ```
-_10_0->_10_1 _1_2
+_8_0->_10_1 _1_2
 ENG|_10_1|t_ENG_V_Stem|||
 ENG|_1_2|_11_3|_1_4||
-ENG|_10_0|_10_1|_1_2||
+ENG|_8_0|_10_1|_1_2||
 ```
 
 So in our example the rule that combines a verb with a noun phrase would be this entry:
 ```
-ENG|_10_0|_10_1|_1_2||
+ENG|_8_0|_10_1|_1_2||
 ```
 
 The fields of the grammar table are as follows:  
@@ -1847,13 +1847,13 @@ $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 We may either insert this content directly in the corresponding action field of the rule in the m1.db or create an action snippet file for it and put that file name as content in the action field. The first case: it's not easy to echo such a long text through a pipe to sqlite so I'd still recommend to save it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
 
 ```
-action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_8_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
 ```
 
 The second case: Copy all .cpp files (except the gensrc.cpp itself) from the project subdirectory /gensrc to the build/hi_desktop directory. Save the action implementation (without the quotes in the beginning and in the end) as a file called e.g. main_verb in the build/hi_desktop directory. Then update the action field of the corresponding grammar rule with the action snippet file name:
 
 ```
-echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_8_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
 ```
 
 ### Semantic rules
