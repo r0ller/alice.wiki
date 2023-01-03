@@ -1892,14 +1892,14 @@ Based on the dependency hierarchy and the nodes combined in the syntax tree, the
 
 There are two combinations in the analysis as earlier mentioned:
 ```
-_1_2->_10_3 _1_4
-_1_0->_10_1 _1_2
+_1_2->_11_3 _1_4
+_8_0->_10_1 _1_2
 ```
 
 Out of these two we'd need to validate semantically if the combination of the verb and the noun makes sense
 which means we need to take this entry:
 ```
-ENG|_1_0|_10_1|_1_2||
+ENG|_8_0|_10_1|_1_2||
 ```
 
 Before inserting anything in the rule_to_rule_map, here are the fields with their meaning:  
@@ -1922,9 +1922,9 @@ dependency_lookup_subtree_symbol:
 dependent_set_op:  
 lid:  
 
-The following entry will trigger semantic validation for the syntactic rule _1_0->_10_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
+The following entry will trigger semantic validation for the syntactic rule _8_0->_10_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
 ```
-insert into RULE_TO_RULE_MAP values( '_1_0', '_10_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_8_0', '_10_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
 Copy the entry to a file e.g. r2rm.sql and issue:
