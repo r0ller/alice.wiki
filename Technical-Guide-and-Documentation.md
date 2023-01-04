@@ -548,7 +548,7 @@ get_node_info()
 
 #### Option 2.
 
-The next thing is to set up a lexicon containing the stems of the words that the morphological analyser can already process and we want the interpreter to be able to process. Let's add these to m1content.sql:
+The next thing is to set up the [LEXICON](#LEXICON-table) table containing the stems of the words that the morphological analyser can already process and we want the interpreter to be able to process. Let's add these to m1content.sql:
 
 ```
 insert into LEXICON values('call', 'ENG', 'V', 'CALLENGV');
@@ -559,13 +559,7 @@ insert into LEXICON values('last', 'ENG', 'N', 'FIRSTLASTENGN');
 insert into LEXICON values('with', 'ENG', 'PREP', 'WITHENGPREP');
 ```
 
-The fields of the LEXICON table are:  
-word: the stem of a word  
-lid: a language id referenced in the GCAT table together with the grammatical category  
-gcat: a grammatical category referenced in the GCAT table together with the language id  
-lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
-
-The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it -in the end, by a real function. So the value of the lexeme field in each row must be entered in the FUNCTORS table as well (for technical reasons, before the lexicon entries):
+The only field that needs some explanation is the lexeme I think. It's not only used as the lexeme is used generally but it's linked to a functor which is later used for grasping the semantics of it -in the end, by a real function. So the value of the lexeme field in each row must be entered in the [FUNCTORS](#FUNCTORS-table) table as well (for technical reasons, before the lexicon entries):
 
 ```
 insert into FUNCTORS values('CON', '1', NULL);
@@ -576,10 +570,6 @@ insert into FUNCTORS values('Num', '1', NULL);
 insert into FUNCTORS values('FIRSTLASTENGN', '1', NULL);
 insert into FUNCTORS values('WITHENGPREP', '1', NULL);
 ```
-The fields of the FUNCTORS table are:  
-functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
-d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
-functor_id: the id of the functor definition assigned to the functor. There's also no restriction on how such an id shall look like.
 
 Each lexeme in the LEXICON table must have a functor declaration in the FUNCTORS table, though a functor may not have a definition in the FUNCTOR_DEFS table. In such a case, the functor_id field can be set to NULL. This is exactly the case here as during grammar development only the functor declarations are necessary but their definitions are not. Besides, there's a mandatory entry for the CON functor which has no counterpart in the LEXICON and is used basically for unknown words i.e. those that cannot be processed by the morphological analyser and therefore called CONcealed/CONstant. There are also words that can be processed by the morphological analyser but cannot be enumerated like e.g. numbers. Such cases can be handled in a way, that the symbol of the corresponding grammatical category is entered as functor as in case of 'Num' above.
 
@@ -622,7 +612,7 @@ A good practice to start developing a grammar manually is:
 3. take one of those groups containing the shortest sentences
    - 3.1. take a sentence from that group
    - 3.2. develop the rules for that sentence
-   - 3.3. test if the rules work out when implemented in the interpeter
+   - 3.3. test if the rules work out when implemented in the interpreter
    - 3.4. if ok, put aside that sentence and go to 3.5; if not, go to 3.2.
    - 3.5. if there are no more sentences in the group, go to 4, otherwise go to 3.
 4. if there's any group left go to 3
@@ -967,22 +957,10 @@ insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACT
 insert into DEPOLEX values('CONTACTENGN', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
 ```
 
-Copy the entry to a file e.g. depolex.sql and issue:
+The meaning of the fields can be looked up at the [DEPOLEX](#DEPOLEX-table) table documentation. Copy the entry to a file e.g. depolex.sql and issue:
 ```
 cat depolex.sql|sqlite3 m1.db
 ```
-
-The meaning of the fields are as follows:  
-
-lexeme: the lexeme you specified in the lexicon db table for a word  
-d_key: the dependency key determining one specific meaning  
-d_counter: just a counter that enables having more than one dependency  
-optional_parent_allowed: enables taking the dependency entry into account even if its parent was not found  
-d_failover: a failover dependency points to a d_counter greater than the current d_counter and is only taken into account if the current d_counter dependency check failed. NULL or 0 means end of dependency chain while pointing to itself also means end of dependency chain but without taking the failure into account.  
-d_successor: a successor dependency points to a d_counter greater than the current d_counter and is only executed if the current d_counter dependency check was successful  
-manner: specifies how the dependency is taken into account: 0 - exactly once, 1 - at least once, 2 - more than once  
-semantic_dependency: specifies the dependency following this dependency together with the ref_d_key field  
-ref_d_key: d_key of the semantic_dependency  
 
 The depolex entries in the example therefore mean that the word 'contact' (with a certain meaning identified as CONTACTENGN_1) is a dependency of the word 'list' (with a certain meaning identified as LISTENGV_1). Similarly, the word 'with' is a dependency of the word 'contact' where not finding the dependency 'with' does not count as failure. This dependency hierarchy (or chain) is sufficient to interpret e.g. 'list contacts' or 'list contacts with peter'.
 
@@ -994,27 +972,7 @@ which means we need to make an entry for the rule:
 ENG_Vbar1: ENG_V ENG_NP
 ```
 
-Before inserting anything in the rule_to_rule_map, here are the fields with their meaning:  
-
-parent_symbol: The parent (left hand side) symbol in the syntactic rule mapped.  
-head_root_symbol: The head symbol of the right hand side symbols in the syntactic rule mapped.  
-non_head_root_symbol: The non-head symbol of the right hand side symbols in the syntactic rule mapped.  
-step: An integer (starting at 1) representing the number of the step for the same syntactic rule since a syntactic rule may be mapped to a sequence of semantic rules.  
-failover: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A failover step is only executed if the current step failed (e.g. either symbols or functors are not found). A failover step must be greater than the current step to continue evaluating the rule chain. A smaller value results in an error. Setting it to the value of the current step means "no problem" and evaluates to true, resulting in a valid combination.  
-successor: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A successor step is only executed if the current step succeeded. A successor step must be greater than the current step to continue evaluating the rule chain. A value smaller than or equal to the value of the current step results in an error.  
-main_node_symbol: The symbol to be looked up in the subtree.  
-main_node_lexeme: The lexeme to be looked up in the subtree.  
-main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as main node(s) regardless of the order the nodes were passed to combine_nodes().  
-main_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
-main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
-dependent_node_symbol: The symbol to be looked up in the subtree.  
-dependent_node_lexeme: The lexeme to be looked up in the subtree.  
-dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as dependent node(s) regardless of the order the nodes were passed to combine_nodes().  
-dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
-dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
-lid: A language id matching a value in the LANGUAGES table.  
-
-The following entry will trigger semantic validation for the syntactic rule 'ENG_Vbar1: ENG_V ENG_NP' by looking for lexemes having grammatical category 'V' (i.e. verb) in the parser tree of ENG_V, other lexemes having grammatical category 'N' (i.e. noun) in the parser tree of ENG_NP and finally checking if the lexemes found for ENG_V have the lexemes found for ENG_NP as their dependencies in the DEPLOEX table.
+Before inserting anything in the [RULE_TO_RULE_MAP](#RULE_TO_RULE_MAP-table) table, look up the meaning of its fields. The following entry will trigger semantic validation for the syntactic rule 'ENG_Vbar1: ENG_V ENG_NP' by looking for lexemes having grammatical category 'V' (i.e. verb) in the parser tree of ENG_V, other lexemes having grammatical category 'N' (i.e. noun) in the parser tree of ENG_NP and finally checking if the lexemes found for ENG_V have the lexemes found for ENG_NP as their dependencies in the DEPLOEX table.
 ```
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
@@ -1274,17 +1232,11 @@ insert into RULE_TO_RULE_MAP values( 'ENG_VP', 'ENG_V', 'ENG_DP', '3', NULL, NUL
 
 ### Triggering semantic action  
 
-To be able to generate code for natural language text, the functors need to be implemented. Let's add the entries to the FUNCTOR_DEFS table in which the functor ids are assigned a particular function.
+To be able to generate code for natural language text, the functors need to be implemented. Let's add the entries to the [FUNCTOR_DEFS](#FUNCTOR_DEFS-table) table in which the functor ids are assigned a particular function.
 
 ```
 insert into FUNCTOR_DEFS values('LISTENGV_1', 'js', '1', 'listengv_1.js');
 ```
-
-The FUNCTOR_DEFS table fields are:  
-functor_id: a functor id referenced in the FUNCTORS table  
-tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
-imp_counter: technical field used during source generation (gensrc), set it to 1  
-definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
 
 The assignment must be set for the functor as well so that it looks like:
 ```
@@ -1585,7 +1537,7 @@ To prepare a stemmed corpus for the integrated machine learning tool called [ABL
 
 The option 'nopun' indicates that punctuation shall be ignored, '-d' lets the default delimiter be used which is the new line character while 'lex' means that the words in the corpus need to be lexicalized i.e. their stem will be written in the lexicon db table and a default lexeme will be generated for them that will as well be used as functor name.
 
-The lexicon table contains now the followings:
+The [LEXICON](#LEXICON-table) table contains now the followings:
 
 ```
 call|ENG|V|call_ENG_V
@@ -1599,7 +1551,7 @@ two|ENG|Num|two_ENG_Num
 with|ENG|PREP|with_ENG_PREP
 ```
 
-The functor table content is like this:
+The [FUNCTORS](#FUNCTORS-table) table content is like this:
 
 ```
 call_ENG_V|1|
@@ -1734,7 +1686,7 @@ There are 2 analyses.
 
 Hint: check the json form of the analyses at jsonlint.com
 
-If there's any linguistic feature that you want to add at a syntactic level then the grammar rules are the right place to do so. Such a mandatory feature is to mark a verb as main verb as more than one verb may appear in a sentence even though it's not the case in our simple examples. Currently there isn't any logic at hand that could figure it out and do that automatically. It does not make sense to mark a verb as main verb in a rule which is applied whenever a verb in a sentence pops up since all verbs will be marked as main verb then. But rather when two phrases or parts of a sentence get combined. To be able to track back such combinations we need the grammar generated by ML which we can get by issuing:
+If there's any linguistic feature that you want to add at a syntactic level then the grammar rules are the right place to do so. Such a mandatory feature is to mark a verb as main verb as more than one verb may appear in a sentence even though it's not the case in our simple examples. Currently there isn't any logic at hand that could figure it out and do that automatically. It does not make sense to mark a verb as main verb in a rule which is applied whenever a verb in a sentence pops up since all verbs will be marked as main verb then. But rather when two phrases or parts of a sentence get combined. To be able to track back such combinations we need the content of the [GRAMMAR](#GRAMMAR-table) table generated by ML which we can get by issuing:
 
 ```
 echo "select * from grammar;"|sqlite3 build/hi_desktop/m1.db
@@ -1814,17 +1766,6 @@ while the rule that combines a verb with a constant is this:
 ENG|_3_0|_1_1|_2_2||
 ```
 
-
-The fields of the grammar table are as follows:  
-
-lid:  
-parent_symbol:  
-head_symbol:  
-non_head_symbol:  
-precedence:  
-action: The last field in the grammar db table is called 'action'. In case it does not contain anything, the bison source generator tool called gensrc will generate a predefined action code for the grammar rule. If it's maintained, it may contain either specific implementation for the action or refer to an action snippet by a file name containing
-the implementation. If the content is in quotes then it is regarded as code, if not then it is regarded as filename.  
-
 For our example, the action code would look like:
 ```
 "const node_info& main_node=sparser->get_node_info($1);
@@ -1851,7 +1792,7 @@ echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol
 
 ### Semantic rules
 
-The semantic modelling part is about mapping the syntactic rules to semantic ones and setting up the dependency of lexemes. Semantic rules are stored in the rule_to_rule_map table while dependencies are stored in the depolex table. In the rule_to_rule_map table each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument. At least, usually that makes sense to set up the dependencies in a way in the depolex table that e.g. 'contacts' is an argument of 'list'. The depolex table stores the dependencies of lexemes. This is the content which in the future could be extracted from dependency graphs generated by ML/AI.
+The semantic modelling part is about mapping the syntactic rules to semantic ones and setting up the dependency of lexemes. Semantic rules are stored in the rule_to_rule_map table while dependencies are stored in the depolex table. In the rule_to_rule_map table each syntactic rule that combines two nodes must be entered for which you want a semantic check to be carried out. In case of such combinations, one of the nodes are considered the main node and the other one the dependent node. E.g. when combining a verb and a noun, the noun is the dependency of the verb as the functor of the verb operates on the noun as its argument. At least, usually that makes sense to set up the dependencies in a way in the depolex table that e.g. 'contacts' is an argument of 'list'. The [DEPOLEX](#DEPOLEX-table) table stores the dependencies of lexemes. This is the content which in the future could be extracted from dependency graphs generated by ML/AI.
 
 To stick to the example of 'list contacts' where 'contacts' is the argument of 'list', such an entry would look
 like:
@@ -1866,18 +1807,6 @@ Copy the entry to a file e.g. depolex.sql and issue:
 ```
 cat depolex.sql|sqlite3 m1.db
 ```
-
-The meaning of the fields are as follows:  
-
-lexeme: the lexeme you specified in the lexicon db table for a word  
-d_key: the dependency key determining one specific meaning  
-d_counter: just a counter that enables having more than one dependency  
-optional_parent_allowed: enables taking the dependency entry into account even if its parent was not found  
-d_failover: a failover dependency points to a d_counter greater than the current d_counter and is only taken into account if the current d_counter dependency check failed. NULL or 0 means end of dependency chain while pointing to itself also means end of dependency chain but without taking the failure into account.  
-d_successor: a successor dependency points to a d_counter greater than the current d_counter and is only executed if the current d_counter dependency check was successful  
-manner: specifies how the dependency is taken into account: 0 - exactly once, 1 - at least once, 2 - more than once  
-semantic_dependency: specifies the dependency following this dependency together with the ref_d_key field  
-ref_d_key: d_key of the semantic_dependency  
 
 The depolex entries in the example therefore mean that the word 'contact' (with a certain meaning identified as CONTACTENGN_1) is a dependency of the word 'list' (with a certain meaning identified as LISTENGV_1). Similarly, the word 'with' is a dependency of the word 'contact' where not finding the dependency 'with' does not count as failure. This dependency hierarchy (or chain) is sufficient to interpret e.g. 'list contacts' or 'list contacts with Peter'.
 
@@ -1895,27 +1824,7 @@ which means we need to take this entry:
 ENG|_1_0|_1_1|_1_2||
 ```
 
-Before inserting anything in the rule_to_rule_map, here are the fields with their meaning:  
-
-parent_symbol:  
-head_root_symbol:  
-non_head_root_symbol:  
-step:  
-failover: smallest value: 1; NULL or 0 means end of rule chain. A failover step is only executed if the current step failed (e.g. either symbols or functors are not found)  
-successor: smallest value: 1; NULL or 0 means end of rule chain. A successor step is only executed if the current step succeeded  
-main_node_symbol:  
-main_node_lexeme:  
-main_lookup_root:  
-main_lookup_subtree_symbol:  
-main_set_op:  
-dependent_node_symbol:  
-dependent_node_lexeme:  
-dependency_lookup_root:  
-dependency_lookup_subtree_symbol:  
-dependent_set_op:  
-lid:  
-
-The following entry will trigger semantic validation for the syntactic rule _1_0->_1_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
+Before inserting anything in the [RULE_TO_RULE_MAP](#RULE_TO_RULE_MAP-table) table, check the fields with their meaning. The following entry will trigger semantic validation for the syntactic rule _1_0->_1_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
 ```
 insert into RULE_TO_RULE_MAP values( '_1_0', '_1_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
@@ -2227,7 +2136,7 @@ If we execute now the interpreter and type 'list contacts with peter' it will pr
 		"functors": []
 ```
 
-The language of the functor implementation depends on the chosen target language in the functor_defs db table. Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide for desktop usage let's consider contacts being files with .vcf extension. This also means that the target language will be shell script as the client delivered for desktop usage can only generate shell script code. Nevertheless, any other language can be used but then the client, generating the code must be written for that as well.   
+The language of the functor implementation depends on the chosen target language in the [FUNCTOR_DEFS](#FUNCTOR_DEFS-table) db table which is linked to the [FUNCTORS](#FUNCTORS-table) table. Although, the example sentence is not really relevant for a desktop use case, in order to have a complete guide for desktop usage let's consider contacts being files with .vcf extension. This also means that the target language will be shell script as the client delivered for desktop usage can only generate shell script code. Nevertheless, any other language can be used but then the client, generating the code must be written for that as well.   
 
 Let's prepare the functor definitions we'll implement in this example in the db. Create a file called functors.sql in build/hi_desktop with the following content:
 
@@ -2285,13 +2194,6 @@ This piece of code prints the first parameter then loops over the parameter list
 `<functor>_out`
 
 So when a parameter ends in "_out" its value will be copied to another variable and a new outgoing parameter named according to the previously mentioned convention will get that value. This is sufficient here as there's no functor that has more than one dependecy that could lead to having more than one incoming parameters as the output of the corresponding dependencies. Copying the output of a previously called functor to the current functor's output makes sure that the caller of the current functor will receive it as well. This is just to demonstrate how values can be passed over from one functor to the other. Usually, there is also some data processing logic implemented in the functors.
-
-The fields of functor_defs are as follows:  
-
-functor_id:  
-tlid:  
-imp_counter:  
-definition: if content is in quotes then it is regarded as code, if not then it is regarded as filename  
 
 Instead of implementing the functors directly in the definition field of a functor record in db, I'd suggest implementing them in separate files. So let's update the db with our functor implementation file names:
 ```
@@ -3014,6 +2916,10 @@ One major technical issue on android is that if we want to access any system fun
 
 #### Database tables
 
+##### ROOT_TYPE table
+
+root_type: Currently, only 'H' (head) and 'N' (non-head) values are allowed.
+
 ##### SYMBOLS table
 
 The SYMBOLS table is for all kinds of symbols: terminals (including gcat features) and non-terminals. The SYMBOLS table fields are:  
@@ -3045,3 +2951,67 @@ The PRECEDENCES table fields are:
 precedence: a precedence id of the following letters in apostrophes: 'L' (%left), 'R' (%right), 'P' (%precedence), 'N' (%nonassoc)  
 declaration: '%left', '%right', '%nonassoc' or '%precedence' as described in the [Bison manual](https://www.gnu.org/software/bison/manual/html_node/Using-Precedence.html)  
 
+##### LEXICON table
+
+The fields of the LEXICON table are:  
+word: the stem of a word  
+lid: a language id referenced in the GCAT table together with the grammatical category  
+gcat: a grammatical category referenced in the GCAT table together with the language id  
+lexeme: the lexeme assigned to the stem as defined in the FUNCTORS table  
+
+##### FUNCTORS table
+
+The fields of the FUNCTORS table are:  
+functor: a value matching a lexeme in the LEXICON table. There's no constraint on how the functor name shall look like but historically, the concatenation of the stem, the language and the grammatical category is used -all in capitals.  
+d_key: a lexeme can have more than one functor definitions assigned for which the dependency key (d_key) is used to differentiate  
+functor_id: the id of the functor definition assigned to the functor. There's also no restriction on how such an id shall look like.
+
+##### DEPOLEX table
+
+lexeme: the lexeme you specified in the lexicon db table for a word  
+d_key: the dependency key determining one specific meaning  
+d_counter: just a counter that enables having more than one dependency  
+optional_parent_allowed: enables taking the dependency entry into account even if its parent was not found  
+d_failover: a failover dependency points to a d_counter greater than the current d_counter and is only taken into account if the current d_counter dependency check failed. NULL or 0 means end of dependency chain while pointing to itself also means end of dependency chain but without taking the failure into account.  
+d_successor: a successor dependency points to a d_counter greater than the current d_counter and is only executed if the current d_counter dependency check was successful  
+manner: specifies how the dependency is taken into account: 0 - exactly once, 1 - at least once, 2 - more than once  
+semantic_dependency: specifies the dependency following this dependency together with the ref_d_key field  
+ref_d_key: d_key of the semantic_dependency  
+
+##### RULE_TO_RULE_MAP table
+
+parent_symbol: The parent (left hand side) symbol in the syntactic rule mapped.  
+head_root_symbol: The head symbol of the right hand side symbols in the syntactic rule mapped.  
+non_head_root_symbol: The non-head symbol of the right hand side symbols in the syntactic rule mapped.  
+step: An integer (starting at 1) representing the number of the step for the same syntactic rule since a syntactic rule may be mapped to a sequence of semantic rules.  
+failover: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A failover step is only executed if the current step failed (e.g. either symbols or functors are not found). A failover step must be greater than the current step to continue evaluating the rule chain. A smaller value results in an error. Setting it to the value of the current step means "no problem" and evaluates to true, resulting in a valid combination.  
+successor: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A successor step is only executed if the current step succeeded. A successor step must be greater than the current step to continue evaluating the rule chain. A value smaller than or equal to the value of the current step results in an error.  
+main_node_symbol: The symbol to be looked up in the subtree.  
+main_node_lexeme: The lexeme to be looked up in the subtree.  
+main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as main node(s) regardless of the order the nodes were passed to combine_nodes().  
+main_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
+main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
+dependent_node_symbol: The symbol to be looked up in the subtree.  
+dependent_node_lexeme: The lexeme to be looked up in the subtree.  
+dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as dependent node(s) regardless of the order the nodes were passed to combine_nodes().  
+dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
+dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
+lid: A language id matching a value in the LANGUAGES table.  
+
+##### FUNCTOR_DEFS table
+
+The FUNCTOR_DEFS table fields are:  
+functor_id: a functor id referenced in the FUNCTORS table  
+tlid: translation language id - the language id to which a translation can be carried out using this functor definition. There's no constraint on it but there are only two transcriptors implemented for 'js' (javascript) and 'sh' (shell script).  
+imp_counter: technical field used during source generation (gensrc), set it to 1  
+definition: function implementation in the language specified in tlid either by specifying a file name or concrete code surrounded by double quotes  
+
+##### GRAMMAR table
+
+The fields of the grammar table are:  
+lid: A language id matching a value in the LANGUAGES table.  
+parent_symbol: The parent (left hand side) symbol in the syntactic rule mapped.  
+head_symbol: The head symbol of the right hand side symbols in the syntactic rule mapped.  
+non_head_symbol: The non-head symbol of the right hand side symbols in the syntactic rule mapped.  
+precedence: A precedence id matching a value in the PRECEDENCES table.  
+action: The last field in the grammar db table is called 'action'. In case it does not contain anything, the bison source generator tool called gensrc will generate a predefined action code for the grammar rule. If it's maintained, it may contain either specific implementation for the action or refer to an action snippet by a file name containing the implementation. If the content is in quotes then it is regarded as code, if not then it is regarded as filename.  
