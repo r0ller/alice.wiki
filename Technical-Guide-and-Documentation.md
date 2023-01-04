@@ -1713,9 +1713,6 @@ make desktop_client
 Start the interpreter and type the example sentence:
 
 ```
-./hi
-list contacts
-
 human_input:list contacts
 picking new token path
 nr of paths:4
@@ -1740,8 +1737,8 @@ lexer started
 interpreter started
 V->list_ENG_V
 CON->contacts
-_10_0->_10_1 _10_2
-S->_10_0
+_3_0->_1_1 _2_2
+S->_3_0
 picking new token path
 current_path_nr:3
 lexer started
@@ -1749,11 +1746,11 @@ interpreter started
 V->list_ENG_V
 N->contact_ENG_N
 t_ENG_N_Pl->
-_1_2->_11_3 _1_4
-_8_0->_10_1 _1_2
-S->_8_0
+_1_2->_1_3 _1_4
+_1_0->_1_1 _1_2
+S->_1_0
 There are 2 analyses.
-{"analyses":[{"morphology":[{"morpheme id":"2","word":"list","lexeme":"list_ENG_V","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"4","word":"contacts","lexeme":"contact_ENG_N","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_8_0","left child":{"symbol":"_10_1","morpheme id":"2"},"right child":{"symbol":"_1_2","left child":{"symbol":"_11_3","morpheme id":"4"},"right child":{"symbol":"_1_4"}}}}]},{"morphology":[{"morpheme id":"2","word":"list","lexeme":"list_ENG_V","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"3","word":"contacts","lexeme":"contacts","stem":"contacts","gcat":"CON","tags":["contacts[stem]","CON"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_10_0","left child":{"symbol":"_10_1","morpheme id":"2"},"right child":{"symbol":"_10_2","morpheme id":"3"}}}]}]}
+{"analyses":[{"morphology":[{"morpheme id":"2","word":"list","lexeme":"list_ENG_V","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"4","word":"contacts","lexeme":"contact_ENG_N","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_1_0","left child":{"symbol":"_1_1","morpheme id":"2"},"right child":{"symbol":"_1_2","left child":{"symbol":"_1_3","morpheme id":"4"},"right child":{"symbol":"_1_4"}}}}]},{"morphology":[{"morpheme id":"2","word":"list","lexeme":"list_ENG_V","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"3","word":"contacts","lexeme":"contacts","stem":"contacts","gcat":"CON","tags":["contacts[stem]","CON"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"_3_0","left child":{"symbol":"_1_1","morpheme id":"2"},"right child":{"symbol":"_2_2","morpheme id":"3"}}}]}]}
 ```
 
 Hint: check the json form of the analyses at jsonlint.com
@@ -1763,65 +1760,65 @@ If there's any linguistic feature that you want to add at a syntactic level then
 ```
 echo "select * from grammar;"|sqlite3 build/hi_desktop/m1.db
 
-ENG|S|_10_0|||
-ENG|S|_13_0|||
-ENG|S|_14_0|||
-ENG|S|_8_0|||
+ENG|S|_1_0|||
 ENG|S|_2_0|||
-ENG|_10_0|_10_1|_10_2||
-ENG|_10_1|t_ENG_V_Stem|||
-ENG|_10_2|t_ENG_CON_Stem|||
-ENG|_11_13|t_ENG_DET_Stem|||
-ENG|_11_3|t_ENG_N_Stem|||
-ENG|_11_4|t_ENG_N_Sg|||
-ENG|_11_8|_10_1|_11_13||
-ENG|_11_9|_11_3|_11_4||
-ENG|_12_9|_12__12_9_2|_12__12_9_3||
-ENG|_12__12_9_2|t_ENG_Num_Stem|||
-ENG|_12__12_9_3|t_ENG_Num_Ord|||
-ENG|_13_0|_11_8|_11_9||
-ENG|_14_0|_11_8|_12_9||
-ENG|_1_2|_11_3|_1_4||
+ENG|S|_3_0|||
+ENG|S|_6_0|||
+ENG|S|_7_0|||
+ENG|_1_0|_1_1|_1_2||
+ENG|_1_1|t_ENG_V_Stem|||
+ENG|_1_2|_1_3|_1_4||
+ENG|_1_3|t_ENG_N_Stem|||
 ENG|_1_4|t_ENG_N_Pl|||
-ENG|_2_0|_10_1|_9_12___9_2||
+ENG|_2_0|_1_1|_2_6___2_2||
+ENG|_2_2|t_ENG_CON_Stem|||
+ENG|_2_6|_1_3|_2__2_6_2___2__2_6_3||
+ENG|_2_6___2_2|_2_6|_2_2||
 ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
 ENG|_2__2_6_3|t_ENG_PREP_Stem|||
-ENG|_8_0|_10_1|_1_2||
-ENG|_9_12|_11_3|_2__2_6_2___2__2_6_3||
-ENG|_9_12___9_2|_9_12|_10_2||
+ENG|_3_0|_1_1|_2_2||
+ENG|_4_4|t_ENG_N_Sg|||
+ENG|_4_7|t_ENG_DET_Stem|||
+ENG|_4_8|_1_1|_4_7||
+ENG|_4_9|_1_3|_4_4||
+ENG|_5_9|_5__5_9_2|_5__5_9_3||
+ENG|_5__5_9_2|t_ENG_Num_Stem|||
+ENG|_5__5_9_3|t_ENG_Num_Ord|||
+ENG|_6_0|_4_8|_4_9||
+ENG|_7_0|_4_8|_5_9||
 ```
 
 Latest by this point one needs to decide either to keep living in the matrix or replace the generated symbols with something meaningful like:  
-_11_3=ENG_N_Stem  
 _1_4=ENG_N_Pl  
+_1_3=ENG_N_Stem  
 _1_2=ENG_N  
-_10_1=ENG_V  
-_8_0=ENG_VP  
+_1_1=ENG_V  
+_1_0=ENG_VP  
 
 Here, I'll stick to the generated symbols.
 
 There are two relevant combinations in the analysis for the example sentence 'list contacts':
 ```
-_1_2->_11_3 _1_4
-_8_0->_10_1 _1_2
+_1_2->_1_3 _1_4
+_1_0->_1_1 _1_2
 ```
 Let's track back the first one:
 ```
-_1_2->_11_3 _1_4
-ENG|_11_3|t_ENG_N_Stem|||
+_1_2->_1_3 _1_4
+ENG|_1_3|t_ENG_N_Stem|||
 ENG|_1_4|t_ENG_N_Pl|||
 ```
 and the second one:
 ```
-_8_0->_10_1 _1_2
-ENG|_10_1|t_ENG_V_Stem|||
-ENG|_1_2|_11_3|_1_4||
-ENG|_8_0|_10_1|_1_2||
+_1_0->_1_1 _1_2
+ENG|_1_1|t_ENG_V_Stem|||
+ENG|_1_2|_1_3|_1_4||
+ENG|_1_0|_1_1|_1_2||
 ```
 
 So in our example the rule that combines a verb with a noun phrase would be this entry:
 ```
-ENG|_8_0|_10_1|_1_2||
+ENG|_1_0|_1_1|_1_2||
 ```
 
 The fields of the grammar table are as follows:  
@@ -1847,13 +1844,13 @@ $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 We may either insert this content directly in the corresponding action field of the rule in the m1.db or create an action snippet file for it and put that file name as content in the action field. The first case: it's not easy to echo such a long text through a pipe to sqlite so I'd still recommend to save it in a file (together with the quotes in the beginning and in the end) called e.g. main_verb and then echo that:
 
 ```
-action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_8_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
 ```
 
 The second case: Copy all .cpp files (except the gensrc.cpp itself) from the project subdirectory /gensrc to the build/hi_desktop directory. Save the action implementation (without the quotes in the beginning and in the end) as a file called e.g. main_verb in the build/hi_desktop directory. Then update the action field of the corresponding grammar rule with the action snippet file name:
 
 ```
-echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_8_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
 ```
 
 ### Semantic rules
