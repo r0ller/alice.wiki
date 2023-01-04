@@ -2362,36 +2362,36 @@ content
 
 If we check the semantics part in the json analyses:
 ```
-		"semantics": [{
-			"id": "1",
-			"functor": "list_ENG_V",
+	"semantics": [{
+		"id": "1",
+		"functor": "list_ENG_V",
+		"d_key": "1",
+		"morpheme id": "2",
+		"tags": {},
+		"functor id": "list_ENG_V_1",
+		"dependencies": [{
+			"id": "2",
+			"functor": "contact_ENG_N",
 			"d_key": "1",
-			"morpheme id": "1",
-			"tags": {
-				"type": "action"
-			},
-			"functor id": "list_ENG_V_1",
+			"morpheme id": "4",
+			"tags": {},
+			"functor id": "contact_ENG_N_1",
 			"dependencies": [{
-				"id": "2",
-				"functor": "contact_ENG_N",
+				"id": "4",
+				"functor": "with_ENG_PREP",
 				"d_key": "1",
-				"morpheme id": "2",
-				"functor id": "contact_ENG_N_1",
+				"morpheme id": "6",
+				"tags": {},
+				"functor id": "with_ENG_PREP_1",
 				"dependencies": [{
-					"id": "4",
-					"functor": "with_ENG_PREP",
+					"id": "7",
+					"functor": "CON",
 					"d_key": "1",
-					"morpheme id": "3",
-					"functor id": "with_ENG_PREP_1",
-					"dependencies": [{
-						"id": "7",
-						"functor": "CON",
-						"d_key": "1",
-						"morpheme id": "4"
-					}]
+					"morpheme id": "7"
 				}]
 			}]
 		}]
+	}]
 ```
 
 we'll find the with_ENG_PREP functor as the last but one dependency before the end of the dependency chain, right before the constant dependency. That's because we've set up our dependency hierarchy as:
