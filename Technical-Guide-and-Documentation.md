@@ -2051,6 +2051,203 @@ At this point we get back the analyses in json form, but if we need more as it m
 
 #### Triggering semantic action
 
+Let's extend our example to have a real life use case for functor implementation. If we execute the interpreter and type this sentence:
+
+```
+./hi
+list contacts with peter
+```
+
+it'll quit saying 'There are 0 analyses' (error reporting analyses are cut at the end):
+
+```
+human_input:list contacts with peter
+picking new token path
+nr of paths:8
+current_path_nr:0
+lexer started
+interpreter started
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
+syntax error
+processed words:
+FALSE: error at list
+picking new token path
+current_path_nr:1
+lexer started
+interpreter started
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
+syntax error
+processed words:
+FALSE: error at list
+picking new token path
+current_path_nr:2
+lexer started
+interpreter started
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
+syntax error
+processed words:
+FALSE: error at list
+picking new token path
+current_path_nr:3
+lexer started
+interpreter started
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
+syntax error
+processed words:
+FALSE: error at list
+picking new token path
+current_path_nr:4
+lexer started
+interpreter started
+V->list_ENG_V
+CON->contacts
+_3_0->_1_1 _2_2
+S->_3_0
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting END
+syntax error
+processed words:list
+FALSE: error at with
+picking new token path
+current_path_nr:5
+lexer started
+interpreter started
+V->list_ENG_V
+CON->contacts
+_3_0->_1_1 _2_2
+S->_3_0
+bison:syntax error, unexpected t_ENG_PREP_Stem, expecting END
+syntax error
+processed words:list
+FALSE: error at with
+picking new token path
+current_path_nr:6
+lexer started
+interpreter started
+V->list_ENG_V
+N->contact_ENG_N
+t_ENG_N_Pl->
+_1_2->_1_3 _1_4
+_1_0->_1_1 _1_2
+step:1 failover:0 successor:0
+inserting in dvm, dependent node functor contact_ENG_N for main node functor list_ENG_V
+S->_1_0
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting END
+syntax error
+processed words:list contacts
+FALSE: error at with
+picking new token path
+current_path_nr:7
+lexer started
+interpreter started
+V->list_ENG_V
+N->contact_ENG_N
+t_ENG_N_Pl->
+PREP->with_ENG_PREP
+_2__2_6_2___2__2_6_3->_1_4 _2__2_6_3
+_2_6->_1_3 _2__2_6_2___2__2_6_3
+CON->peter
+_2_6___2_2->_2_6 _2_2
+_2_0->_1_1 _2_6___2_2
+S->_2_0
+dependencies with longest match:
+functor list_ENG_V d_key 1: 0 deps found out of the expected 1 deps to be found
+Minimum number of dependencies to match:1
+Matching nr of dependencies found for functor list_ENG_V with d_key 1:0
+Total number of dependencies:3
+No matching nr of dependencies found for functor list_ENG_V with any d_key
+semantic error
+processed words:list contacts with
+FALSE: error at peter
+There are 0 analyses.
+```
+
+That's because the grammar induced by the ML uses a different parser tree to validate this sentence and different grammar rule is used to combine the verb and noun phrases than earlier. Let's track back what the interpreter does:
+```
+_2_0->_1_1 _2_6___2_2
+
+ENG|_1_1|t_ENG_V_Stem|||
+
+ENG|_2_6___2_2|_2_6|_2_2||
+ENG|_2_6|_1_3|_2__2_6_2___2__2_6_3||
+
+ENG|_1_3|t_ENG_N_Stem|||
+
+ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
+
+ENG|_1_4|t_ENG_N_Pl|||
+
+ENG|_2__2_6_3|t_ENG_PREP_Stem|||
+
+ENG|_2_2|t_ENG_CON_Stem|||
+```
+
+This shows that even though the ML found a way to generate a grammar for this sentence but the training corpus was too small to generate a "correct" one. For me, the problematic rule is:
+```
+ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
+```
+
+Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first combining the noun with the plural morpheme, then the preposition with the constant and then combining these two combinations.
+
+So the entry where the main verb needs to be marked is:
+```
+_2_0->_1_1 _2_6___2_2
+```
+
+For which the action implementation that marks a verb as main verb needs to be added as well:
+```
+"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+std::string parent_symbol=yytname_[yylhs.type_get()];
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
+```
+
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+```
+OR
+```
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
+```
+
+Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
+```
+insert into RULE_TO_RULE_MAP values( '_2_0', '_1_1', '_2_6___2_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6', '_1_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_2_6___2_2', '_2_6', '_2_2', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
+```
+
+Copy the entry to a file e.g. r2rm2.sql and issue:
+```
+cat r2rm2.sql|sqlite3 m1.db
+```
+
+Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=""
+```
+OR
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
+```
+
+```
+make desktop_parser
+```
+
+Hint: check shift/reduce reduce/reduce conflicts!
+
+```
+make shared_native_lib
+```
+
+If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations in the end are empty:
+```
+		"functors": []
+```
+
 The language of the functor implementation depends on the chosen target language in the functor_defs db table. Although the example sentence is not really relevant for a desktop use case, in order to have a complete guide for desktop usage let's consider contacts being files with .vcf extension. This also means that the target language will be shell script as the client delivered for desktop usage can only generate shell script code. Nevertheless, any other language can be used but then the client, generating the code must be written for that as well.   
 
 Let's prepare the functor definitions we'll implement in this example in the db. Create a file called functors.sql in build/hi_desktop with the following content:
