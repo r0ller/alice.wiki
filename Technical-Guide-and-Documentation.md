@@ -16,7 +16,7 @@ NOTE: This page is under construction and is being re-written based on the wip b
 - [Machine Learning aided modelling](#Machine-Learning-aided-modelling)  
   - [Generating a parse tree via machine learning](#Option-3)  
   - [Semantic rules](#Semantic-rules-1)  
-  - [Triggering semantic action](#Triggering-semantic-action)  
+  - [Triggering semantic action](#Triggering-semantic-action-1)  
 - [Advanced topics](#Advanced-topics)
   - [Classification and tagging](#Classification-and-tagging)  
   - [Punctuation and mood](#Punctuation-and-mood)
