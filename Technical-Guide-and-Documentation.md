@@ -1789,18 +1789,20 @@ ENG|_7_0|_4_8|_5_9||
 ```
 
 Latest by this point one needs to decide either to keep living in the matrix or replace the generated symbols with something meaningful like:  
+_2_2=ENG_CON_Stem  
 _1_4=ENG_N_Pl  
 _1_3=ENG_N_Stem  
 _1_2=ENG_N  
 _1_1=ENG_V  
-_1_0=ENG_VP  
+_1_0,_3_0=ENG_VP  
 
 Here, I'll stick to the generated symbols.
 
-There are two relevant combinations in the analysis for the example sentence 'list contacts':
+There are two relevant combinations for us in the grammar:
 ```
 _1_2->_1_3 _1_4
 _1_0->_1_1 _1_2
+_3_0->_1_1 _2_2
 ```
 Let's track back the first one:
 ```
@@ -1808,18 +1810,31 @@ _1_2->_1_3 _1_4
 ENG|_1_3|t_ENG_N_Stem|||
 ENG|_1_4|t_ENG_N_Pl|||
 ```
-and the second one:
+the second one:
 ```
 _1_0->_1_1 _1_2
 ENG|_1_1|t_ENG_V_Stem|||
 ENG|_1_2|_1_3|_1_4||
 ENG|_1_0|_1_1|_1_2||
 ```
+and the third:
+```
+_3_0->_1_1 _2_2
+ENG|_1_1|t_ENG_V_Stem|||
+ENG|_2_2|t_ENG_CON_Stem|||
+ENG|_3_0|_1_1|_2_2||
+```
 
 So in our example the rule that combines a verb with a noun phrase would be this entry:
 ```
 ENG|_1_0|_1_1|_1_2||
 ```
+
+while the rule that combines a verb with a constant is this:
+```
+ENG|_3_0|_1_1|_2_2||
+```
+
 
 The fields of the grammar table are as follows:  
 
@@ -1845,12 +1860,14 @@ We may either insert this content directly in the corresponding action field of 
 
 ```
 action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_3_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_2_2\'\;|sqlite3 m1.db
 ```
 
 The second case: Copy all .cpp files (except the gensrc.cpp itself) from the project subdirectory /gensrc to the build/hi_desktop directory. Save the action implementation (without the quotes in the beginning and in the end) as a file called e.g. main_verb in the build/hi_desktop directory. Then update the action field of the corresponding grammar rule with the action snippet file name:
 
 ```
 echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_1_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_1_2\'\;|sqlite3 m1.db
+echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_3_0\' and head_symbol=\'_1_1\' and non_head_symbol=\'_2_2\'\;|sqlite3 m1.db
 ```
 
 ### Semantic rules
@@ -1889,14 +1906,14 @@ Based on the dependency hierarchy and the nodes combined in the syntax tree, the
 
 There are two combinations in the analysis as earlier mentioned:
 ```
-_1_2->_11_3 _1_4
-_8_0->_10_1 _1_2
+_1_2->_1_3 _1_4
+_1_0->_1_1 _1_2
 ```
 
 Out of these two we'd need to validate semantically if the combination of the verb and the noun makes sense
 which means we need to take this entry:
 ```
-ENG|_8_0|_10_1|_1_2||
+ENG|_1_0|_1_1|_1_2||
 ```
 
 Before inserting anything in the rule_to_rule_map, here are the fields with their meaning:  
@@ -1919,9 +1936,9 @@ dependency_lookup_subtree_symbol:
 dependent_set_op:  
 lid:  
 
-The following entry will trigger semantic validation for the syntactic rule _8_0->_10_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
+The following entry will trigger semantic validation for the syntactic rule _1_0->_1_1 _1_2 by looking for words having grammatical category 'V' (i.e. verb) in the parser tree of _10_1,  other words having grammatical category 'N' (i.e. noun) in the parser tree of _1_2 and finally checking if the words found for _10_1 have the words found for _1_2 as their dependencies.
 ```
-insert into RULE_TO_RULE_MAP values( '_8_0', '_10_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( '_1_0', '_1_1', '_1_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
 
 Copy the entry to a file e.g. r2rm.sql and issue:
