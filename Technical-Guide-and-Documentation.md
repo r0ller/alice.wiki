@@ -990,7 +990,7 @@ Then build the desktop client:
 make desktop_client
 ```
 
-Start the interpreter and type the example sentence 'list contacts !' to get the semantic analysis for the sentence:
+Start the interpreter and type the example sentence 'list contacts' to get the semantic analysis for the sentence:
 ```
 human_input:list contacts
 picking new token path
@@ -998,24 +998,18 @@ nr of paths:4
 current_path_nr:0
 lexer started
 interpreter started
-CON->list
-ENG_1CON->ENG_CON
-ENG_N_Sg->ENG_1CON
 bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
 syntax error
 processed words:
-FALSE: error at contacts
+FALSE: error at list
 picking new token path
 current_path_nr:1
 lexer started
 interpreter started
-CON->list
-ENG_1CON->ENG_CON
-ENG_N_Sg->ENG_1CON
-bison:syntax error, unexpected t_ENG_N_Stem, expecting t_ENG_V_Stem
+bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
 syntax error
 processed words:
-FALSE: error at contacts
+FALSE: error at list
 picking new token path
 current_path_nr:2
 lexer started
@@ -1044,23 +1038,20 @@ ENG_NP->ENG_N
 ENG_Vbar1->ENG_V ENG_NP
 step:1 failover:0 successor:0
 inserting in dvm, dependent node functor CONTACTENGN for main node functor LISTENGV
-ENG_VP_Imp->ENG_Vbar1
-Punct->!
-t_ENG_Punct_ExclamationMark->
-ENG_Punct_Imp->ENG_Punct_Stem ENG_Punct_ExclamationMark
-S->ENG_VP_Imp ENG_Punct_Imp
+ENG_VP->ENG_Vbar1
+S->ENG_VP
 dependencies with longest match:
 functor LISTENGV d_key 1: 1 deps found out of the expected 1 deps to be found
 functor CONTACTENGN d_key 1: 0 deps found out of the expected 0 deps to be found
 Minimum number of dependencies to match:1
 Matching nr of dependencies found for functor LISTENGV with d_key 1:1
-Total number of dependencies:2
-Not all dependencies have been found for functor LISTENGV
+Total number of dependencies:1
 TRUE
 There are 1 analyses.
 transcripting:LISTENGV_1
 transcripting:CONTACTENGN_1
-{"analyses":[{"morphology":[{"morpheme id":"2","word":"list","lexeme":"LISTENGV","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"4","word":"contacts","lexeme":"CONTACTENGN","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]},{"morpheme id":"5","word":"!","lexeme":"!","stem":"!","gcat":"Punct","tags":["![stem]","Punct","ExclamationMark"]}],"syntax":[{"symbol":"S","left child":{"symbol":"ENG_VP_Imp","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Pl","left child":{"symbol":"ENG_N_Stem","morpheme id":"4"},"right child":{"symbol":"ENG_N_lfea_Pl"}}}}}},"right child":{"symbol":"ENG_Punct_Imp","left child":{"symbol":"ENG_Punct_Stem","morpheme id":"5"},"right child":{"symbol":"ENG_Punct_ExclamationMark"}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"2","tags":{},"functor id":"","dependencies":[{"id":"3","functor":"CONTACTENGN","d_key":"1","morpheme id":"4","tags":{},"functor id":""}]}],"functors":[],"analysis_deps":[{"source":"test","timestamp":1669895343,"sentence":"list contacts !","rank":0,"a_counter":1,"mood":"imperative","function":"LISTENGV_1","counter":0,"level":0,"word":"list","lexeme":"","d_key":0,"d_counter":0,"dependency":"LISTENGV","ref_d_key":1,"tags":""},{"source":"test","timestamp":1669895343,"sentence":"list contacts !","rank":0,"a_counter":1,"mood":"imperative","function":"CONTACTENGN_3","counter":1,"level":1,"word":"contacts","lexeme":"LISTENGV","d_key":1,"d_counter":1,"dependency":"CONTACTENGN","ref_d_key":1,"tags":""}]}]}
+{"analyses":[{"morphology":[{"morpheme id":"2","word":"list","lexeme":"LISTENGV","stem":"list","gcat":"V","tags":["list[stem]","V"]},{"morpheme id":"4","word":"contacts","lexeme":"CONTACTENGN","stem":"contact","gcat":"N","tags":["contact[stem]","N","Pl"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"ENG_VP","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Pl","left child":{"symbol":"ENG_N_Stem","morpheme id":"4"},"right child":{"symbol":"ENG_N_lfea_Pl"}}}}}}}],"semantics":[{"id":"1","functor":"LISTENGV","d_key":"1","morpheme id":"2","tags":{},"functor id":"","dependencies":[{"id":"3","functor":"CONTACTENGN","d_key":"1","morpheme id":"4","tags":{},"functor id":""}]}],"functors":[]}]}
+CONTACTENGN_3_out="{\"morpheme id\":\"4\",\"word\":\"contacts\",\"lexeme\":\"CONTACTENGN\",\"stem\":\"contact\",\"gcat\":\"N\",\"tags\":[\"contact[stem]\",\"N\",\"Pl\"]}";LISTENGV_1_out="{\"morpheme id\":\"2\",\"word\":\"list\",\"lexeme\":\"LISTENGV\",\"stem\":\"list\",\"gcat\":\"V\",\"tags\":[\"list[stem]\",\"V\"]}";
 ```
 
 If you check the json analysis, you'll see that now there's a 'semantics' property:
@@ -1081,18 +1072,12 @@ If you check the json analysis, you'll see that now there's a 'semantics' proper
 			"stem": "contact",
 			"gcat": "N",
 			"tags": ["contact[stem]", "N", "Pl"]
-		}, {
-			"morpheme id": "5",
-			"word": "!",
-			"lexeme": "!",
-			"stem": "!",
-			"gcat": "Punct",
-			"tags": ["![stem]", "Punct", "ExclamationMark"]
 		}],
 		"syntax": [{
 			"symbol": "S",
-			"left child": {
-				"symbol": "ENG_VP_Imp",
+			"left child": {},
+			"right child": {
+				"symbol": "ENG_VP",
 				"left child": {},
 				"right child": {
 					"symbol": "ENG_Vbar1",
@@ -1123,16 +1108,6 @@ If you check the json analysis, you'll see that now there's a 'semantics' proper
 						}
 					}
 				}
-			},
-			"right child": {
-				"symbol": "ENG_Punct_Imp",
-				"left child": {
-					"symbol": "ENG_Punct_Stem",
-					"morpheme id": "5"
-				},
-				"right child": {
-					"symbol": "ENG_Punct_ExclamationMark"
-				}
 			}
 		}],
 		"semantics": [{
@@ -1151,46 +1126,11 @@ If you check the json analysis, you'll see that now there's a 'semantics' proper
 				"functor id": ""
 			}]
 		}],
-		"functors": [],
-		"analysis_deps": [{
-			"source": "test",
-			"timestamp": 1669895343,
-			"sentence": "list contacts !",
-			"rank": 0,
-			"a_counter": 1,
-			"mood": "imperative",
-			"function": "LISTENGV_1",
-			"counter": 0,
-			"level": 0,
-			"word": "list",
-			"lexeme": "",
-			"d_key": 0,
-			"d_counter": 0,
-			"dependency": "LISTENGV",
-			"ref_d_key": 1,
-			"tags": ""
-		}, {
-			"source": "test",
-			"timestamp": 1669895343,
-			"sentence": "list contacts !",
-			"rank": 0,
-			"a_counter": 1,
-			"mood": "imperative",
-			"function": "CONTACTENGN_3",
-			"counter": 1,
-			"level": 1,
-			"word": "contacts",
-			"lexeme": "LISTENGV",
-			"d_key": 1,
-			"d_counter": 1,
-			"dependency": "CONTACTENGN",
-			"ref_d_key": 1,
-			"tags": ""
-		}]
+		"functors": []
 	}]
 }
 ```
-The semantics shows how the semantic parse tree is built just like the syntax section does for the syntactic parse tree. There are two more new properties: the 'functors' and the 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. It will be explained when treating how statements and questions are handled. The point is that though, each analyses (successful and failed ones too) are stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own. The 'functors' is necessary for text to code generation. It's currently empty but we're coming to that right now. However, if you wish to check first how to build an interpreter that can analyse all the sentences in the use case, the necessary sql content to which you need to adjust the one we currently have is:
+The semantics shows how the semantic parse tree is built just like the syntax section does for the syntactic parse tree. There is a new property called 'functors' which is necessary for text to code generation. It's currently empty but we're coming to that right now. However, if you wish to check first how to build an interpreter that can analyse all the sentences in the use case, the necessary sql content to which you need to adjust the one we currently have is:
 
 ```
 insert into DEPOLEX values('LISTENGV', '1', '1', NULL, NULL, NULL, '0', 'CONTACTENGN', '1');
@@ -2847,6 +2787,8 @@ test|1670493044|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_15|3|1|b
 test|1670493044|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|1|CON|1||
 ```
 The relevant line is the one with the function name 'TODAYENGN_1_1' that contains today's date in the last field (called c_value) and the tag "qword":"when" in the last but one (called tags). These ensure that the word 'today' or a calculated value (if available) is considered a valid answer in the model for the question word 'when'.
+
+If you check the analysis now, there is a new property called 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. It will be explained when treating how statements and questions are handled. The point is that though, each analyses (successful and failed ones too) are stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own.
 
 ### Targeting Android
 
