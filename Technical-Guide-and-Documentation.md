@@ -1213,18 +1213,12 @@ Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set
 			"stem": "contact",
 			"gcat": "N",
 			"tags": ["contact[stem]", "N", "Pl"]
-		}, {
-			"morpheme id": "5",
-			"word": "!",
-			"lexeme": "!",
-			"stem": "!",
-			"gcat": "Punct",
-			"tags": ["![stem]", "Punct", "ExclamationMark"]
 		}],
 		"syntax": [{
 			"symbol": "S",
-			"left child": {
-				"symbol": "ENG_VP_Imp",
+			"left child": {},
+			"right child": {
+				"symbol": "ENG_VP",
 				"left child": {},
 				"right child": {
 					"symbol": "ENG_Vbar1",
@@ -1255,16 +1249,6 @@ Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set
 						}
 					}
 				}
-			},
-			"right child": {
-				"symbol": "ENG_Punct_Imp",
-				"left child": {
-					"symbol": "ENG_Punct_Stem",
-					"morpheme id": "5"
-				},
-				"right child": {
-					"symbol": "ENG_Punct_ExclamationMark"
-				}
 			}
 		}],
 		"semantics": [{
@@ -1286,48 +1270,12 @@ Note, that the make target desktop_bison_parser has now a DESKTOPFUNCTORPATH set
 		"functors": [{
 			"functor id": "LISTENGV_1",
 			"definition": "contact=\"\";for(i=0;i<parameterList.length;++i){    if(parameterList[i].indexOf('CONTACTENGN_')>-1){        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){            contact=arguments[i+2];            break;        }    }}let result={action:'fetchContacts',params:[contact]};return result;"
-		}],
-		"analysis_deps": [{
-			"source": "test",
-			"timestamp": 1669899146,
-			"sentence": "list contacts !",
-			"rank": 0,
-			"a_counter": 1,
-			"mood": "imperative",
-			"function": "LISTENGV_1_1",
-			"counter": 0,
-			"level": 0,
-			"word": "list",
-			"lexeme": "",
-			"d_key": 0,
-			"d_counter": 0,
-			"dependency": "LISTENGV",
-			"ref_d_key": 1,
-			"tags": ""
-		}, {
-			"source": "test",
-			"timestamp": 1669899146,
-			"sentence": "list contacts !",
-			"rank": 0,
-			"a_counter": 1,
-			"mood": "imperative",
-			"function": "CONTACTENGN_3",
-			"counter": 1,
-			"level": 1,
-			"word": "contacts",
-			"lexeme": "LISTENGV",
-			"d_key": 1,
-			"d_counter": 1,
-			"dependency": "CONTACTENGN",
-			"ref_d_key": 1,
-			"tags": ""
 		}]
 	}]
 }
 ```
 The functors section now contains the functor for 'list' and even its implementation. The desktop client implementation also prints the transcribed script which in this case is:
 ```
-analysis_deps='[{\"source\":\"test\",\"timestamp\":1669899146,\"sentence\":\"list contacts !\",\"rank\":0,\"a_counter\":1,\"mood\":\"imperative\",\"function\":\"LISTENGV_1_1\",\"counter\":0,\"level\":0,\"word\":\"list\",\"lexeme\":\"\",\"d_key\":0,\"d_counter\":0,\"dependency\":\"LISTENGV\",\"ref_d_key\":1,\"tags\":\"\"},{\"source\":\"test\",\"timestamp\":1669899146,\"sentence\":\"list contacts !\",\"rank\":0,\"a_counter\":1,\"mood\":\"imperative\",\"function\":\"CONTACTENGN_3\",\"counter\":1,\"level\":1,\"word\":\"contacts\",\"lexeme\":\"LISTENGV\",\"d_key\":1,\"d_counter\":1,\"dependency\":\"CONTACTENGN\",\"ref_d_key\":1,\"tags\":\"\"}]';
 CONTACTENGN_3_out="{\"morpheme id\":\"4\",\"word\":\"contacts\",\"lexeme\":\"CONTACTENGN\",\"stem\":\"contact\",\"gcat\":\"N\",\"tags\":[\"contact[stem]\",\"N\",\"Pl\"]}";
 LISTENGV_1_1_morphology="{\"morpheme id\":\"2\",\"word\":\"list\",\"lexeme\":\"LISTENGV\",\"stem\":\"list\",\"gcat\":\"V\",\"tags\":[\"list[stem]\",\"V\"]}";
 function LISTENGV_1_1(functionName,parameterList,CONTACTENGN_3_out,LISTENGV_1_1_morphology){
