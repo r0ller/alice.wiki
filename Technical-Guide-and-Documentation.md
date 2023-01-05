@@ -805,21 +805,21 @@ Then build the desktop client:
 make desktop_client
 ```
 
-Start the interpreter and type the example sentence 'call peter' to get the syntactic analysis for the sentence:
+Start the interpreter and type another example sentence 'call peter' to get a simple syntactic analysis for the sentence:
 ```
+./hi
+call peter
+
 human_input:call peter
 picking new token path
 nr of paths:2
 current_path_nr:0
 lexer started
 interpreter started
-CON->call
-ENG_1CON->ENG_CON
-ENG_N_Sg->ENG_1CON
 bison:syntax error, unexpected t_ENG_CON_Stem, expecting t_ENG_V_Stem
 syntax error
 processed words:
-FALSE: error at peter
+FALSE: error at call
 picking new token path
 current_path_nr:1
 lexer started
@@ -832,13 +832,10 @@ ENG_N_Sg->ENG_1CON
 ENG_N->ENG_N_Sg
 ENG_NP->ENG_N
 ENG_Vbar1->ENG_V ENG_NP
-ENG_VP_Imp->ENG_Vbar1
-Punct->!
-t_ENG_Punct_ExclamationMark->
-ENG_Punct_Imp->ENG_Punct_Stem ENG_Punct_ExclamationMark
-S->ENG_VP_Imp ENG_Punct_Imp
+ENG_VP->ENG_Vbar1
+S->ENG_VP
 There are 1 analyses.
-{"analyses":[{"morphology":[{"morpheme id":"2","word":"call","lexeme":"CALLENGV","stem":"call","gcat":"V","tags":["call[stem]","V"]},{"morpheme id":"3","word":"peter","lexeme":"peter","stem":"peter","gcat":"CON","tags":["peter[stem]","CON"]},{"morpheme id":"4","word":"!","lexeme":"!","stem":"!","gcat":"Punct","tags":["![stem]","Punct","ExclamationMark"]}],"syntax":[{"symbol":"S","left child":{"symbol":"ENG_VP_Imp","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Sg","left child":{},"right child":{"symbol":"ENG_1CON","left child":{},"right child":{"symbol":"ENG_CON","morpheme id":"3"}}}}}}},"right child":{"symbol":"ENG_Punct_Imp","left child":{"symbol":"ENG_Punct_Stem","morpheme id":"4"},"right child":{"symbol":"ENG_Punct_ExclamationMark"}}}]}]}
+{"analyses":[{"morphology":[{"morpheme id":"2","word":"call","lexeme":"CALLENGV","stem":"call","gcat":"V","tags":["call[stem]","V"]},{"morpheme id":"3","word":"peter","lexeme":"peter","stem":"peter","gcat":"CON","tags":["peter[stem]","CON"]}],"syntax":[{"symbol":"S","left child":{},"right child":{"symbol":"ENG_VP","left child":{},"right child":{"symbol":"ENG_Vbar1","left child":{"symbol":"ENG_V","left child":{},"right child":{"symbol":"ENG_V_Stem","morpheme id":"2"}},"right child":{"symbol":"ENG_NP","left child":{},"right child":{"symbol":"ENG_N","left child":{},"right child":{"symbol":"ENG_N_Sg","left child":{},"right child":{"symbol":"ENG_1CON","left child":{},"right child":{"symbol":"ENG_CON","morpheme id":"3"}}}}}}}}]}]}
 ```
 If you check the output at for example [jsonlint.com](https://jsonlint.com), you'll see how the rules are applied:
 ```
@@ -858,18 +855,12 @@ If you check the output at for example [jsonlint.com](https://jsonlint.com), you
 			"stem": "peter",
 			"gcat": "CON",
 			"tags": ["peter[stem]", "CON"]
-		}, {
-			"morpheme id": "4",
-			"word": "!",
-			"lexeme": "!",
-			"stem": "!",
-			"gcat": "Punct",
-			"tags": ["![stem]", "Punct", "ExclamationMark"]
 		}],
 		"syntax": [{
 			"symbol": "S",
-			"left child": {
-				"symbol": "ENG_VP_Imp",
+			"left child": {},
+			"right child": {
+				"symbol": "ENG_VP",
 				"left child": {},
 				"right child": {
 					"symbol": "ENG_Vbar1",
@@ -901,16 +892,6 @@ If you check the output at for example [jsonlint.com](https://jsonlint.com), you
 							}
 						}
 					}
-				}
-			},
-			"right child": {
-				"symbol": "ENG_Punct_Imp",
-				"left child": {
-					"symbol": "ENG_Punct_Stem",
-					"morpheme id": "4"
-				},
-				"right child": {
-					"symbol": "ENG_Punct_ExclamationMark"
 				}
 			}
 		}]
