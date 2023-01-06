@@ -1,6 +1,6 @@
 This page contains the technical documentation about how to set up/customize a model in the framework.
 
-NOTE: This page is under construction!
+*: Under construction!
 
 - [The concept](#The-concept)  
 - [Prepare a target](#Prepare-a-target)  
@@ -9,7 +9,7 @@ NOTE: This page is under construction!
 - [Morphology](#Morphology)  
 - [Syntactic rules](#Syntactic-rules)  
 - [Manual Modelling](#Manual-Modelling)  
-  - [Developing and coding a parse tree manually](#Option-1)  
+  - [Developing and coding a parse tree manually*](#Option-1)  
   - [Developing and generating code for a parse tree](#Option-2)  
   - [Semantic rules](#Semantic-rules)  
   - [Triggering semantic action](#Triggering-semantic-action)  
@@ -18,16 +18,16 @@ NOTE: This page is under construction!
   - [Semantic rules](#Semantic-rules-1)  
   - [Triggering semantic action](#Triggering-semantic-action-1)  
 - [Advanced topics](#Advanced-topics)
-  - [Classification and tagging](#Classification-and-tagging)  
-  - [Punctuation and mood](#Punctuation-and-mood)
-  - [Handling statements and questions](#Handling-statements-and-questions)
-  - [Relative clauses](#Relative-clauses)
-  - [Logical operators](#Logical-operators)
-  - [Empty terminals](#Empty-terminals)  
-  - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
-  - [Incomplete sentences](#Incomplete-sentences)
-  - [Targeting Android](#Targeting-Android)  
-  - [Type inference](#Type-Inference)
+  - [Classification and tagging*](#Classification-and-tagging)  
+  - [Punctuation and mood*](#Punctuation-and-mood)
+  - [Handling statements and questions*](#Handling-statements-and-questions)
+  - [Relative clauses (TODO)](#Relative-clauses)
+  - [Logical operators (TODO)](#Logical-operators)
+  - [Empty terminals (TODO)](#Empty-terminals)  
+  - [Syntactically incorrect sentences (TODO)](#Syntactically-incorrect-sentences)
+  - [Incomplete sentences (TODO)](#Incomplete-sentences)
+  - [Targeting Android*](#Targeting-Android)  
+  - [Type inference (TODO)](#Type-Inference)
 - [Technical details](#Technical-details)
   - [Database tables](#Database-tables)
 
