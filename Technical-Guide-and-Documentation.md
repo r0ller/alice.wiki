@@ -22,7 +22,7 @@ This page contains the technical documentation about how to set up/customize a m
   - [Punctuation and mood *](#Punctuation-and-mood)
   - [Handling statements and questions*](#Handling-statements-and-questions)
   - [Relative clauses *](#Relative-clauses)
-  - [Logical operators *](#Logical-operators)
+  - [Coordinating conjunctions - Logical operators *](#Logical-operators)
   - [Empty terminals *](#Empty-terminals)  
   - [Syntactically incorrect sentences *](#Syntactically-incorrect-sentences)
   - [Incomplete sentences *](#Incomplete-sentences)
