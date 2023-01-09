@@ -18,9 +18,9 @@ This page contains the technical documentation about how to set up/customize a m
   - [Semantic rules](#Semantic-rules-1)  
   - [Triggering semantic action](#Triggering-semantic-action-1)  
 - [Advanced topics](#Advanced-topics)
-  - [Classification and tagging *](#Classification-and-tagging)  
+  - [Classification and tagging](#Classification-and-tagging)  
   - [Punctuation and mood](#Punctuation-and-mood)
-  - [Handling statements and questions*](#Handling-statements-and-questions)
+  - [Handling statements and questions](#Handling-statements-and-questions)
   - [Syntactically incorrect sentences *](#Syntactically-incorrect-sentences)
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Relative clauses *](#Relative-clauses)
@@ -2270,7 +2270,7 @@ The following topics are based on the final sql content of the manual modelling 
 
 ### Classification and tagging
 
-To add tags, we need some content in the [FUNCTOR_TAGS](#FUNTOR_TAGS-table) db table. Such an entry like this:
+To add tags based on which classifictaion can be done, we need some content in the [FUNCTOR_TAGS](#FUNCTOR_TAGS-table) db table. Such an entry like this:
 ```
 insert into FUNCTOR_TAGS values('LISTENGV', '1', 'main_verb', '1', 'type', 'action');
 ```
@@ -2301,120 +2301,6 @@ If we execute the interpreter and check the result for 'list contacts', there's 
 ```
 
 If there's any linguistic feature that you want to add at a semantic level then tagging is the right way to do so.
-
-Let's extend our example to have a real life use case for functor implementation. If we execute the interpreter and type this sentence:
-
-```
-./hi
-list contacts with peter
-```
-
-it'll quit saying 'no main verb found':
-
-```
-human_input:list contacts with peter
-picking new token path
-lexer started
-interpreter started
-V->list_ENG_V
-N->contact_ENG_N
-t_ENG_N_Pl->
-PREP->with_ENG_PREP
-_2__2_6_2___2__2_6_3->_1_4 _2__2_6_3
-_2_6->_11_3 _2__2_6_2___2__2_6_3
-CON->peter
-_2_6___2_2->_2_6 _2_2
-_2_0->_10_1 _2_6___2_2
-S->_2_0
-runtime error:No main verb found.
-```
-
-That's because the grammar induced by the ML uses a different parser tree to validate this sentence and different grammar rule is used to combine the verb and noun phrases than earlier. Let's track back what the interpreter does:
-```
-_2_0->_10_1 _2_6___2_2
-
-ENG|_10_1|t_ENG_V_Stem|||
-
-ENG|_2_6___2_2|_2_6|_2_2||
-ENG|_2_6|_10_3|_2__2_6_2___2__2_6_3||
-
-ENG|_10_3|t_ENG_N_Stem|||
-
-ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
-
-ENG|_1_4|t_ENG_N_Pl|||
-
-ENG|_2__2_6_3|t_ENG_PREP_Stem|||
-
-ENG|_2_2|t_ENG_CON_Stem|||
-```
-
-This shows that even though the ML found a way to generate a grammar for this sentence but the training corpus was too small to generate a "correct" one. For me, the problematic rule is:
-```
-ENG|_2__2_6_2___2__2_6_3|_1_4|_2__2_6_3||
-```
-
-Where actually, a morpheme that indicates that a noun is plural gets combined with a preposition instead of first combining the noun with the plural morpheme, then the preposition with the constant and then combining these two combinations.
-
-So the entry where the main verb needs to be marked is:
-```
-_2_0->_10_1 _2_6___2_2
-```
-
-For which the action implementation that marks a verb as main verb needs to be added as well:
-```
-"const node_info& main_node=sparser->get_node_info($1);
-const node_info& dependent_node=sparser->get_node_info($2);
-sparser->add_feature_to_leaf(main_node,"main_verb");
-std::string parent_symbol=yytname_[yylhs.type_get()];
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
-$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
-```
-
-Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
-```
-action=`cat main_verb`;echo update grammar set action=\'"$action"\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
-```
-OR
-```
-echo update grammar set action=\'main_verb\' where lid=\'ENG\' and parent_symbol=\'_2_0\' and head_symbol=\'_10_1\' and non_head_symbol=\'_2_6___2_2\'\;|sqlite3 m1.db
-```
-
-Besides that we also need to map semantic rules to the syntactic ones whereever two nodes get combined:
-```
-insert into RULE_TO_RULE_MAP values( '_2_0', '_10_1', '_2_6___2_2', '1', NULL, NULL, 'V',  NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( '_2_6', '_10_3', '_2__2_6_2___2__2_6_3', '1', NULL, NULL, 'N',  NULL, 'H', NULL, NULL, 'PREP', NULL, 'N', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( '_2_6___2_2', '_2_6', '_2_2', '1', NULL, NULL, 'PREP',  NULL, 'H', NULL, NULL, 'CON', NULL, 'N', NULL, NULL, 'ENG');
-```
-
-Copy the entry to a file e.g. r2rm2.sql and issue:
-```
-cat r2rm2.sql|sqlite3 m1.db
-```
-
-Depending on using action snippets or not there are two ways to regenerate the sources for the parser:
-```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=""
-```
-OR
-```
-make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=""
-```
-
-```
-make desktop_parser
-```
-
-Hint: check shift/reduce reduce/reduce conflicts!
-
-```
-make shared_native_lib
-```
-
-If we execute now the interpreter and type 'list contacts with peter' it will provide an analysis for our extended example. Though, the functor implementations in the end are empty:
-```
-		"functors": []
-```
 
 ### Punctuation and mood
 
