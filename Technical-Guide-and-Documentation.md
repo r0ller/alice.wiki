@@ -2283,16 +2283,16 @@ value:
 
 Such an entry like this:
 ```
-insert into FUNCTOR_TAGS values('list_ENG_V', '1', 'main_verb', '1', 'type', 'action');
+insert into FUNCTOR_TAGS values('LISTENGV', '1', 'main_verb', '1', 'type', 'action');
 ```
 
-will result in tagging 'list_ENG_V'. Copy the entry to a file e.g. tag.sql and issue:
+will result in tagging 'LISTENGV'. Copy the entry to a file e.g. tag.sql and issue:
 ```
 cat tag.sql|sqlite3 m1.db
 ```
 
 If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags'
-for list_ENG_V in the semantics:
+for LISTENGV in the semantics:
 ```
 		"semantics": [{
 			"id": "1",
@@ -2313,7 +2313,7 @@ for list_ENG_V in the semantics:
 		}]
 ```
 
-Also, if there's any linguistic feature that you want to add at a semantic level then tagging is the right way to do so.
+If there's any linguistic feature that you want to add at a semantic level then tagging is the right way to do so.
 
 Let's extend our example to have a real life use case for functor implementation. If we execute the interpreter and type this sentence:
 
