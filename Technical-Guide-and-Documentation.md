@@ -28,6 +28,7 @@ This page contains the technical documentation about how to set up/customize a m
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Targeting Android *](#Targeting-Android)  
   - [Type inference *](#Type-Inference)
+  - [Functors for grammatical categories *](#Functors-for-grammatical-categories)
 - [Technical details](#Technical-details)
   - [Database tables](#Database-tables)
 
