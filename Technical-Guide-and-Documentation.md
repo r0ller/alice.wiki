@@ -19,7 +19,7 @@ This page contains the technical documentation about how to set up/customize a m
   - [Triggering semantic action](#Triggering-semantic-action-1)  
 - [Advanced topics](#Advanced-topics)
   - [Classification and tagging *](#Classification-and-tagging)  
-  - [Punctuation and mood *](#Punctuation-and-mood)
+  - [Punctuation and mood](#Punctuation-and-mood)
   - [Handling statements and questions*](#Handling-statements-and-questions)
   - [Relative clauses *](#Relative-clauses)
   - [Coordinating conjunctions - Logical operators *](#Logical-operators)
