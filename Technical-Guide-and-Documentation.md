@@ -90,7 +90,7 @@ hi - this is the interpreter executable, which is always built in the build/ sub
 
 ### Finding a use case
 
-The first thing to do is to think over what do we need this model for, so let's identify a few sentences for the example use cases:
+The first thing to do is to think over what do we want to model. So let's identify a few sentences for an example use case where we want to create a model for an assistant that can look up contacts and call a number from the hit list or call someone directly:
 
 ```
 list contacts
