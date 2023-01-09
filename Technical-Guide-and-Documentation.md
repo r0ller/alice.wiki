@@ -2858,7 +2858,7 @@ make shared_native_lib
 make desktop_client
 ```
 
-and start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value and the tag got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
+If you start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value and the tag got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
 ```
 echo "select * from analyses_deps;"|sqlite hi_desktop/m1.db
 ```
@@ -2937,6 +2937,19 @@ insert into RULE_TO_RULE_MAP values( 'ENG_Vbar3', 'ENG_PRON_qw', 'ENG_V_Aux', '1
 insert into RULE_TO_RULE_MAP values( 'ENG_VP_Int', 'ENG_Vbar3', 'ENG_NP', '1', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 /*end rules for questions*/
 ```
+Now the interpreter is able to handle the question: 'when is peter's birthday ?' To be able to handle questions, a new entry was added to the SETTINGS table for 'interrogative_mood_tag' with the value 'interrogative' and some new entries to the FUNCTOR_TAGS:
+- in case when BEENGV has the 'main_verb' feature, it is tagged with is_root:true
+- in case when BEENGV has the 'interrogative' feature, it is tagged with mood:interrogative
+- in case when WHENENGPRON has the 'qword' feature, it is tagged with is_qword:true
+
+The keys 'mood', 'is_root' and 'is_qword' are currently hardcoded but will be added to the SETTINGS later. These keys are used by the api function hi_query() which will be also explained later. The action handler of the rule 'S: ENG_VP_Int ENG_Punct_Int' also must contain a line that takes care of adding the 'interrogative' tag to the main verb:
+```
+sparser->add_feature_to_leaf(main_node,"main_verb","interrogative",true);
+```
+The other entry added to the FUNCTOR_TAGS table that assigns the tag 'qword' to the lexeme 'WHENENGPRON' with a key:value pair 'is_qword':'true' is triggered by the action handler of the rule 'ENG_Vbar3: ENG_PRON_qw ENG_V_Aux':
+```
+sparser->add_feature_to_leaf(main_node,"PRON",std::string("qword"));
+```
 
 We also need to adjust the functor BEENGV_1 to handle the interrogative mood properly:
 ```
@@ -2973,6 +2986,30 @@ else{
 
 return;
 ```
+In case of interrogative mood, that functor calls the client program (could be an api call) using the appropriate option to return a ranked list of previous analyses from the ANALYSES_DEPS table that best match the query. The arguments passed to the client program are mapped to the following parameters of the underlying hi_query() function:  
+- database file path
+- mood
+- semantic dependencies (provided as global variable called analysis_deps)
+
+In the functor implementation we call the desktop client which is prepared to handle the '-q' option and calls the hi_query() function as it's easier than calling it as a function in a C/C++ library via node js. If you build the parser as usual:
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+```
+If you saved the action snippets in files in build/hi_desktop:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+else
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+Finally:
+```
+make desktop_parser
+make shared_native_lib
+make desktop_client
+```
+If you start the interpreter then type 'when is peter's birthday ?' you'll get the usual analysis and the answer in a form of month and date, calculated on the day the statement was entered. In case of our example, it is: 01-09.
 
 ### Targeting Android
 
