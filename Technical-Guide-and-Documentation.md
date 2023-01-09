@@ -2886,7 +2886,7 @@ If you start the interpreter then type 'when is peter's birthday ?' you'll get t
 
 ### Empty terminals
 
-To handle empty terminals, the ['%empty' directive from bison](#https://www.gnu.org/software/bison/manual/html_node/Empty-Rules.html) comes handy. This is not supported conveniently yet, but at least it's possible if you add an entry to the db content like:
+To handle empty terminals, the ['%empty' directive from bison](https://www.gnu.org/software/bison/manual/html_node/Empty-Rules.html) comes handy. This is not supported conveniently yet, but at least it's possible if you add an entry to the db content like:
 
 ```
 insert into SYMBOLS values('%empty','ENG',NULL);
