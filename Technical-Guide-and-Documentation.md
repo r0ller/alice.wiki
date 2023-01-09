@@ -2884,6 +2884,33 @@ make desktop_client
 ```
 If you start the interpreter then type 'when is peter's birthday ?' you'll get the usual analysis and the answer in a form of month and date, calculated on the day the statement was entered. In case of our example, it is: 01-09.
 
+### Empty terminals
+
+To handle empty terminals, the ['%empty' directive from bison](#https://www.gnu.org/software/bison/manual/html_node/Empty-Rules.html) comes handy. This is not supported conveniently yet, but at least it's possible if you add an entry to the db content like:
+
+```
+insert into SYMBOLS values('%empty','ENG',NULL);
+```
+Which can be handled according to the example below which assumes that a verb is missing from the position where it should normally appear:
+```
+insert into GRAMMAR values('ENG','ENG_V','%empty',NULL,NULL,
+'"lexicon empty;
+std::string symbol="t_ENG_V_Stem";
+auto&& symbol_token_map_entry=symbol_token_map.find(symbol);
+empty.word="";
+empty.gcat="V";
+empty.lexeme="?";
+empty.dependencies=lex->dependencies_read_for_functor("V");
+empty.morphalytics=new morphan_result(empty.word,"ENG","V");
+empty.token=symbol_token_map_entry->second;
+empty.tokens.clear();
+empty.tokens.push_back(empty.token);
+empty.lexicon_entry=false;
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"ENG_V->%empty");
+$$=sparser->set_node_info("ENG_V",empty);"');
+```
+As mentioned, this is not supported well but it works and will be improved.
+
 ### Targeting Android
 
 Adjusting this model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in shell script). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
