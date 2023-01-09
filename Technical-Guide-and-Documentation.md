@@ -25,7 +25,7 @@ This page contains the technical documentation about how to set up/customize a m
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Relative clauses *](#Relative-clauses)
   - [Coordinating conjunctions - Logical operators *](#Logical-operators)
-  - [Empty terminals *](#Empty-terminals)  
+  - [Empty terminals](#Empty-terminals)  
   - [Type inference *](#Type-Inference)
   - [Functors for grammatical categories *](#Functors-for-grammatical-categories)
   - [Targeting Android *](#Targeting-Android)  
