@@ -2440,6 +2440,9 @@ insert into SYMBOLS values('ExclamationMark', 'ENG', 'Exclamation mark');
 insert into SYMBOLS values('t_ENG_Punct_Stem','ENG',NULL);
 insert into SYMBOLS values('t_ENG_Punct_ExclamationMark','ENG',NULL);
 insert into SYMBOLS values('ENG_VP_Imp','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Imp','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_ExclamationMark','ENG',NULL);
 
 insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
 insert into GCAT values('Punct', 'ExclamationMark', 'ENG', '1',NULL,NULL);
@@ -2457,7 +2460,7 @@ insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '1', '2', 
 insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '2', '3', NULL, 'V', NULL, 'H', NULL, NULL, 'Num', NULL, 'N', NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_VP_Imp', 'ENG_V', 'ENG_DP', '3', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
 ```
-Please, note that the symbol for ENG_VP got replaced for the sake of clarity with ENG_VP_Imp.
+Please, note that the symbol for ENG_VP got replaced for the sake of clarity with ENG_VP_Imp so you need to clean up the corresponding entries in SYMBOLS, GRAMMAR and RULE_TO_RUE_MAP.
 
 The values of the settings for 'imperative_mood_tag' can also be any arbitrary string but the chosen value shall be used when adding the corresponding feature to indicate mood at the syntactic level since the model handles different moods as well which are indicated by punctuation. In our case, we need to add the following action snippets to the corresponding rules:
 S: ENG_VP_Imp ENG_Punct_Imp
@@ -2469,6 +2472,27 @@ std::string parent_symbol="S";
 logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
 $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"
 ```
+
+Generate a new parser by executing the following steps:
+```
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+```
+If you saved the action snippets in files in build/hi_desktop:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+else
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+Finally:
+```
+make desktop_parser
+make shared_native_lib
+make desktop_client
+```
+Invoke the interpreter and type 'list contacts with peter !' (notice the exclamation mark at the end), you'll get a different analysis but the same result as previously without handling the mood. At the same time, not ending the sentence with an exclamation mark, now results in an error.
+
 
 ### Handling statements and questions  
 
