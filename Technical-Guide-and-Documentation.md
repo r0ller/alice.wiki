@@ -2582,6 +2582,10 @@ LEXICON Pron
 
 [stem]+PRON+wh:0 #;
 ```
+Rebuild the morphological analyser by issuing:
+```
+make desktop_fst DESKTOPFOMAPATH=build/hi_desktop/english.foma DESKTOPLEXCFILES=build/hi_desktop DESKTOPFSTNAME=english.fst
+```
 
 Concerning the sql content, the changes are as follows:
 
@@ -2868,6 +2872,71 @@ test|1673267033|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BI
 The relevant line is the one with the function name 'BIRTHDAYENGN_1_15' that contains today's date in the last field (called c_value) and the tag "qword":"when" in the last but one (called tags). These ensure that the word 'birthday' or a calculated value (if available) is considered a valid answer in the model for the question word 'when'.
 
 If you check the analyses now, there is a new property called 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. The point is that each analysis (successful and failed ones too) is stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own.
+
+Let's move on to handling questions. As we already added the word 'when' to the morhological analyser at the beginning of this section, there's nothing to do with that part. What needs to be extended is the database content:
+```
+insert into SETTINGS values('interrogative_mood_tag','interrogative');
+
+insert into SYMBOLS values('wh', 'ENG', 'question word');
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('QuestionMark', 'ENG', 'Question mark');
+insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_wh','ENG',NULL);
+insert into SYMBOLS values('t_ENG_Punct_QuestionMark','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_lfea_wh','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_qw','ENG',NULL);
+insert into SYMBOLS values('ENG_VP_Int','ENG',NULL);
+insert into SYMBOLS values('ENG_Vbar3','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_QuestionMark','ENG',NULL);
+insert into SYMBOLS values('ENG_Punct_Int','ENG',NULL);
+
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'wh', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'QuestionMark', 'ENG', '1',NULL,NULL);
+
+insert into FUNCTORS values('WHENENGPRON', '1', NULL);
+
+insert into FUNCTOR_TAGS values('BEENGV', '1', 'main_verb', '1', 'is_root', 'true');
+insert into FUNCTOR_TAGS values('BEENGV', '1', 'interrogative', '1', 'mood', 'interrogative');
+insert into FUNCTOR_TAGS values('WHENENGPRON', '1', 'qword', '1', 'is_qword', 'true');
+
+insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
+
+/*Questions related rules{*/
+insert into GRAMMAR values('ENG','S','ENG_VP_Int','ENG_Punct_Int',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb","interrogative",true);
+std::string parent_symbol="S";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
+insert into GRAMMAR values('ENG','ENG_Punct_QuestionMark','t_ENG_Punct_QuestionMark',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Punct_Int','ENG_Punct_Stem','ENG_Punct_QuestionMark',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_Stem','t_ENG_PRON_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_lfea_wh','t_ENG_PRON_wh',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_qw','ENG_PRON_Stem','ENG_PRON_lfea_wh',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Vbar3','ENG_PRON_qw','ENG_V_Aux',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(dependent_node,"main_verb");
+sparser->add_feature_to_leaf(main_node,"PRON",std::string("qword"));
+std::string parent_symbol="ENG_Vbar3";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
+insert into GRAMMAR values('ENG','ENG_VP_Int','ENG_Vbar3','ENG_NP',NULL,NULL);
+/*}Questions related rules*/
+
+insert into DEPOLEX values('BEENGV', '1', '1', NULL, '2', '2', '0', 'WHENENGPRON', '1');
+insert into DEPOLEX values('BEENGV', '1', '2', NULL, NULL, NULL, '0', 'BIRTHDAYENGN', '1');
+insert into DEPOLEX values('WHENENGPRON', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
+
+/*begin rules for questions*/
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar3', 'ENG_PRON_qw', 'ENG_V_Aux', '1', NULL, NULL, 'V', NULL, 'N', NULL, NULL, 'PRON', NULL, 'H', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Int', 'ENG_Vbar3', 'ENG_NP', '1', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+/*end rules for questions*/
+```
+
 
 ### Targeting Android
 
