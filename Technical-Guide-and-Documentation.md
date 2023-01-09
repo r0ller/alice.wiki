@@ -2615,25 +2615,27 @@ insert into GCAT values('CON', '3sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('CON', 'GEN', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', '3sg', 'ENG', '1',NULL,NULL);
 insert into GCAT values('V', 'Aux', 'ENG', '1',NULL,NULL);
-insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('Punct', 'Stem', 'ENG', '1',NULL,NULL);/*This may be duplicate if you added the changes from the section Punctuation and mood*/
 insert into GCAT values('Punct', 'FullStop', 'ENG', '1',NULL,NULL);
 
 insert into FUNCTOR_DEFS values('TODAYENGN_1', 'js', '1', 'todayengn_1.js');
 insert into FUNCTOR_DEFS values('BEENGV_1', 'js', '1', 'beengv_1.js');
+insert into FUNCTOR_DEFS values('DATEENGN_1', 'js', '1', 'dateengn_1.js');
+insert into FUNCTOR_DEFS values('BIRTHDAYENGN_1', 'js', '1', 'birthdayengn_1.js');
 
 insert into FUNCTORS values('TODAYENGN', '1', 'TODAYENGN_1');
-insert into FUNCTORS values('BIRTHDAYENGN', '1', NULL);
+insert into FUNCTORS values('BIRTHDAYENGN', '1', 'BIRTHDAYENGN_1');
 insert into FUNCTORS values('BEENGV', '1', 'BEENGV_1');
-insert into FUNCTORS values('DATEENGN', '1', NULL);
+insert into FUNCTORS values('DATEENGN', '1', 'DATEENGN_1');
 
 insert into FUNCTOR_TAGS values('BEENGV', '1', 'indicative', '1', 'mood', 'indicative');
-insert into FUNCTOR_TAGS values('TODAYENGN', '1', 'qw_when', '1', 'qword', 'when');
+insert into FUNCTOR_TAGS values('BIRTHDAYENGN', '1', 'qword', '1', 'qword', 'when');
 
 insert into LEXICON values('today', 'ENG', 'N', 'TODAYENGN');
 insert into LEXICON values('birthday', 'ENG', 'N', 'BIRTHDAYENGN');
 insert into LEXICON values('be', 'ENG', 'V', 'BEENGV');
-insert into LEXICON values('when', 'ENG', 'PRON', 'WHENENGPRON');
 
+/*Statements related rules{*/
 insert into GRAMMAR values('ENG','ENG_CON_lfea_3sg','t_ENG_CON_3sg',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_CON_lfea_GEN','t_ENG_CON_GEN',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_CON_3sgGEN','ENG_CON_lfea_3sg','ENG_CON_lfea_GEN',NULL,NULL);
@@ -2654,36 +2656,44 @@ insert into GRAMMAR values('ENG','ENG_Vbar2','ENG_N_Sg','ENG_V_Aux',NULL,
 '"const node_info& main_node=sparser->get_node_info($1);
 const node_info& dependent_node=sparser->get_node_info($2);
 sparser->add_feature_to_leaf(dependent_node,"V",std::string("main_verb"));
-sparser->add_feature_to_leaf(main_node,"N",std::string("qw_when"));
 std::string parent_symbol="ENG_Vbar2";
 logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
 $$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
 insert into GRAMMAR values('ENG','ENG_VP_Ind','ENG_Vbar2','ENG_NP',NULL,NULL);
-insert into GRAMMAR values('ENG','ENG_NP','ENG_CON_GEN','ENG_N',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_NP','ENG_CON_GEN','ENG_N',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(dependent_node,"N",std::string("qword"));
+std::string parent_symbol="ENG_NP";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
 insert into GRAMMAR values('ENG','ENG_Punct_FullStop','t_ENG_Punct_FullStop',NULL,NULL,NULL);
 insert into GRAMMAR values('ENG','ENG_Punct_Ind','ENG_Punct_Stem','ENG_Punct_FullStop',NULL,NULL);
+/*}Statements related rules*/
 
 insert into DEPOLEX values('TODAYENGN', '1', '1', NULL, NULL, NULL, NULL, NULL, NULL);
 insert into DEPOLEX values('DATEENGN', '1', '1', '1', NULL, NULL, '0', 'TODAYENGN', '1');
-insert into DEPOLEX values('BEENGV', '1', '1', NULL, '2', '2', '0', 'DATEENGN', '1');
-insert into DEPOLEX values('BEENGV', '1', '2', NULL, NULL, NULL, '0', 'BIRTHDAYENGN', '1');
-insert into DEPOLEX values('BIRTHDAYENGN', '1', '1', NULL, NULL, NULL, '0', 'CON', '1');
+insert into DEPOLEX values('BEENGV', '1', '1', NULL, NULL, NULL, '0', 'BIRTHDAYENGN', '1');
+insert into DEPOLEX values('BIRTHDAYENGN', '1', '1', NULL, '2', '2', '0', 'DATEENGN', '1');
+insert into DEPOLEX values('BIRTHDAYENGN', '1', '2', NULL, NULL, NULL, '0', 'CON', '1');
 
-insert into RULE_TO_RULE_MAP values( 'ENG_Vbar2', 'ENG_N_Sg', 'ENG_V_Aux', '1', NULL, NULL, 'V', NULL, 'N', NULL, NULL, 'N', NULL, 'H', NULL, NULL, 'ENG');
+/*begin rules for statements*/
 insert into RULE_TO_RULE_MAP values( 'ENG_NP', 'ENG_CON_GEN', 'ENG_N', '1', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'CON', NULL, 'H', NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( 'ENG_VP_Ind', 'ENG_Vbar2', 'ENG_NP', '1', NULL, NULL, 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Ind', 'ENG_Vbar2', 'ENG_NP', '1', NULL, '2', 'V', NULL, 'H', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP_Ind', 'ENG_Vbar2', 'ENG_NP', '2', NULL, NULL, 'N', NULL, 'N', NULL, NULL, 'N', NULL, 'H', NULL, NULL, 'ENG');
+/*end rules for statements*/
 ```
 
-With these changes the interpreter is able to handle the statement: 'today is peter's birthday .' What remains is to implement the new functors. But now as we have to handle different moods e.g. in case of the auxiliary 'is' which appears in a statement (indicative mood) and a question (interrogative mood) as well, its functor has to react accordingly. Tagging comes handy in this case (see the Classification and tagging section). As you can see in the sql content, we added a new entry to the SETTINGS table for 'indicative_mood_tag' with the value 'indicative' and another entry to the FUNCTOR_TAGS table that assigns the 'indicative' tag to the lexeme of the auxiliary 'BEENGV' with a key:value pair 'mood':'indicative'. The action handler of the rule 'S: ENG_VP_Ind ENG_Punct_Ind' contains a line that takes care of adding that tag to the main verb:
+With these changes the interpreter is able to handle the statement: 'today is peter's birthday .' What remains is to implement the new functors. But now as we have to handle different moods e.g. in case of the auxiliary 'is' which appears in a statement (indicative mood), its functor has to react accordingly. Tagging comes handy in this case (see the Classification and tagging section). As you can see in the sql content, we added a new entry to the SETTINGS table for 'indicative_mood_tag' with the value 'indicative' and another entry to the FUNCTOR_TAGS table that assigns the 'indicative' tag to the lexeme of the auxiliary 'BEENGV' with a key:value pair 'mood':'indicative'. The action handler of the rule 'S: ENG_VP_Ind ENG_Punct_Ind' contains a line that takes care of adding that tag to the main verb:
 ```
 sparser->add_feature_to_leaf(main_node,"main_verb","indicative",true);
 ```
-As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true. There's also another entry added to the FUNCTOR_TAGS table that assigns the tag 'qw_when' to the lexeme 'TODAYENGN' with a key:value pair 'qword':'when'. The action handler of the rule 'ENG_Vbar2: ENG_N_Sg ENG_V_Aux' contains a line that takes care of adding that tag to the main verb:
+As mentioned earlier, the last parameter is a flag that indicates if the tag is meant to be global for all the functors or not. As we want to let all the functors to be able to handle the 'mood' tag, it's set to true. There's also another entry added to the FUNCTOR_TAGS table that assigns the tag 'qword' to the lexeme 'BIRTHDAYENGN' with a key:value pair 'qword':'when'. The action handler of the rule 'ENG_NP: ENG_CON_GEN ENG_N' contains a line that takes care of adding that tag to the main verb:
 ```
-sparser->add_feature_to_leaf(main_node,"N",std::string("qw_when"));
+sparser->add_feature_to_leaf(dependent_node,"N",std::string("qword"));
 ```
 
-Let's see how the functor implementations look like. The functor implementation of TODAYENGN_1:
+Let's see how the functor implementations look like. The functor implementation of TODAYENGN_1 (todayengn_1.js):
 ```
 const {execFile}=require('node:child_process');
 let tags="";
@@ -2696,7 +2706,10 @@ for(i=0;i<parameterList.length;++i){
         }
     }
 }
-if(tags.mood==='indicative'){
+if(tags.mood==='interrogative'){
+    /*Not part of use case*/
+}
+else if(tags.mood==='indicative'){
     /*Get today's date*/
     let dateObj=new Date();
     let year=dateObj.getFullYear();
@@ -2705,7 +2718,98 @@ if(tags.mood==='indicative'){
     let day=dateObj.getDate();
     if(day<10) day="0"+day;
     date=year+"-"+month+"-"+day;
-    /*Call hi_state_cvalue() as wasm exported function or node.js system call*/
+}
+else if(tags.mood==='imperative'){
+    /*Not part of use case*/
+}
+else{
+    /*Error*/
+}
+return date;
+```
+The functor implementation of BEENGV_1 (beengv_1.js):
+```
+let tags="";
+for(let i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('_tags')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            tags=JSON.parse(arguments[i+2]);
+            break;
+        }
+    }
+}
+if(tags.mood=='interrogative'){
+    /*Do nothing*/
+}
+else if(tags.mood=='indicative'){
+    /*Do nothing*/
+}
+else if(tags.mood=='imperative'){
+    /*Not part of use case*/
+}
+else{
+    /*Error*/
+}
+
+return;
+```
+The functor implementation of DATEENGN_1 (dateengn_1.js):
+```
+let tags="";
+let date="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('_tags')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            tags=JSON.parse(arguments[i+2]);
+            break;
+        }
+    }
+    else if(parameterList[i].indexOf('_out')>-1){
+        /*Get the result of the called functor (from depolex we know though that there's only one)*/
+        date=arguments[i+2];
+    }
+}
+if(tags.mood==='interrogative'){
+    /*Not part of use case*/
+}
+else if(tags.mood==='indicative'){
+    /*Nothing to do, date has already been stored, just pass it on*/
+}
+else if(tags.mood==='imperative'){
+    /*Not part of use case*/
+}
+else{
+    /*Error*/
+}
+return date;
+```
+The functor implementation of BIRTHDAYENGN_1 (birthdayengn_1.js):
+```
+const {execFile}=require('node:child_process');
+let tags="";
+let date="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('_tags')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            tags=JSON.parse(arguments[i+2]);
+            break;
+        }
+    }
+    else if(parameterList[i].indexOf('DATEENGN_')>-1){
+        date=arguments[i+2];
+    }
+}
+if(tags.mood==='interrogative'){
+    /*Not part of use case*/
+}
+else if(tags.mood==='indicative'){
+    /*get rid of year*/
+    let dateObj=new Date(date);
+    let month=dateObj.getMonth()+1;
+    if(month<10) month="0"+month;
+    let day=dateObj.getDate();
+    if(day<10) day="0"+day;
+    date=month+"-"+day;
     execFile('./hi',['-c','hi_desktop/m1.db',analysis_deps,functionName,date],(error, stdout, stderr) => {
         console.log(`stdout: ${stdout}`);
         if (error) {
@@ -2718,29 +2822,13 @@ if(tags.mood==='indicative'){
 else if(tags.mood==='imperative'){
     /*Not part of use case*/
 }
+else{
+    /*Error*/
+}
 return date;
 ```
-The functor implementation of BEENGV_1:
-```
-let tags="";
-for(i=0;i<parameterList.length;++i){
-    if(parameterList[i].indexOf('_tags')>-1){
-        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
-            tags=JSON.parse(arguments[i+2]);
-            break;
-        }
-    }
-}
-if(tags.mood=='indicative'){
-    /*Do nothing*/
-}
-else if(tags.mood=='imperative'){
-    /*Not part of use case*/
-}
 
-return;
-```
-As the indicative mood tag is added globally, it as available for all functors as a parameter with the generated name of the function suffixed by '_tags'. That's the same parameter that otherwise holds the functor specific tags. After looking up that parameter, we can implement checks for the different values of the mood tag. Handling the mood in the TODAYENGN and BEENGV functors serves a demonstrational purpose rather than having any signifficance since the value of 'today' shall most probably be always converted to a date independent of the mood while in case of the auxiliary the interrogative part is still missing. Besides, in case of the indicative case there's not much to do except calculating a certain value and storing it in the db. Without calculated values, answering a question like 'when is peter's birthday ?' would end up in the answer 'today is peter's birthday .' which is probably undesirable. This is what we handle for 'today'. We get the date for today and call the client program using the appropriate option to store the calculated value for the functor. The arguments passed to the client program are mapped to the following parameters of the underlying hi_state_cvalue() function:  
+As the indicative mood tag is added globally, it as available for all functors as a parameter with the generated name of the function suffixed by '_tags'. That's the same parameter that otherwise holds the functor specific tags. After looking up that parameter, we can implement checks for the different values of the mood tag. Handling the mood in certain functors like TODAYENGN_1 serves a demonstrational purpose only rather than having any signifficance since the value of 'today' shall most probably be always converted to a date independent of the mood while in case of the auxiliary the interrogative part will be added later. Besides, in case of the indicative case there's not much to do except calculating a certain value and storing it in the db. Without calculated values, answering a question like 'when is peter's birthday ?' would end up in the answer 'today is peter's birthday .' which is probably undesirable. This is what we handle for 'today'. We get the date for today, return it so that the DATEENGN_1 functor can handle it, which returns the date to BIRTHDAYENGN_1 that calls the client program (could be an api call) using the appropriate option to store the calculated value for the functor. The arguments passed to the client program are mapped to the following parameters of the underlying hi_state_cvalue() function:  
 - database file path
 - semantic dependencies (provided as global variable called analysis_deps)
 - function name (provided as incoming parameter called functionName)
@@ -2752,15 +2840,15 @@ echo "select * from analyses_deps;'|sqlite build/hi_desktop/m1.db
 ```
 will yield some entries from the ANALYSES_DEPS table:
 ```
-test|1670493044|today is peter's birthday .|1|1|indicative|BEENGV_1_4|0|0|is||0|0|BEENGV|1||
-test|1670493044|today is peter's birthday .|1|1|indicative|DATEENGN_4_1|1|1||BEENGV|1|2|DATEENGN|1||
-test|1670493044|today is peter's birthday .|1|1|indicative|TODAYENGN_1_1|2|2|today|DATEENGN|1|1|TODAYENGN|1|"qword":"when"|2022-12-08
-test|1670493044|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_15|3|1|birthday|BEENGV|1|3|BIRTHDAYENGN|1||
-test|1670493044|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|1|CON|1||
+test|1673267033|today is peter's birthday .|1|1|indicative|BEENGV_1_4|0|0|is||0|0|BEENGV|1|{}|
+test|1673267033|today is peter's birthday .|1|1|indicative|BIRTHDAYENGN_1_15|1|1|birthday|BEENGV|1|1|BIRTHDAYENGN|1|{"qword":"when"}|01-09
+test|1673267033|today is peter's birthday .|1|1|indicative|DATEENGN_1_15_1|2|2||BIRTHDAYENGN|1|1|DATEENGN|1|{}|
+test|1673267033|today is peter's birthday .|1|1|indicative|TODAYENGN_1_1|3|3|today|DATEENGN|1|1|TODAYENGN|1|{}|
+test|1673267033|today is peter's birthday .|1|1|indicative|CON_10|4|2|peter's|BIRTHDAYENGN|1|2|CON|1|{}|
 ```
-The relevant line is the one with the function name 'TODAYENGN_1_1' that contains today's date in the last field (called c_value) and the tag "qword":"when" in the last but one (called tags). These ensure that the word 'today' or a calculated value (if available) is considered a valid answer in the model for the question word 'when'.
+The relevant line is the one with the function name 'BIRTHDAYENGN_1_15' that contains today's date in the last field (called c_value) and the tag "qword":"when" in the last but one (called tags). These ensure that the word 'birthday' or a calculated value (if available) is considered a valid answer in the model for the question word 'when'.
 
-If you check the analysis now, there is a new property called 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. It will be explained when treating how statements and questions are handled. The point is that though, each analyses (successful and failed ones too) are stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own.
+If you check the analyses now, there is a new property called 'analyses_deps'. The 'analyses_deps' is the semantics itself broken down to searchable entries (keeping the hierarchy of the parse tree) as they are inserted in the ANALYSES_DEPS db table. The point is that each analysis (successful and failed ones too) is stored in the ANALYSES or FAILED_ANALYSES tables but it'd be difficult to use them for searching so the semantics of the successful analyses are stored as well in a structured form in ANALYSES_DEPS as well using the key fields of the ANALYSES table as prefix in addition to its own.
 
 ### Targeting Android
 
