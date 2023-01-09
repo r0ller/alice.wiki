@@ -2834,9 +2834,28 @@ As the indicative mood tag is added globally, it as available for all functors a
 - function name (provided as incoming parameter called functionName)
 - calculated value
 
-In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. If you build and start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value and the tag got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
+In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. If you build the parser as usual:
 ```
-echo "select * from analyses_deps;'|sqlite build/hi_desktop/m1.db
+make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
+```
+If you saved the action snippets in files in build/hi_desktop:
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPACTIONSNIPPETS=build/hi_desktop/ DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+else
+```
+make desktop_bison_parser NATIVEPARSERDBNAME=m1.db DESKTOPFUNCTORPATH=build/hi_desktop/functors
+```
+Finally:
+```
+make desktop_parser
+make shared_native_lib
+make desktop_client
+```
+
+and start the interpreter then type 'today is peter's birthday .' you'll get the usual analysis. To check if the calculated value and the tag got stored indeed, we need to check the db since we cannot ask yet 'when is peter's birthday ?' Issuing the following command in the project directory:
+```
+echo "select * from analyses_deps;"|sqlite hi_desktop/m1.db
 ```
 will yield some entries from the ANALYSES_DEPS table:
 ```
