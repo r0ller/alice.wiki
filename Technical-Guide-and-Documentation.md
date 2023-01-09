@@ -2270,44 +2270,31 @@ The following topics are based on the final sql content of the manual modelling 
 
 ### Classification and tagging
 
-NOTE: needs rework, cut out from ML aided modelling  
-
-To add tags, we need some content in the functor_tags db table:  
-
-functor:  
-d_key:  
-trigger_tag: serves as condition: if such a tag was created during the interpretation it triggers taking into account (during transcription) the tag-value pairs of the entry e.g. grammatical mood of the verb (imperative, interrogative, indicative), since different tag-value pairs may belong to an indicative mood and an imperative mood as in case of "a directory lists files" and "list files"  
-counter:  
-tag: if the trigger_tag is empty, tag-value pairs are added unconditionally  
-value:  
-
-Such an entry like this:
+To add tags, we need some content in the [FUNCTOR_TAGS](#FUNTOR_TAGS-table) db table. Such an entry like this:
 ```
 insert into FUNCTOR_TAGS values('LISTENGV', '1', 'main_verb', '1', 'type', 'action');
 ```
-
 will result in tagging 'LISTENGV'. Copy the entry to a file e.g. tag.sql and issue:
 ```
 cat tag.sql|sqlite3 m1.db
 ```
-
-If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags'
-for LISTENGV in the semantics:
+If we execute the interpreter and check the result for 'list contacts', there's a new object called 'tags' for LISTENGV in the semantics:
 ```
 		"semantics": [{
 			"id": "1",
-			"functor": "list_ENG_V",
+			"functor": "LISTENGV",
 			"d_key": "1",
-			"morpheme id": "1",
+			"morpheme id": "2",
 			"tags": {
 				"type": "action"
 			},
 			"functor id": "",
 			"dependencies": [{
-				"id": "2",
-				"functor": "contact_ENG_N",
+				"id": "3",
+				"functor": "CONTACTENGN",
 				"d_key": "1",
-				"morpheme id": "2",
+				"morpheme id": "4",
+				"tags": {},
 				"functor id": ""
 			}]
 		}]
@@ -3162,3 +3149,11 @@ head_symbol: The head symbol of the right hand side symbols in the syntactic rul
 non_head_symbol: The non-head symbol of the right hand side symbols in the syntactic rule mapped.  
 precedence: A precedence id matching a value in the PRECEDENCES table.  
 action: The last field in the grammar db table is called 'action'. In case it does not contain anything, the bison source generator tool called gensrc will generate a predefined action code for the grammar rule. If it's maintained, it may contain either specific implementation for the action or refer to an action snippet by a file name containing the implementation. If the content is in quotes then it is regarded as code, if not then it is regarded as filename.  
+
+##### FUNCTOR_TAGS table
+functor: a functor referenced in the FUNCTORS table  
+d_key: a d_key of the functor referenced in the FUNCTORS table
+trigger_tag: Serves as condition. If such a tag was created during the interpretation it triggers taking into account (during transcription) the tag-value pairs of the entry e.g. grammatical mood of the verb (imperative, interrogative, indicative), since different tag-value pairs may belong to an indicative mood and an imperative mood as in case of "a directory lists files" and "list files".  
+counter: just a counter that enables having more than one tag entry  
+tag: if the trigger_tag is empty, tag-value pairs are added unconditionally  
+value: a value to be assigned to the tag
