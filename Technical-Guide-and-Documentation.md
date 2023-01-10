@@ -109,7 +109,7 @@ The first thing to create is a morphological analyser for the words used in our 
 
 list, contacts, call, with, first, second, third, ...  
 
-This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
+This project uses foma as morphological analyser which requires setting up both phonological and morphological rules. For bigger projects, the best is to take an existing morpholgical analyser like this one for [English](https://github.com/r0ller/hi-engmorph-foma) or this one for [Hungarian](https://github.com/r0ller/hi-hunmorph-foma). However, if size does matter or for any other reason (like writing a tutorial) you want to create one on your own, here is an example. So let's create the phonological rules for our example. To be able to interpret the following example used in this project, please, refer to the original [documentation](https://fomafst.github.io/morphtut.html) how lexical rules can be set up with foma. Let's take the examples from foma and make it minimal.
 
 The phonological rules are as follows (english.foma):
 ```
