@@ -2883,7 +2883,8 @@ The query is assembled the following way by hi_query():
 - checks the root lexeme using the 'is_root':'true' functor tag (remember that the main verb was tagged as root)
 - collects question words using the 'is_qword':'true' functor tag
 - collects calculated values form the c_value fields of dependency entries (if a dependency is a CON then it is also treated as calculated value)
-- using the incoming mood argument  
+- using the incoming mood argument
+
 If there are no question words, the root lexeme (which is the main verb) is used for finding an answer which e.g. could be the case with 'is file abc executable ?' The query tries to find all analyses in ANALYSES_DEPS that match the most criteria like mood, lexemes (dependencies) tagged with the questions words and having the calculated values collected.
 
 Build the parser as usual:
