@@ -21,13 +21,14 @@ This page contains the technical documentation about how to set up/customize a m
   - [Classification and tagging](#Classification-and-tagging)  
   - [Punctuation and mood](#Punctuation-and-mood)
   - [Handling statements and questions](#Handling-statements-and-questions)
-  - [Syntactically incorrect sentences *](#Syntactically-incorrect-sentences)
+  - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Relative clauses *](#Relative-clauses)
   - [Coordinating conjunctions - Logical operators *](#Logical-operators)
   - [Empty terminals](#Empty-terminals)  
   - [Type inference *](#Type-Inference)
   - [Functors for grammatical categories *](#Functors-for-grammatical-categories)
+  - [Lexical ambiguity *](#Lexical-ambiguity)
   - [Targeting Android *](#Targeting-Android)  
 - [Technical details](#Technical-details)
   - [Database tables](#Database-tables)
@@ -2941,9 +2942,15 @@ In real life scenarios, not all sentences are syntactically correct. The framewo
 - The dependency chains (or graph) set up in the DEPOLEX table may contain dependencies that are required by more than one other dependencies. If there's no syntax to sort out which dependency belongs where (see RULE_TO_RULE_MAP table which maps each syntactic rule to a semantic one), it is impossible to get the right interpretation even in such a simple case like "Peter sent Mary a letter." which incorrectly could even be "A letter sent Peter Mary." There are several possibilities in such a case and the interpreter won't be able to figure out without syntax which of those is the right interpretation but will give an analysis that makes sense according to the dependency chains.
 - The semantic parser will try to put each dependency to its place in the dependency chain but does not throw an error if not all of them have a slot there. This is implemented this way because if the syntactic analysis is requested to be carried out, it ensures that the sentence is syntactically correct and according to the mapping in the RULE_TO_RULE_MAP, the appropriate dependencies are put in their place. However, without checking the syntax, it lets interpreting sentences more loosely. For example, if the model is set up to handle 'Call Peter!' but not "Let's call Peter!" then the analysis of the latter will fail. Interpreting the same sentence without syntax checks will nevertheless succeed as 'Peter' will be accepted as a dependency of 'call' just as in case of the syntactically correct sentence but as the "let's" part could not be analysed and nothing is set up for it in DEPOLEX, it is just ignored. This works fine in such cases but may have unwanted consequences in others.
 
+In order to disable the syntactic analysis the only thing you need to do is to change the type of analyses (toa) variable in the client (hi.cpp) accordingly and call the api function:
+```
+toa=HI_MORPHOLOGY|HI_SEMANTICS;
+analyses=hi(text.c_str(),"ENG",toa,language.c_str(),"hi_desktop/m1.db","test",crh);
+```
+
 ### Targeting Android
 
-Adjusting this model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in shell script). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
+Adjusting a model to be used on android is not that much: the functor implementations need to be done in javascript and the target language must be changed in functor_defs from 'sh' to 'js'. The android client applies the same logic for passing parameters when calling functors so looking up the incoming parameters inside a functor is done the same way (though the way a parameter is identified in the examples below is a bit different, it could have been done the same way as in the shell scripts). The only difference is that in javascript we can use the 'return' statement to pass back the functor output. Here are the examples for the same functors (which can as well be found in the project subdirectory hi_android/functors):
 
 withengprep_1.js:
 ```
@@ -2987,7 +2994,7 @@ if(contact) Android.fetchContacts(contact);
 else Android.fetchContacts("");
 ```
 
-One major technical issue on android is that if we want to access any system functionality then it needs to be done via the javascript interface. Such a call happens in listengv_1.js as Android.fetchContacts(). Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
+One major technical issue on android is that if we want to access any system functionality then it needs to be done via [javascript interface](https://developer.android.com/reference/android/webkit/JavascriptInterface) or [webmessage](https://developer.android.com/reference/android/webkit/WebMessage). Such a javascript interface call happens in listengv_1.js as Android.fetchContacts() above but the source in the repository now uses webmessage. Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
 
 ### Technical details
 
