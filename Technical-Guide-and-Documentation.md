@@ -2712,7 +2712,7 @@ As the indicative mood tag is added globally, it as available for all functors a
 - function name (provided as incoming parameter called functionName)
 - calculated value
 
-In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. If you build the parser as usual:
+In the functor implementation we call the desktop client which is prepared to handle the '-c' option and calls the hi_state_cvalue() function as it's easier than calling it as a function in a C/C++ library via node js. Build the parser as usual:
 ```
 make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
 ```
@@ -2864,7 +2864,29 @@ In case of interrogative mood, that functor calls the client program (could be a
 - mood
 - semantic dependencies (provided as global variable called analysis_deps)
 
-In the functor implementation we call the desktop client which is prepared to handle the '-q' option and calls the hi_query() function as it's easier than calling it as a function in a C/C++ library via node js. If you build the parser as usual:
+In the functor implementation we call the desktop client which is prepared to handle the '-q' option and calls the hi_query() function as it's easier than calling it as a function in a C/C++ library via node js. The query is generated from the semantic dependencies (here it is the analysis_deps variable). Usually, it is enough to use the generated semantic dependencies but you can modify its contents or even craft one manually. It's a json object with the following structure currently:
+```
+{
+  "dependencies":[
+    {
+      "dependency": "",
+      "ref_d_key": 0,
+      "c_value": "",
+      "word": "",
+      "tags": {}
+    },
+    ...
+  ]
+}
+```
+The query is assembled the following way by hi_query():
+- checks the root lexeme using the 'is_root':'true' functor tag (remember that the main verb was tagged as root)
+- collects question words using the 'is_qword':'true' functor tag
+- collects calculated values form the c_value fields of dependency entries (if a dependency is a CON then it is also treated as calculated value)
+- using the incoming mood argument
+If there are no question words, the root lexeme (which is the main verb) is used for finding an answer which e.g. could be the case with 'is file abc executable ?' The query tries to find all analyses in ANALYSES_DEPS that match the most criteria like mood, lexemes (dependencies) tagged with the questions words and having the calculated values collected.
+
+Build the parser as usual:
 ```
 make desktop_parser_db NATIVEPARSERDBNAME=m1.db NATIVEPARSERDBCONTENT=build/hi_desktop/m1content.sql
 ```
