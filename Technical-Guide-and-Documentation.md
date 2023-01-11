@@ -2955,7 +2955,7 @@ analyses=hi(text.c_str(),"ENG",toa,language.c_str(),"hi_desktop/m1.db","test",cr
 In this section we won't change the model created in the tutorial but we'll take as a case study the desktop example delivered with the repository. So if you have already something in the default build directory you either need to clean it up:
 ```
 make clean
-``
+```
 or use a different build directory by always specifying it for make using the BUILDDIR parameter. Building the delivered desktop example is easy:
 ```
 make desktop_fst
