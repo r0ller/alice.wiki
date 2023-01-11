@@ -3067,7 +3067,7 @@ find ./ -type d   -empty
 
 ./ghi
 ```
-This one is gives also a correct result as 'def' is symlinked and executable, 'ghi' is not executable while 'abc' and 'ghi' are both empty. The directory 'ghi' appears in the result twice since it satisfies two criteria (not executable and empty) which is due to the way the functors are implemented.
+This one gives also a correct result as 'def' is symlinked and executable, 'ghi' is not executable while 'abc' and 'ghi' are both empty. The directory 'ghi' appears in the result twice since it satisfies two criteria (not executable and empty) which is due to the way the functors are implemented.
 
 Now, let's see how the framework interprets these sentences and handles logical operators.  
 ...
