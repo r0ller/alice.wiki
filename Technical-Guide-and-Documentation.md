@@ -3038,7 +3038,7 @@ find ./ -type d   ! -perm -111 -empty
 
 ./ghi
 ```
-There are some debug info printed out as well but it also reveals some internals as it can be seen that this is executed in two parts. Though it's not necessary, just the functors are implemented that way. If you check the result, the directories 'def' and 'ghi' are returned which is correct since 'def' is symlinked and executable while 'ghi' is not executable and empty.  
+There are some debug info printed out as well which reveals some internals as it can be seen that this is executed in two parts. Though it's not necessary, just the functors are implemented that way. If you check the result, the directories 'def' and 'ghi' are returned which is correct since 'def' is symlinked and executable while 'ghi' is not executable and empty.  
 The sentence 'list symlinked and executable or not executable or empty directories !' results in (analyses not shown for now):
 ```
 find -L ./ -type d   -perm -111|grep "$(find  ./  -type l)"
