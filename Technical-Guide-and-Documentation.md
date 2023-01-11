@@ -22,9 +22,9 @@ This page contains the technical documentation about how to set up/customize a m
   - [Punctuation and mood](#Punctuation-and-mood)
   - [Handling statements and questions](#Handling-statements-and-questions)
   - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
+  - [Coordinating conjunctions (logical operators) *](#Coordinating-conjunctions)
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Relative clauses *](#Relative-clauses)
-  - [Coordinating conjunctions (logical operators) *](#Coordinating-conjunctions)
   - [Empty terminals](#Empty-terminals)  
   - [Type inference *](#Type-Inference)
   - [Functors for grammatical categories *](#Functors-for-grammatical-categories)
@@ -3019,7 +3019,7 @@ The sentence 'list symlinked and not executable directories !' results in (analy
 find -L ./ -type d   ! -perm -111|grep "$(find  ./  -type l)"
 
 ```
-These results are also fine as the only symlinked and executable directory we have is 'def' and we have no directory that is symlinked but not executable. Let's continue with the next sentence which is a bit more complicated.
+These results are also fine as the only symlinked and executable directory we have is 'def' and we have no directory that is symlinked but not executable. Let's continue with the next sentence which is a bit more complicated.  
 The sentence 'list symlinked and executable or not executable and empty directories !' results in (analyses not shown for now):
 ```
 find -L ./ -type d   -perm -111|grep "$(find  ./  -type l)"
@@ -3069,7 +3069,7 @@ find ./ -type d   -empty
 ```
 This one is gives also a correct result as 'def' is symlinked and executable, 'ghi' is not executable while 'abc' and 'ghi' are both empty. The directory 'ghi' appears in the result twice since it satisfies two criteria (not executable and empty) which is due to the way the functors are implemented.
 
-Now, let's see how the framework interprets these sentences and handles logical operators.
+Now, let's see how the framework interprets these sentences and handles logical operators.  
 ...
 
 ### Targeting Android
