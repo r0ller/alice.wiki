@@ -24,7 +24,7 @@ This page contains the technical documentation about how to set up/customize a m
   - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Relative clauses *](#Relative-clauses)
-  - [Coordinating conjunctions (logical operators) *](#Coordinating-conjunctions-(logical-operators))
+  - [Coordinating conjunctions (logical operators) *](#Coordinating-conjunctions)
   - [Empty terminals](#Empty-terminals)  
   - [Type inference *](#Type-Inference)
   - [Functors for grammatical categories *](#Functors-for-grammatical-categories)
@@ -2950,96 +2950,127 @@ toa=HI_MORPHOLOGY|HI_SEMANTICS;
 analyses=hi(text.c_str(),"ENG",toa,language.c_str(),"hi_desktop/m1.db","test",crh);
 ```
 
-### Coordinating conjunctions (logical operators)
+### Coordinating conjunctions
 
-In this section we'll take as a case study the desktop example delivered with the repository.
+In this section we won't change the model created in the tutorial but we'll take as a case study the desktop example delivered with the repository. So if you have already something in the default build directory you either need to clean it up:
 ```
-insert into PRECEDENCES values('L','%left');
-insert into PRECEDENCES values('R','%right');
-insert into PRECEDENCES values('P','%precedence');
-insert into PRECEDENCES values('N','%nonassoc');
+make clean
+``
+or use a different build directory by always specifying it for make using the BUILDDIR parameter. Building the delivered desktop example is easy:
 ```
+make desktop_fst
+make desktop_parser_db
+make desktop_bison_parser
+make desktop_parser
+make shared_native_lib
+make desktop_client
+```
+As a result you have everything in the build directory what's necessary. Let's see the sentences used for demonstration:
+```
+list symlinked directories !
+list executable directories !
+list empty directories !
+list symlinked and executable directories !
+list symlinked and not executable directories !
+list symlinked and executable or not executable and empty directories !
+list symlinked and executable or not executable or empty directories !
+```
+However, to be able to start examining the sentences, we need to prepare some directories first. Enter the build directory and issue the followings:
+```
+mkdir abc
+ln -s abc def
+mkdir ghi
+chmod ugo-x ghi
+```
+Now, you have an empty directory (abc) that is symlinked (def) and another empty directory (ghi) that is not symlinked but its executable flag is cleared. Start the interpreter and check the results of the first three, simple sentences.  
+The sentence 'list symlinked directories !' results in (analyses not shown for now):
+```
+find -L ./ -type d  |grep "$(find  ./  -type l)"
+
+./def
+```
+The sentence 'list executable directories !' results in (analyses not shown for now):
+```
+find ./ -type d   -perm -111
+
+./
+
+./hi_desktop
+
+./abc
+```
+The sentence 'list empty directories !' results in (analyses not shown for now):
+```
+find ./ -type d   -empty
+
+./abc
+
+./ghi
+```
+This is the state of affairs in the build directory and all the results are correct. Let's check the results of the next two sentences.  
+The sentence 'list symlinked and executable directories !' results in (analyses not shown for now):
+```
+find -L ./ -type d   -perm -111|grep "$(find  ./  -type l)"
+
+./def
+```
+The sentence 'list symlinked and not executable directories !' results in (analyses not shown for now):
+```
+find -L ./ -type d   ! -perm -111|grep "$(find  ./  -type l)"
 
 ```
-insert into SYMBOLS values('CONJ', 'ENG', 'Conjunction');
-
-insert into SYMBOLS values('ANEG', 'ENG', 'Adjective Negation');
-
-insert into SYMBOLS values('ENG_ANEG','ENG',NULL);
-insert into SYMBOLS values('ENG_A0NEG','ENG',NULL);
-insert into SYMBOLS values('ENG_ANEG_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_CAP','ENG','Constant Adjective Phrase');
-insert into SYMBOLS values('ENG_AP','ENG','Adjective Phrase');
-insert into SYMBOLS values('ENG_CONJ','ENG',NULL);
-insert into SYMBOLS values('ENG_ACONJ','ENG',NULL);
-insert into SYMBOLS values('ENG_CONJA','ENG',NULL);
-insert into SYMBOLS values('ENG_Abar1','ENG',NULL);
-insert into SYMBOLS values('ENG_Ahead','ENG',NULL);
-insert into SYMBOLS values('ENG_Abar2','ENG',NULL);
-insert into SYMBOLS values('ENG_Alist','ENG',NULL);
-insert into SYMBOLS values('ENG_A','ENG',NULL);
-insert into SYMBOLS values('ENG_A_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_A_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_ANEG_Stem','ENG',NULL);
-
-insert into GCAT values('A', 'Stem', 'ENG', '1', NULL, NULL);
-insert into GCAT values('ANEG', 'Stem', 'ENG', '14', NULL, NULL);
-insert into GCAT values('CONJ', 'Stem', 'ENG', '25', NULL, NULL);
-
-insert into FUNCTORS values('NOTENGANEG', '1', 'NOTENGANEG_1');
-insert into FUNCTORS values('NOTENGANEG', '2', 'NOTENGANEG_1');
-insert into FUNCTORS values('FILEBEPROP', '1', 'FILEBEPROP_1');
-insert into FUNCTORS values('DIRBEPROP', '1', 'DIRBEPROP_1');
-insert into FUNCTORS values('ANDENGCONJ', '1', 'ANDENGCONJ_1');
-insert into FUNCTORS values('ANDENGCONJ', '2', 'ANDENGCONJ_1');
-insert into FUNCTORS values('PROPERTIES', '1', 'PROPERTIES_1');
-insert into FUNCTORS values('PROPERTIES', '2', 'PROPERTIES_2');
-insert into FUNCTORS values('ORENGCONJ', '1', 'ORENGCONJ_1');
-insert into FUNCTORS values('ORENGCONJ', '2', 'ORENGCONJ_1');
-
-insert into FUNCTOR_DEFS values('NOTENGANEG_1', 'sh', '1', 'notenganeg_1.sh');
-insert into FUNCTOR_DEFS values('ANDENGCONJ_1', 'sh', '1', 'andengconj_1.sh');
-insert into FUNCTOR_DEFS values('ORENGCONJ_1', 'sh', '1', 'orengconj_1.sh');
-insert into FUNCTOR_DEFS values('PROPERTIES_1', 'sh', '1', 'properties_1.sh');
-insert into FUNCTOR_DEFS values('PROPERTIES_2', 'sh', '1', 'properties_2.sh');
-
-insert into LEXICON values('and', 'ENG', 'CONJ', 'ANDENGCONJ');
-insert into LEXICON values('or', 'ENG', 'CONJ', 'ORENGCONJ');
-insert into LEXICON values('not', 'ENG', 'ANEG', 'NOTENGANEG');
-
-insert into DEPOLEX values('BEENGV', '1', '1', '1', '2', '2', '0', 'NOTENGVNEG', '1');
-insert into DEPOLEX values('BEENGV', '1', '2', '1', '2', NULL, '0', 'PROPERTIES', '1');
-insert into DEPOLEX values('BEENGV', '2', '1', '1', '2', '2', '0', 'NOTENGVNEG', '2');
-insert into DEPOLEX values('BEENGV', '2', '2', '1', '2', NULL, '0', 'PROPERTIES', '2');
-insert into DEPOLEX values('NOTENGVNEG', '1', '1', NULL, '1', NULL, '0', 'PROPERTIES', '1');
-insert into DEPOLEX values('NOTENGVNEG', '2', '1', NULL, '1', NULL, '0', 'PROPERTIES', '2');
-insert into DEPOLEX values('PROPERTIES', '1', '1', '1', '2', '2', '1', 'NOTENGANEG', '1');
-insert into DEPOLEX values('PROPERTIES', '1', '2', '1', '3', '3', '1', 'ANDENGCONJ', '1');
-insert into DEPOLEX values('PROPERTIES', '1', '3', '1', '4', '4', '1', 'ORENGCONJ', '1');
-insert into DEPOLEX values('PROPERTIES', '1', '4', '1', '4', NULL, '0', 'FILEBEPROP', '1');
-insert into DEPOLEX values('PROPERTIES', '2', '1', '1', '2', '2', '1', 'NOTENGANEG', '2');
-insert into DEPOLEX values('PROPERTIES', '2', '2', '1', '3', '3', '1', 'ANDENGCONJ', '2');
-insert into DEPOLEX values('PROPERTIES', '2', '3', '1', '4', '4', '1', 'ORENGCONJ', '2');
-insert into DEPOLEX values('PROPERTIES', '2', '4', '1', '4', NULL, '0', 'DIRBEPROP', '1');
-insert into DEPOLEX values('NOTENGANEG', '1', '1', NULL, '1', NULL, '0', 'FILEBEPROP', '1');
-insert into DEPOLEX values('NOTENGANEG', '2', '1', NULL, '1', NULL, '0', 'DIRBEPROP', '1');
-insert into DEPOLEX values('ANDENGCONJ', '1', '1', NULL, '2', '2', '0', 'NOTENGANEG', '1');
-insert into DEPOLEX values('ANDENGCONJ', '1', '2', NULL, '2', NULL, '0', 'FILEBEPROP', '1');
-insert into DEPOLEX values('ANDENGCONJ', '2', '1', NULL, '2', '2', '0', 'NOTENGANEG', '2');
-insert into DEPOLEX values('ANDENGCONJ', '2', '2', NULL, '2', NULL, '0', 'DIRBEPROP', '1');
-insert into DEPOLEX values('ORENGCONJ', '1', '1', NULL, '2', '2', '0', 'NOTENGANEG', '1');
-insert into DEPOLEX values('ORENGCONJ', '1', '2', NULL, '2', NULL, '0', 'FILEBEPROP', '1');
-insert into DEPOLEX values('ORENGCONJ', '2', '1', NULL, '2', '2', '0', 'NOTENGANEG', '2');
-insert into DEPOLEX values('ORENGCONJ', '2', '2', NULL, '2', NULL, '0', 'DIRBEPROP', '1');
-insert into DEPOLEX values('FILEBEPROP', '1', '1', '1', '2', '2', '0', 'SYMLINKEDENGA', '1');
-insert into DEPOLEX values('FILEBEPROP', '1', '2', '1', '3', '3', '0', 'EXECUTABLEENGA', '1');
-insert into DEPOLEX values('FILEBEPROP', '1', '3', '1', '4', '4', '0', 'LOCATED', '1');
-insert into DEPOLEX values('FILEBEPROP', '1', '4', '1', '4', NULL, '0', 'FILEENGN', '1');
-insert into DEPOLEX values('DIRBEPROP', '1', '1', '1', '2', '2', '0', 'EMPTYENGA', '1');
-insert into DEPOLEX values('DIRBEPROP', '1', '2', '1', '3', '3', '0', 'SYMLINKEDENGA', '2');
-insert into DEPOLEX values('DIRBEPROP', '1', '3', '1', '4', '4', '0', 'EXECUTABLEENGA', '2');
-insert into DEPOLEX values('DIRBEPROP', '1', '4', '1', '4', NULL, '0', 'LOCATED', '1');
+These results are also fine as the only symlinked and executable directory we have is 'def' and we have no directory that is symlinked but not executable. Let's continue with the next sentence which is a bit more complicated.
+The sentence 'list symlinked and executable or not executable and empty directories !' results in (analyses not shown for now):
 ```
+find -L ./ -type d   -perm -111|grep "$(find  ./  -type l)"
+
+./def
+
+&! -perm -111&-empty
+
+
+
+! -perm -111
+
+-empty
+
+find ./ -type d   ! -perm -111 -empty
+
+./ghi
+```
+Unfortunately, there are some debug info printed out as well but it also reveals some internals as it can be seen that this is executed in two parts. Though it's not necessary, just the functors are implemented that way. If you check the result, the directories 'def' and 'ghi' are returned which is correct since 'def' is symlinked and executable while 'ghi' is not executable and empty.  
+The sentence 'list symlinked and executable or not executable or empty directories !' results in (analyses not shown for now):
+```
+find -L ./ -type d   -perm -111|grep "$(find  ./  -type l)"
+
+./def
+
+&! -perm -111
+
+
+
+! -perm -111
+
+find ./ -type d   ! -perm -111
+
+./ghi
+
+&-empty
+
+
+
+-empty
+
+find ./ -type d   -empty
+
+./abc
+
+./ghi
+```
+This one is gives also a correct result as 'def' is symlinked and executable, 'ghi' is not executable while 'abc' and 'ghi' are both empty. The directory 'ghi' appears in the result twice since it satisfies two criteria (not executable and empty) which is due to the way the functors are implemented.
+
+Now, let's see how the framework interprets these sentences and handles logical operators.
+...
 
 ### Targeting Android
 
