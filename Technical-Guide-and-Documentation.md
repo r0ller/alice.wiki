@@ -3047,6 +3047,13 @@ Now, let's see how the framework interprets these sentences and handles logical 
 
 ### Relative clauses
 
+In order to be able to handle relative clauses, the followings need to be set up:
+1) morphemes to be handled as e.g. relative pronoun must be tagged with the 'Relative' feature in the lexc files of the morphological analyser (foma)
+2) in the appropriate rule of the RULE_TO_RULE_MAP table, to set a reference to the main node, the dependent node must have the 'Relative' feature which results in handling the dependent node as a representetive of the referenced main node
+3) the lexeme of the dependent node having the 'Relative' feature must have an entry in the DEPOLEX table without any dependencies
+4) the dependencies that the lexeme with the 'Relative' feature may have must be added to the referenced (see bullet 2.) main node's lexeme in the DEPOLEX table
+5) the realtive clause verb (RCV) is usually added an RCV feature during the syntactic analysis in order to check for it in RULE_TO_RULE_MAP as a follow up step of 2) to combine it with reference node of 2)
+
 ### Empty terminals
 
 To handle empty terminals, the ['%empty' directive from bison](https://www.gnu.org/software/bison/manual/html_node/Empty-Rules.html) comes handy. This is not supported conveniently yet, but at least it's possible if you add an entry to the db content like:
