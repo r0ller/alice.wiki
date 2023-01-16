@@ -2910,33 +2910,6 @@ make desktop_client
 ```
 If you start the interpreter then type 'when is peter's birthday ?' you'll get the usual analysis and the answer in a form of month and date, calculated on the day the statement was entered. In case of our example, it is: 01-09.
 
-### Empty terminals
-
-To handle empty terminals, the ['%empty' directive from bison](https://www.gnu.org/software/bison/manual/html_node/Empty-Rules.html) comes handy. This is not supported conveniently yet, but at least it's possible if you add an entry to the db content like:
-
-```
-insert into SYMBOLS values('%empty','ENG',NULL);
-```
-Which can be handled according to the example below which assumes that a verb is missing from the position where it should normally appear:
-```
-insert into GRAMMAR values('ENG','ENG_V','%empty',NULL,NULL,
-'"lexicon empty;
-std::string symbol="t_ENG_V_Stem";
-auto&& symbol_token_map_entry=symbol_token_map.find(symbol);
-empty.word="";
-empty.gcat="V";
-empty.lexeme="?";
-empty.dependencies=lex->dependencies_read_for_functor("V");
-empty.morphalytics=new morphan_result(empty.word,"ENG","V");
-empty.token=symbol_token_map_entry->second;
-empty.tokens.clear();
-empty.tokens.push_back(empty.token);
-empty.lexicon_entry=false;
-logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"ENG_V->%empty");
-$$=sparser->set_node_info("ENG_V",empty);"');
-```
-As mentioned, this is not supported well but it works and will be improved.
-
 ### Syntactically incorrect sentences
 
 In real life scenarios, not all sentences are syntactically correct. The framework is capable of handling syntactically incorrect sentences if you ask it not to carry out syntactic checks (e.g. after a failed syntactic analysis, giving it a second chance) but relying solely on semantic parsing is not a good idea for two reasons:
@@ -3071,6 +3044,35 @@ This one gives also a correct result as 'def' is symlinked and executable, 'ghi'
 
 Now, let's see how the framework interprets these sentences and handles logical operators.  
 ...
+
+### Relative clauses
+
+### Empty terminals
+
+To handle empty terminals, the ['%empty' directive from bison](https://www.gnu.org/software/bison/manual/html_node/Empty-Rules.html) comes handy. This is not supported conveniently yet, but at least it's possible if you add an entry to the db content like:
+
+```
+insert into SYMBOLS values('%empty','ENG',NULL);
+```
+Which can be handled according to the example below which assumes that a verb is missing from the position where it should normally appear:
+```
+insert into GRAMMAR values('ENG','ENG_V','%empty',NULL,NULL,
+'"lexicon empty;
+std::string symbol="t_ENG_V_Stem";
+auto&& symbol_token_map_entry=symbol_token_map.find(symbol);
+empty.word="";
+empty.gcat="V";
+empty.lexeme="?";
+empty.dependencies=lex->dependencies_read_for_functor("V");
+empty.morphalytics=new morphan_result(empty.word,"ENG","V");
+empty.token=symbol_token_map_entry->second;
+empty.tokens.clear();
+empty.tokens.push_back(empty.token);
+empty.lexicon_entry=false;
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"ENG_V->%empty");
+$$=sparser->set_node_info("ENG_V",empty);"');
+```
+As mentioned, this is not supported well but it works and will be improved.
 
 ### Targeting Android
 
