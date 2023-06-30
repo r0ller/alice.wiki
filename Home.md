@@ -208,9 +208,9 @@ A makefile is now available but it's pretty bare bones with no external dependen
 ```
 make help
 ```
-That will give you all the parameters that can be used for each target and the dependencies in the end. There are only a few steps to get it up and running if the dependencies are installed on the target system:
+That will give you all the parameters that can be used for each target and the dependencies in the end. When building on Linux, the dev packages need to be installed as well so e.g. besides sqlite3, rapidjson, flex, bison and foma you'll also need rapidjson-dev, libsqlite3-dev and libfoma-dev. There are only a few steps to get it up and running if the dependencies are installed on the target system:
 
-Desktop:
+NetBSD Desktop:
 
 ```
 make desktop_parser
@@ -218,7 +218,15 @@ make shared_native_lib
 make desktop_client
 ```
 
-* Now you have an executable by default in build/hi_desktop called 'hi' which interprets the text input entered.
+Linux (Ubuntu) Desktop:
+
+```
+make desktop_parser
+make shared_native_lib INCLUDEDIRS="-I. -I/usr/include" COMMONLIBDIRS=/usr/lib/x86_64-linux-gnu
+make desktop_client
+```
+
+* Now you have an executable by default in build/hi_desktop called 'hi' which interprets the text input entered. If you want a debug build, you can pass DEBUG=yes to the targets shared_native_lib and desktop_clients.
 
 Android (requires Android NDK):
 
