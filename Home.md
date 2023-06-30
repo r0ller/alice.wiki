@@ -226,7 +226,7 @@ make shared_native_lib INCLUDEDIRS="-I. -I/usr/include" COMMONLIBDIRS=/usr/lib/x
 make desktop_client
 ```
 
-* Now you have an executable by default in build/hi_desktop called 'hi' which interprets the text input entered. If you want a debug build, you can pass DEBUG=yes to the targets shared_native_lib and desktop_clients.
+* Now you have an executable by default in build/hi_desktop called 'hi' which interprets the text input entered. (If you want a debug build, you can pass DEBUG=yes to the targets shared_native_lib and desktop_clients.)
 
 Android (requires Android NDK):
 
