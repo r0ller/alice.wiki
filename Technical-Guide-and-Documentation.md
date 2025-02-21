@@ -21,7 +21,7 @@ This page contains the technical documentation about how to set up/customize a m
   - [Classification and tagging](#Classification-and-tagging)  
   - [Punctuation and mood](#Punctuation-and-mood)
   - [Handling statements and questions](#Handling-statements-and-questions)
-  - [Syntactically incorrect sentences](#Syntactically-incorrect-sentences)
+  - [Syntactically incorrect sentences *](#Syntactically-incorrect-sentences)
   - [Coordinating conjunctions (logical operators) *](#Coordinating-conjunctions)
   - [Incomplete sentences *](#Incomplete-sentences)
   - [Relative clauses *](#Relative-clauses)
@@ -2912,8 +2912,12 @@ If you start the interpreter then type 'when is peter's birthday ?' you'll get t
 
 ### Syntactically incorrect sentences
 
-In real life scenarios, not all sentences are syntactically correct. The framework is capable of handling syntactically incorrect sentences if you ask it not to carry out syntactic checks (e.g. after a failed syntactic analysis, giving it a second chance) but relying solely on semantic parsing is not a good idea for two reasons:
+In real life scenarios, not all sentences are syntactically correct. The framework is capable of handling syntactically incorrect sentences in two ways:
+- semantic parsing if you ask it not to carry out syntactic checks (e.g. after a failed syntactic analysis, giving it a second chance).
+- Lexicon Entries Only (LEO) mode which is built on top of the [error recovery functionality](https://www.gnu.org/software/bison/manual/html_node/Error-Recovery.html) of Bison.
 
+Semantic parsing:
+Relying solely on semantic parsing is not a good idea for two reasons:
 - The dependency chains (or graph) set up in the DEPOLEX table may contain dependencies that are required by more than one other dependencies. If there's no syntax to sort out which dependency belongs where (see RULE_TO_RULE_MAP table which maps each syntactic rule to a semantic one), it is impossible to get the right interpretation even in such a simple case like "Peter sent Mary a letter." which incorrectly could even be "A letter sent Peter Mary." There are several possibilities in such a case and the interpreter won't be able to figure out without syntax which of those is the right interpretation but will give an analysis that makes sense according to the dependency chains.
 - The semantic parser will try to put each dependency to its place in the dependency chain but does not throw an error if not all of them have a slot there. This is implemented this way because if the syntactic analysis is requested to be carried out, it ensures that the sentence is syntactically correct and according to the mapping in the RULE_TO_RULE_MAP, the appropriate dependencies are put in their place. However, without checking the syntax, it lets interpreting sentences more loosely. For example, if the model is set up to handle 'Call Peter!' but not "Let's call Peter!" then the analysis of the latter will fail. Interpreting the same sentence without syntax checks will nevertheless succeed as 'Peter' will be accepted as a dependency of 'call' just as in case of the syntactically correct sentence but as the "let's" part could not be analysed and nothing is set up for it in DEPOLEX, it is just ignored. This works fine in such cases but may have unwanted consequences in others.
 
@@ -2922,6 +2926,10 @@ In order to disable the syntactic analysis the only thing you need to do is to c
 toa=HI_MORPHOLOGY|HI_SEMANTICS;
 analyses=hi(text.c_str(),"ENG",toa,language.c_str(),"hi_desktop/m1.db","test",crh);
 ```
+
+LEO mode:
+TODO: add more details and examples, clarify how constants are handled
+In this case, a fault tolerant grammar must be built. This means that the error token generated in case of a syntactic error must be handled by the grammar. The advantage is that even very small grammars can handle a variety of sentences filtering out the words that fit the syntax. E.g. the sentence "Someone bring me at last a beer!" can be interpreted this way if only the words 'bring', 'me', 'a' and 'beer' are in the lexicon and a simple grammar handling the sentence "Bring me a beer!" is implemented.
 
 ### Coordinating conjunctions
 
