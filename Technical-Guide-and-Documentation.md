@@ -31,7 +31,9 @@ This page contains the technical documentation about how to set up/customize a m
   - [Lexical ambiguity *](#Lexical-ambiguity)
   - [Pseudo lexemes *](#Pseudo-lexemes)
   - [Multilanguage support *](#Multilanguage-support)
-  - [Targeting Android *](#Targeting-Android)  
+  - [Targeting Android *](#Targeting-Android)
+  - [Context handling *](#Context-handling)
+  - [Structured language support *](#Structured-languages)
 - [Technical details](#Technical-details)
   - [Database tables](#Database-tables)
 
