@@ -2930,8 +2930,23 @@ analyses=hi(text.c_str(),"ENG",toa,language.c_str(),"hi_desktop/m1.db","test",cr
 ```
 
 LEO mode:
+
 TODO: add more details and examples, clarify how constants are handled
-In this case, a fault tolerant grammar must be built. This means that the error token generated in case of a syntactic error must be handled by the grammar. The advantage is that even very small grammars can handle a variety of sentences filtering out the words that fit the syntax. E.g. the sentence "Someone bring me at last a beer!" can be interpreted this way if only the words 'bring', 'me', 'a' and 'beer' are in the lexicon and a simple grammar handling the sentence "Bring me a beer!" is implemented.
+
+In this case, a fault tolerant grammar must be built. This means that the error token generated in case of a syntactic error (the symbol HUN_Error below) must be handled by the grammar.
+
+```
+insert into GRAMMAR values('HUN','HUN_Error','error',NULL,NULL,
+'"logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"HUN_Error->error");
+if(lex->is_end_token_returned()==true){
+  logger::singleton()==NULL?(void)0:logger::singleton()->log(0,"ABORT: error recovery loop at END of input");
+  YYABORT;
+}
+yyerrok;
+yyclearin;"');
+```
+
+The advantage is that even very small grammars can handle a variety of sentences filtering out the words that fit the syntax. E.g. the sentence "Someone bring me at last a beer!" can be interpreted this way if only the words 'bring', 'me', 'a' and 'beer' are in the lexicon and a simple grammar handling the sentence "Bring me a beer!" is implemented.
 
 ### Coordinating conjunctions
 
