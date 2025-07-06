@@ -5,6 +5,7 @@ This page contains the technical documentation about how to set up/customize a m
 - [The concept](#The-concept)  
 - [Prepare a target](#Prepare-a-target)  
 - [Finding a use case](#Finding-a-use-case)  
+- [The preprocessor](#The-preprocessor)  
 - [Lexical analysis](#Lexical-analysis)  
 - [Morphology](#Morphology)  
 - [Syntactic rules](#Syntactic-rules)  
@@ -106,6 +107,13 @@ call the first/second/third/fourth/.../last
 ```
 
 You may have observed that there are words (like peter or the numbers) that represent a category which cannot be enumerated but it's all the same for each word like 'call'. It is also just a representative of a word in the lexicon we have to prepare. Definitely, it's not only Peter who we want to call or whose contacts we want to list and that's the same with the numbers but it's not necessary to list everyone and everything we want to name in the model.
+
+### The preprocessor
+
+To overcome issues mostly posed by speech to text engines which don't accurately add punctuation and therefore get turned off when the use case permits, a preprocessor class got added. There is a simple pp_factory.h that instantiates either a json preprocessor (the only formal language currently supported) or a natural language preprocessor which is implemented in nlpp.cpp. The default implementation does not handle new lines only punctuation marks so if the sentence end is indicated by a new line, it can be replaced there. If no preprocessing is needed at all, the line below needs to be commented out in pp_factory.h:
+```
+pp=(preprocessor*) new nl_preprocessor(timestamp,text,lid);
+```
 
 ### Lexical analysis
 
