@@ -3162,6 +3162,32 @@ else Android.fetchContacts("");
 
 One major technical issue on android is that if we want to access any system functionality then it needs to be done via [javascript interface](https://developer.android.com/reference/android/webkit/JavascriptInterface) or [webmessage](https://developer.android.com/reference/android/webkit/WebMessage). Such a javascript interface call happens in listengv_1.js as Android.fetchContacts() above but the source in the repository now uses webmessage. Everything is prepared in the android example delivered with the project for this call so once the functor implementations are adapted, the android specific make targets need to be called, the generated artifacts (db, fst and shared library) need to be copied to replace the ones delivered with the example android project and the android project needs to be rebuilt.
 
+### Context handling
+
+Assuming that you have a model that can interpret the listing example defined in [Finding a use case](#Finding-a-use-case), now I'd extend it to be able to demonstrate how context handling works. First, let's extend the model with the following modifications:
+```
+insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
+
+insert into FUNCTORS values('CALLENGV', '1', 'CALLENGV_1');
+```
+
+Let's also save the following code in the functors directory as 'callengv_1.js':
+```
+contact="";
+for(i=0;i<parameterList.length;++i){
+    if(parameterList[i].indexOf('CON_')>-1){
+        if(typeof arguments[i+2]!=='undefined'&&arguments[i+2].length>0){
+            contact=arguments[i+2];
+            break;
+        }
+    }
+}
+let result={action:'call',params:[contact]};
+return result;
+```
+
+
+
 ### Technical details
 
 #### Database tables
