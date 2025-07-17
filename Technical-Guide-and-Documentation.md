@@ -3164,7 +3164,114 @@ One major technical issue on android is that if we want to access any system fun
 
 ### Context handling
 
-Assuming that you have a model that can interpret the listing example defined in [Finding a use case](#Finding-a-use-case), now I'd extend it to be able to demonstrate how context handling works. First, let's extend the model with the following modifications:
+Assuming that you have a model that can interpret the listing example defined in [Finding a use case](#Finding-a-use-case), now I'd extend it to be able to demonstrate how context handling works. First, let's extend the use case with the following sentence:
+```
+call him again
+```
+In order that the morphological analyser can handle the two new words 'him' and 'again', we need to add them to the english.lexc file so that it looks like:
+```
+!!!english.lexc!!!
+
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +ADV +Relative
+
+LEXICON Root
+
+Verb ;
+Preposition ;
+Determiner ;
+Pronoun ;
+Adverb ;
+
+LEXICON Verb
+
+call Vinf;
+list Vinf;
+
+LEXICON Vinf
+
+[stem]+V:0 #;
+
+LEXICON Preposition
+
+with Pinf;
+
+LEXICON Pinf
+
+[stem]+PREP:0 #;
+
+LEXICON Determiner
+
+the[stem]+DET:the #;
+
+LEXICON Pronoun
+
+him Pron;
+
+LEXICON Pron
+
+[stem]+PRON+Relative:0 #;
+
+LEXICON Adverb
+
+again Adv;
+
+LEXICON Adv
+
+[stem]+ADV:0 #;
+```
+
+The 'Relative' feature is the key here to context handling just as in case of relative clause handling. The next thing we need to adjust is some context handling related settings in the database, so the following entries must be added to m1content.sql:
+```
+insert into SETTINGS values('ref_stem','');
+insert into SETTINGS values('ref_tag','ref');
+insert into SETTINGS values('ref_symbol','');
+
+insert into ROOT_TYPE values('HC');
+insert into ROOT_TYPE values('NC');
+```
+The 'ref_stem' and 'ref_symbol' settings are only required to have a meaningful value in case of structured language interpretation so they are left empty for now. The 'ref_tag' must have a value with which the dependencies are tagged when a functor tag is triggered. Since in this use case we refer to names when calling someone and there aren't any names in the lexicon, all of them are analysed as constants. Therefore the following entry must be added to the FUNCTOR_TAGS db table:
+```
+insert into FUNCTOR_TAGS values('CON', '1', 'ref', '1', 'ref', 'PRON');
+```
+The third field called 'trigger_tag' could have a different value from the 'tag' field which must match the value of the 'ref_tag' in the settings but I just use the same value now. The 'PRON' value in the 'value' field must have the grammatical category of the word ('him') by which we refer to the names (constants). To make sure that we have in the model what we also added to the lexicon, add the following entries to m1content.sql:
+```
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('ADV', 'ENG', 'Adverb');
+insert into SYMBOLS values('Relative', 'ENG', 'Relative feature');
+
+insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_ADV_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_Relative','ENG',NULL);
+
+insert into SYMBOLS values('ENG_ADV_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_ADV','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_lfea_relative','ENG',NULL);
+
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Relative', 'ENG', '1',NULL,NULL);
+insert into GCAT values('ADV', 'Stem', 'ENG', '1',NULL,NULL);
+
+insert into LEXICON values('him', 'ENG', 'PRON', 'HIMENGPRON');
+insert into LEXICON values('again', 'ENG', 'ADV', 'AGAINENGADV');
+
+insert into FUNCTORS values('HIMENGPRON', '1', NULL);
+insert into FUNCTORS values('AGAINENGADV', '1', NULL);
+```
+Then change the following already existing entries so that they look like:
+```
+insert into DEPOLEX values('CALLENGV', '1', '1', NULL, '2', NULL, '0', 'FIRSTLASTENGN', '1');
+insert into DEPOLEX values('CALLENGV', '1', '2', NULL, '3', NULL, '1', 'Num', '1');
+insert into DEPOLEX values('CALLENGV', '1', '3', NULL, NULL, NULL, '0', 'CON', '1');
+
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', '2', NULL, 'V',  NULL, 'H', NULL, NULL, NULL, 'N', NULL, 'N', NULL, NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '2', '3', NULL, 'V',  NULL, 'H', NULL, NULL, NULL, 'CON', NULL, 'N', NULL, NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '3', NULL, '4', 'V',  NULL, 'H', NULL, NULL, NULL, 'PRON', NULL, 'NC', NULL, NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '4', NULL, NULL, 'V',  NULL, 'H', 'M', NULL, NULL, 'CON', NULL, 'NC', 'D', NULL, NULL, 'ENG');
+```
+
+Now let's extend the model with the following modifications:
 ```
 insert into FUNCTOR_DEFS values('CALLENGV_1', 'js', '1', 'callengv_1.js');
 
