@@ -3261,10 +3261,6 @@ insert into FUNCTORS values('AGAINENGADV', '1', NULL);
 ```
 Then change the following already existing entries so that they look like:
 ```
-insert into DEPOLEX values('CALLENGV', '1', '1', NULL, '2', NULL, '0', 'FIRSTLASTENGN', '1');
-insert into DEPOLEX values('CALLENGV', '1', '2', NULL, '3', NULL, '1', 'Num', '1');
-insert into DEPOLEX values('CALLENGV', '1', '3', NULL, NULL, NULL, '0', 'CON', '1');
-
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', '2', NULL, 'V',  NULL, 'H', NULL, NULL, NULL, 'N', NULL, 'N', NULL, NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '2', '3', NULL, 'V',  NULL, 'H', NULL, NULL, NULL, 'CON', NULL, 'N', NULL, NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '3', NULL, '4', 'V',  NULL, 'H', NULL, NULL, NULL, 'PRON', NULL, 'NC', NULL, NULL, NULL, 'ENG');
