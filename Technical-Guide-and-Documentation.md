@@ -3323,7 +3323,7 @@ As you can see, the node for 'peter' from the previous sentence was found in the
 
 ##### ROOT_TYPE table
 
-root_type: Currently, only 'H' (head) and 'N' (non-head) values are allowed.
+root_type: Currently, only 'H' (head) or 'HC' (head context) and 'N' (non-head) or 'NC' (non-head context) values are allowed.
 
 ##### SYMBOLS table
 
@@ -3347,7 +3347,7 @@ gcat: a symbol for a grammatical category as defined in the SYMBOLS table
 feature: a symbol for a linguistic feature belonging to a grammatical category as defined in the SYMBOLS table  
 lid: a language id referenced in the LANGUAGES table  
 token: NULL or '0': don't generate token in bison source, non-NULL: generate token in bison source  
-precedence: NULL or a precedence matching a precedence value in the PRECEDENCES table
+precedence: NULL or a precedence matching a precedence value in the PRECEDENCES table  
 precedence_level: NULL or greater than 0 - defines the order in which the operators of the assigned tokens are declared which determines whose precedence is lowest. See the doc linked at the PRECEDENCES table and [some exmaples here](https://www.gnu.org/software/bison/manual/html_node/Precedence-Examples.html)  
 
 ##### PRECEDENCES table
@@ -3393,12 +3393,14 @@ failover: smallest value: 1; NULL or 0 means end of rule chain, results in a val
 successor: smallest value: 1; NULL or 0 means end of rule chain, results in a valid combination. A successor step is only executed if the current step succeeded. A successor step must be greater than the current step to continue evaluating the rule chain. A value smaller than or equal to the value of the current step results in an error.  
 main_node_symbol: The symbol to be looked up in the subtree.  
 main_node_lexeme: The lexeme to be looked up in the subtree.  
-main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as main node(s) regardless of the order the nodes were passed to combine_nodes().  
+main_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as main node(s) regardless of the order the nodes were passed to combine_nodes(). The values 'HC' (head-context) or 'NC' (non-head context) instructs the nlp engine to look up a word or expression tagged with the referring word and replace it with the referred word or expression found.  
+main_ref_parents: Currently either 'M' (main reference node id parents) or 'D' (dependency reference node id parents) are accepted as values. These values instruct the nlp engine to take the context node ids (either main or dependency) found in the previous rule.  
 main_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
 main_set_op: An integer value between 0 and 6. Operation on set of main symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
 dependent_node_symbol: The symbol to be looked up in the subtree.  
 dependent_node_lexeme: The lexeme to be looked up in the subtree.  
-dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as dependent node(s) regardless of the order the nodes were passed to combine_nodes().  
+dependency_lookup_root: The root symbol (see ROOT_TYPE table - currently H for Head or N for Non-head) that indicates which subtree to use for symbol lookup. This determines which nodes of the symbols found will be used as dependent node(s) regardless of the order the nodes were passed to combine_nodes(). The values 'HC' (head-context) or 'NC' (non-head context) instructs the nlp engine to look up a word or expression tagged with the referring word and replace it with the referred word or expression found.  
+dependency_ref_parents: Currently either 'M' (main reference node id parents) or 'D' (dependency reference node id parents) are accepted as values. These values instruct the nlp engine to take the context node ids (either main or dependency) found in the previous rule.  
 dependency_lookup_subtree_symbol: A symbol denoting a subtree in the subtree denoted by main_lookup_root.  
 dependent_set_op: An integer value between 0 and 6. Operation on set of dependent symbols found in previous and current steps. 1: union, 2: intersection, 3: current - previous (including intersection), 4: previous - current (including intersection), 5: disjunct. The result set will be used in the current step for symbol lookup.  
 lid: A language id matching a value in the LANGUAGES table.  
