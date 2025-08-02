@@ -3288,7 +3288,33 @@ for(i=0;i<parameterList.length;++i){
 let result={action:'call',params:[contact]};
 return result;
 ```
-
+If you rebuild the model, invoke hi in the build directory and enter the command:
+```
+call peter
+```
+you will get in the end:
+```
+{
+  action: 'call',
+  params: [
+    '{"morpheme id":"3_3","word":"peter","lexeme":"peter","stem":"peter","gcat":"CON","tags":["peter[stem]","CON"]}'
+  ]
+}
+```
+After that, if you run hi again and enter the command:
+```
+call him again
+```
+you will get:
+```
+{
+  action: 'call',
+  params: [
+    '{"morpheme id":"7_9","word":"peter","lexeme":"peter","stem":"peter","gcat":"CON"}'
+  ]
+}
+```
+As you can see, the node for 'peter' from the previous sentence was found in the context as referenced by 'him' and replaced the referring word.
 
 
 ### Technical details
