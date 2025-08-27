@@ -3172,14 +3172,14 @@ In order that the morphological analyser can handle the two new words 'him' and 
 ```
 !!!english.lexc!!!
 
-Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +ADV +Relative
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PERPRON +ADV +Relative
 
 LEXICON Root
 
 Verb ;
 Preposition ;
 Determiner ;
-Pronoun ;
+PersonalPronoun ;
 Adverb ;
 
 LEXICON Verb
@@ -3203,13 +3203,13 @@ LEXICON Determiner
 
 the[stem]+DET:the #;
 
-LEXICON Pronoun
+LEXICON PersonalPronoun
 
-him Pron;
+him PerPron;
 
-LEXICON Pron
+LEXICON PerPron
 
-[stem]+PRON+Relative:0 #;
+[stem]+PERPRON+Relative:0 #;
 
 LEXICON Adverb
 
@@ -3231,39 +3231,39 @@ insert into ROOT_TYPE values('NC');
 ```
 The 'ref_stem' and 'ref_symbol' settings are only required to have a meaningful value in case of structured language interpretation so they are left empty for now. The 'ref_tag' must have a value with which the dependencies are tagged when a functor tag is triggered. Since in this use case we refer to names when calling someone and there aren't any names in the lexicon, all of them are analysed as constants. Therefore the following entry must be added to the FUNCTOR_TAGS db table:
 ```
-insert into FUNCTOR_TAGS values('CON', '1', 'ref', '1', 'ref', 'PRON');
+insert into FUNCTOR_TAGS values('CON', '1', 'ref', '1', 'ref', 'PERPRON');
 ```
-The third field called 'trigger_tag' could have a different value from the 'tag' field which must match the value of the 'ref_tag' in the settings but I just use the same value now. The 'PRON' value in the 'value' field must have the grammatical category of the word ('him') by which we refer to the names (constants). To make sure that we have in the model what we also added to the lexicon, add the following entries to m1content.sql:
+The third field called 'trigger_tag' could have a different value from the 'tag' field which must match the value of the 'ref_tag' in the settings but I just use the same value now. The 'PERPRON' value in the 'value' field must have the grammatical category of the word ('him') by which we refer to the names (constants). To make sure that we have in the model what we also added to the lexicon, add the following entries to m1content.sql:
 ```
-insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('PERPRON', 'ENG', 'Pronoun');
 insert into SYMBOLS values('ADV', 'ENG', 'Adverb');
 insert into SYMBOLS values('Relative', 'ENG', 'Relative feature');
 
-insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PERPRON_Stem','ENG',NULL);
 insert into SYMBOLS values('t_ENG_ADV_Stem','ENG',NULL);
-insert into SYMBOLS values('t_ENG_PRON_Relative','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PERPRON_Relative','ENG',NULL);
 
 insert into SYMBOLS values('ENG_ADV_Stem','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_PERPRON_Stem','ENG',NULL);
 insert into SYMBOLS values('ENG_ADV','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON','ENG',NULL);
-insert into SYMBOLS values('ENG_PRON_lfea_relative','ENG',NULL);
+insert into SYMBOLS values('ENG_PERPRON','ENG',NULL);
+insert into SYMBOLS values('ENG_PERPRON_lfea_relative','ENG',NULL);
 
-insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
-insert into GCAT values('PRON', 'Relative', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PERPRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PERPRON', 'Relative', 'ENG', '1',NULL,NULL);
 insert into GCAT values('ADV', 'Stem', 'ENG', '1',NULL,NULL);
 
-insert into LEXICON values('him', 'ENG', 'PRON', 'HIMENGPRON');
+insert into LEXICON values('him', 'ENG', 'PERPRON', 'HIMENGPERPRON');
 insert into LEXICON values('again', 'ENG', 'ADV', 'AGAINENGADV');
 
-insert into FUNCTORS values('HIMENGPRON', '1', NULL);
+insert into FUNCTORS values('HIMENGPERPRON', '1', NULL);
 insert into FUNCTORS values('AGAINENGADV', '1', NULL);
 ```
 Then change the following already existing entries so that they look like:
 ```
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '1', '2', NULL, 'V',  NULL, 'H', NULL, NULL, NULL, 'N', NULL, 'N', NULL, NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '2', '3', NULL, 'V',  NULL, 'H', NULL, NULL, NULL, 'CON', NULL, 'N', NULL, NULL, NULL, 'ENG');
-insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '3', NULL, '4', 'V',  NULL, 'H', NULL, NULL, NULL, 'PRON', NULL, 'NC', NULL, NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '3', NULL, '4', 'V',  NULL, 'H', NULL, NULL, NULL, 'PERPRON', NULL, 'NC', NULL, NULL, NULL, 'ENG');
 insert into RULE_TO_RULE_MAP values( 'ENG_Vbar1', 'ENG_V', 'ENG_NP', '4', NULL, NULL, 'V',  NULL, 'H', 'M', NULL, NULL, 'CON', NULL, 'NC', 'D', NULL, NULL, 'ENG');
 ```
 
@@ -3314,7 +3314,76 @@ you will get:
   ]
 }
 ```
-As you can see, the node for 'peter' from the previous sentence was found in the context as referenced by 'him' and replaced the referring word.
+As you can see, the node for 'peter' from the previous sentence was found in the context as referenced by 'him' and replaced the referring word. In order to handle pronouns referring back to a previous action articulated in an earlier sentence like 'do it again', there are some more to do. The english.lexc file needs to be modified so that it can handle another pronoun 'it' and the auxuliary 'do':
+```
+!!!english.lexc!!!
+
+Multichar_Symbols [stem] +V +Sg +Pl +PREP +DET +PRON +PERPRON +ADV +Relative +AUX
+
+LEXICON Root
+
+Verb ;
+Preposition ;
+Determiner ;
+Pronoun ;
+PersonalPronoun ;
+Adverb ;
+Auxiliary ;
+
+LEXICON Verb
+
+call Vinf;
+list Vinf;
+
+LEXICON Vinf
+
+[stem]+V:0 #;
+
+LEXICON Auxiliary
+
+do Aux;
+
+LEXICON Aux
+
+[stem]+AUX:0 #;
+
+LEXICON Preposition
+
+with Pinf;
+
+LEXICON Pinf
+
+[stem]+PREP:0 #;
+
+LEXICON Determiner
+
+the[stem]+DET:the #;
+
+LEXICON PersonalPronoun
+
+him PerPron;
+it PerPron;
+
+LEXICON Pronoun
+
+it Pron;
+
+LEXICON Pron
+
+[stem]+PRON+Relative:0 #;
+
+LEXICON PerPron
+
+[stem]+PERPRON+Relative:0 #;
+
+LEXICON Adverb
+
+again Adv;
+
+LEXICON Adv
+
+[stem]+ADV:0 #;
+```
 
 
 ### Technical details
