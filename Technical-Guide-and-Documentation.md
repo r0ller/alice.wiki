@@ -3258,6 +3258,21 @@ insert into LEXICON values('again', 'ENG', 'ADV', 'AGAINENGADV');
 
 insert into FUNCTORS values('HIMENGPERPRON', '1', NULL);
 insert into FUNCTORS values('AGAINENGADV', '1', NULL);
+
+insert into GRAMMAR values('ENG','ENG_PERPRON_lfea_relative','t_ENG_PERPRON_Relative',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PERPRON_Stem','t_ENG_PERPRON_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PERPRON','ENG_PERPRON_Stem','ENG_PERPRON_lfea_relative',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_ADV_Stem','t_ENG_ADV_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_ADV','ENG_ADV_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_NP','ENG_PERPRON','ENG_ADV',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+sparser->add_feature_to_leaf(dependent_node,"CON",std::string("ref"));
+std::string parent_symbol="ENG_Vbar1";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+sparser->combine_nodes(parent_symbol,main_node,dependent_node);"');
 ```
 Then change the following already existing entries so that they look like:
 ```
@@ -3384,7 +3399,63 @@ LEXICON Adv
 
 [stem]+ADV:0 #;
 ```
+The followings also need to be added to the database:
+```
+insert into SYMBOLS values('AUX', 'ENG', 'Auxiliary');
+insert into SYMBOLS values('PRON', 'ENG', 'Pronoun');
+insert into SYMBOLS values('t_ENG_AUX_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('t_ENG_PRON_Relative','ENG',NULL);
+insert into SYMBOLS values('ENG_AUX_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_AUX','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_Stem','ENG',NULL);
+insert into SYMBOLS values('ENG_PRON_lfea_relative','ENG',NULL);
 
+insert into GCAT values('AUX', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Stem', 'ENG', '1',NULL,NULL);
+insert into GCAT values('PRON', 'Relative', 'ENG', '1',NULL,NULL);
+
+insert into LEXICON values('it', 'ENG', 'PERPRON', 'ITENGPERPRON');
+insert into LEXICON values('it', 'ENG', 'PRON', 'ITENGPRON');
+insert into LEXICON values('do', 'ENG', 'AUX', 'DOENGAUX');
+
+insert into FUNCTOR_TAGS values('CALLENGV', '1', 'ref', '1', 'ref', 'PRON');
+
+insert into FUNCTORS values('ITENGPERPRON', '1', NULL);
+insert into FUNCTORS values('ITENGPRON', '1', NULL);
+insert into FUNCTORS values('DOENGAUX', '1', NULL);
+
+insert into DEPOLEX values('DOENGAUX', '1', '1', NULL, NULL, NULL, '0', 'CALLENGV', '1');
+
+insert into RULE_TO_RULE_MAP values( 'ENG_VP','ENG_AUX','ENG_NP', '1', NULL, '2', 'AUX', NULL, 'H', NULL, NULL, NULL, 'PRON', NULL, 'NC', NULL, NULL, NULL, 'ENG');
+insert into RULE_TO_RULE_MAP values( 'ENG_VP','ENG_AUX','ENG_NP', '2', NULL, NULL, 'AUX', NULL, 'H', 'M', NULL, NULL, 'V', NULL, 'NC', 'D', NULL, NULL, 'ENG');
+
+insert into GRAMMAR values('ENG','ENG_PRON_lfea_relative','t_ENG_PRON_Relative',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON_Stem','t_ENG_PRON_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_PRON','ENG_PRON_Stem','ENG_PRON_lfea_relative',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_NP','ENG_PRON','ENG_ADV',NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_AUX_Stem','t_ENG_AUX_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_AUX','ENG_AUX_Stem',NULL,NULL,NULL);
+insert into GRAMMAR values('ENG','ENG_VP','ENG_AUX','ENG_NP',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+std::string parent_symbol="ENG_VP";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);
+const node_info& combined_node=sparser->get_node_info($$);
+sparser->add_feature_to_leaf(combined_node,"V",std::string("main_verb"));"');
+insert into GRAMMAR values('ENG','ENG_Vbar1','ENG_V','ENG_NP',NULL,
+'"const node_info& main_node=sparser->get_node_info($1);
+const node_info& dependent_node=sparser->get_node_info($2);
+sparser->add_feature_to_leaf(main_node,"main_verb");
+sparser->add_feature_to_leaf(dependent_node,"CON",std::string("ref"));
+std::string parent_symbol="ENG_Vbar1";
+logger::singleton()==NULL?(void)0:logger::singleton()->log(0,parent_symbol+"->"+main_node.symbol+" "+dependent_node.symbol);
+$$=sparser->combine_nodes(parent_symbol,main_node,dependent_node);
+const node_info& reread_main_node=sparser->get_node_info($1);
+sparser->add_feature_to_leaf(reread_main_node,"V",std::string("ref"),false,$$);"');
+```
 
 ### Technical details
 
